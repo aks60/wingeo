@@ -158,7 +158,7 @@ public final class Models extends javax.swing.JFrame implements ListenerFrame<Ob
                     }
                 }
 
-                UTree.changeModPpmTree(winTree, ppmTree, com5t);
+                UTree.changeModPpmTree(ppmTree, com5t);
             }
         } catch (Exception e) {
             System.err.println("Error: Models.selectionTree() " + e);
@@ -250,13 +250,12 @@ public final class Models extends javax.swing.JFrame implements ListenerFrame<Ob
 
         buttonGroup = new javax.swing.ButtonGroup();
         ppmTree = new javax.swing.JPopupMenu();
+        addStvorka = new javax.swing.JMenuItem();
+        removeStvorka = new javax.swing.JMenuItem();
         addImpost = new javax.swing.JMenu();
         addImpostHor = new javax.swing.JMenuItem();
         addImpostVer = new javax.swing.JMenuItem();
         removeImpost = new javax.swing.JMenuItem();
-        addStvorka = new javax.swing.JMenuItem();
-        removeStvorka = new javax.swing.JMenuItem();
-        removeMosquit = new javax.swing.JMenuItem();
         north = new javax.swing.JPanel();
         btnClose = new javax.swing.JButton();
         btnDel = new javax.swing.JButton();
@@ -282,6 +281,24 @@ public final class Models extends javax.swing.JFrame implements ListenerFrame<Ob
         pan17 = new javax.swing.JPanel();
         panDesign = new javax.swing.JPanel();
         south = new javax.swing.JPanel();
+
+        addStvorka.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b055.gif"))); // NOI18N
+        addStvorka.setText("Добавить сворку");
+        addStvorka.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                addStvorkaAction(evt);
+            }
+        });
+        ppmTree.add(addStvorka);
+
+        removeStvorka.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b055.gif"))); // NOI18N
+        removeStvorka.setText("Удалить створку");
+        removeStvorka.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                removeStvorkaAction(evt);
+            }
+        });
+        ppmTree.add(removeStvorka);
 
         addImpost.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b055.gif"))); // NOI18N
         addImpost.setText("Добавить импост");
@@ -314,33 +331,6 @@ public final class Models extends javax.swing.JFrame implements ListenerFrame<Ob
             }
         });
         ppmTree.add(removeImpost);
-
-        addStvorka.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b055.gif"))); // NOI18N
-        addStvorka.setText("Добавить сворку");
-        addStvorka.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                addStvorkaAction(evt);
-            }
-        });
-        ppmTree.add(addStvorka);
-
-        removeStvorka.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b055.gif"))); // NOI18N
-        removeStvorka.setText("Удалить створку");
-        removeStvorka.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                removeStvorkaAction(evt);
-            }
-        });
-        ppmTree.add(removeStvorka);
-
-        removeMosquit.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b055.gif"))); // NOI18N
-        removeMosquit.setText("Удалить москитку");
-        removeMosquit.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                removeMosquitAction(evt);
-            }
-        });
-        ppmTree.add(removeMosquit);
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Модели виртуальных профилей");
@@ -911,16 +901,6 @@ public final class Models extends javax.swing.JFrame implements ListenerFrame<Ob
         changeAndRedraw();
     }//GEN-LAST:event_removeStvorkaAction
 
-    private void removeMosquitAction(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_removeMosquitAction
-        Com5t mosq = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
-        for (int i = 0; i < mosq.owner.gson.childs.size(); ++i) {
-            if (mosq.owner.gson.childs.get(i).id == mosq.id) {
-                mosq.owner.gson.childs.remove(i);
-            }
-        }
-        changeAndRedraw();
-    }//GEN-LAST:event_removeMosquitAction
-
     private void btnInsert(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInsert
         UGui.stopCellEditing(tab1);
         int result = JOptionPane.showConfirmDialog(this, "Вы действительно хотите клонировать текущую запись?",
@@ -983,7 +963,6 @@ public final class Models extends javax.swing.JFrame implements ListenerFrame<Ob
     private javax.swing.JPanel panDesign;
     private javax.swing.JPopupMenu ppmTree;
     private javax.swing.JMenuItem removeImpost;
-    private javax.swing.JMenuItem removeMosquit;
     private javax.swing.JMenuItem removeStvorka;
     private javax.swing.JScrollPane scr1;
     private javax.swing.JScrollPane scr2;
@@ -995,6 +974,7 @@ public final class Models extends javax.swing.JFrame implements ListenerFrame<Ob
 // </editor-fold>
     private void initElements() {
 
+        winTree.setComponentPopupMenu(ppmTree);
         btnTest.setVisible(eProp.typuse.equals("99"));
         App.loadLocationWin(this, btnClose, (e) -> {
             App.saveLocationWin(this, btnClose);

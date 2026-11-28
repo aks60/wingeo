@@ -873,12 +873,13 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
         mInsert = new javax.swing.JMenuItem();
         mDelit = new javax.swing.JMenuItem();
         ppmTree = new javax.swing.JPopupMenu();
+        addStvorka = new javax.swing.JMenuItem();
+        removeStvorka = new javax.swing.JMenuItem();
         addImpost = new javax.swing.JMenu();
         addImpostHor = new javax.swing.JMenuItem();
         addImpostVer = new javax.swing.JMenuItem();
         removeImpost = new javax.swing.JMenuItem();
-        addStvorka = new javax.swing.JMenuItem();
-        removeStvorka = new javax.swing.JMenuItem();
+        addMosquit = new javax.swing.JMenuItem();
         removeMosquit = new javax.swing.JMenuItem();
         elements = new javax.swing.JMenuItem();
         north = new javax.swing.JPanel();
@@ -952,6 +953,24 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
         });
         ppmCrud.add(mDelit);
 
+        addStvorka.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b055.gif"))); // NOI18N
+        addStvorka.setText("Добавить сворку");
+        addStvorka.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                addStvorkaAction(evt);
+            }
+        });
+        ppmTree.add(addStvorka);
+
+        removeStvorka.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b055.gif"))); // NOI18N
+        removeStvorka.setText("Удалить створку");
+        removeStvorka.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                removeStvorkaAction(evt);
+            }
+        });
+        ppmTree.add(removeStvorka);
+
         addImpost.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b055.gif"))); // NOI18N
         addImpost.setText("Добавить импост");
 
@@ -984,23 +1003,10 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
         });
         ppmTree.add(removeImpost);
 
-        addStvorka.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b055.gif"))); // NOI18N
-        addStvorka.setText("Добавить сворку");
-        addStvorka.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                addStvorkaAction(evt);
-            }
-        });
-        ppmTree.add(addStvorka);
-
-        removeStvorka.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b055.gif"))); // NOI18N
-        removeStvorka.setText("Удалить створку");
-        removeStvorka.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                removeStvorkaAction(evt);
-            }
-        });
-        ppmTree.add(removeStvorka);
+        addMosquit.setFont(frames.UGui.getFont(0,0));
+        addMosquit.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b055.gif"))); // NOI18N
+        addMosquit.setText("Добавить москитку");
+        ppmTree.add(addMosquit);
 
         removeMosquit.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b055.gif"))); // NOI18N
         removeMosquit.setText("Удалить москитку");
@@ -2050,6 +2056,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
     private javax.swing.JMenu addImpost;
     private javax.swing.JMenuItem addImpostHor;
     private javax.swing.JMenuItem addImpostVer;
+    private javax.swing.JMenuItem addMosquit;
     private javax.swing.JMenuItem addStvorka;
     private javax.swing.JButton btnCalc;
     private javax.swing.JButton btnClose;
@@ -2116,6 +2123,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
 
     private void initElements() {
 
+        winTree.setComponentPopupMenu(ppmTree);
         btnTest.setVisible(eProp.typuse.equals("99"));
         App.loadLocationWin(this, btnClose, (e) -> {
             App.saveLocationWin(this, btnClose);

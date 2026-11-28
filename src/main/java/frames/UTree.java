@@ -43,7 +43,7 @@ public class UTree {
         }
         return root;
     }
-    
+
     //Функция рекурсии модели
     public static void loadModTree(ArrayList<Com5t> childs) {
         try {
@@ -65,7 +65,7 @@ public class UTree {
             System.err.println("Error: UTree.loadWinTree(2) " + e);
         }
     }
-    
+
     //Створка модели
     public static void loadModStvorka(Com5t com) {
         try {
@@ -101,8 +101,8 @@ public class UTree {
         } catch (Exception e) {
             System.err.println("Error: UTree.loadStvorka() " + e);
         }
-    }    
-    
+    }
+
     //Загрузка tree конструкции
     public static DefMutableTreeNode loadWinTree(Wincalc winc) {
         try {
@@ -200,91 +200,113 @@ public class UTree {
     }
 
     //Меню tree
-    public static void changeModPpmTree(JTree winTree, JPopupMenu ppm, Com5t com5t) {
+    public static void changeModPpmTree(JPopupMenu ppm, Com5t com5t) {
         try {
-            winTree.setComponentPopupMenu(null);
+            // 0-addStvorka 1-removeStvorka 2-addImpost 3-removeImpost 4-addMosquit 5-removeMosquit 6-elemnts
+            List<Boolean> viewList = new ArrayList<Boolean>();
+            List<Integer> elemList = List.of(0, 1, 2, 3);
 
-            if (com5t.type == Type.GLASS && com5t.owner.type != Type.STVORKA) {
-                winTree.setComponentPopupMenu(ppm);
+            //КОРОБКА
+            if (List.of(Type.RECTANGL, Type.TRIANGL, Type.TRAPEZE, Type.ARCH, Type.DOOR).contains(com5t.type)) {
+                viewList.addAll(List.of(false, false, false, false));
+
+                //СТВОРКА
+            } else if (Type.STVORKA == com5t.type) {
                 if (Type.DOOR == com5t.winc.gson.type) {
-                    boolean b[] = {true, false, false, false, false, true};
-                    List.of(0, 1, 2, 3, 4).forEach(i -> ppm.getComponent(i).setVisible(b[i]));
+                    viewList.addAll(List.of(false, true, true, false));
                 } else {
-                    boolean b[] = {true, false, true, false, false, true};
-                    List.of(0, 1, 2, 3, 4).forEach(i -> ppm.getComponent(i).setVisible(b[i]));
+                    viewList.addAll(List.of(false, true, false, false));
                 }
 
-            } else if (com5t.type == Type.GLASS && com5t.owner.type == Type.STVORKA) {
-                winTree.setComponentPopupMenu(ppm);
-                boolean b[] = {false, false, false, false, false, true};
-                List.of(0, 1, 2, 3, 4).forEach(i -> ppm.getComponent(i).setVisible(b[i]));
-
-            } else if (metadb.enums.Type.BOX_SIDE == com5t.type || metadb.enums.Type.STV_SIDE == com5t.type) {
-                winTree.setComponentPopupMenu(ppm);
-                boolean b[] = {false, false, false, false, false, true};
-                List.of(0, 1, 2, 3, 4).forEach(i -> ppm.getComponent(i).setVisible(b[i]));
-
-            } else if (metadb.enums.Type.IMPOST == com5t.type) {
-                winTree.setComponentPopupMenu(ppm);
-                boolean b[] = {false, true, false, false, false, true};
-                List.of(0, 1, 2, 3, 4).forEach(i -> ppm.getComponent(i).setVisible(b[i]));
-
-            } else if (metadb.enums.Type.STVORKA == com5t.type) {
-                winTree.setComponentPopupMenu(ppm);
-                boolean b[] = {false, false, false, true, false, false};
-                List.of(0, 1, 2, 3, 4).forEach(i -> ppm.getComponent(i).setVisible(b[i]));
-
-            } 
-        } catch (Exception e) {
-            System.err.println("Error: UGui.changePpmTree() " + e);
-        }
-    }
-    
-    //Меню tree
-    public static void changePpmTree(JTree winTree, JPopupMenu ppm, Com5t com5t) {
-        try {
-            winTree.setComponentPopupMenu(null);
-
-            if (com5t.type == Type.GLASS && com5t.owner.type != Type.STVORKA) {
-                winTree.setComponentPopupMenu(ppm);
-                if (Type.DOOR == com5t.winc.gson.type) {
-                    boolean b[] = {true, false, false, false, false, true};
-                    List.of(0, 1, 2, 3, 4, 5).forEach(i -> ppm.getComponent(i).setVisible(b[i]));
+                //ЗАПОЛНЕНИЕ
+            } else if (Type.GLASS == com5t.type) {
+                if (Type.STVORKA == com5t.owner.type) {
+                    if (Type.DOOR == com5t.winc.gson.type) {
+                        viewList.addAll(List.of(false, false, true, false));
+                    } else {
+                        viewList.addAll(List.of(false, false, false, false));
+                    }
                 } else {
-                    boolean b[] = {true, false, true, false, false, true};
-                    List.of(0, 1, 2, 3, 4, 5).forEach(i -> ppm.getComponent(i).setVisible(b[i]));
+                    viewList.addAll(List.of(true, false, true, false));
                 }
 
-            } else if (com5t.type == Type.GLASS && com5t.owner.type == Type.STVORKA) {
-                winTree.setComponentPopupMenu(ppm);
-                boolean b[] = {false, false, false, false, false, true};
-                List.of(0, 1, 2, 3, 4, 5).forEach(i -> ppm.getComponent(i).setVisible(b[i]));
-
+                //ПРОФИЛЬ
             } else if (metadb.enums.Type.BOX_SIDE == com5t.type || metadb.enums.Type.STV_SIDE == com5t.type) {
-                winTree.setComponentPopupMenu(ppm);
-                boolean b[] = {false, false, false, false, false, true};
-                List.of(0, 1, 2, 3, 4, 5).forEach(i -> ppm.getComponent(i).setVisible(b[i]));
+                viewList.addAll(List.of(false, false, false, false));
 
+                //ИМПОСТ
             } else if (metadb.enums.Type.IMPOST == com5t.type) {
-                winTree.setComponentPopupMenu(ppm);
-                boolean b[] = {false, true, false, false, false, true};
-                List.of(0, 1, 2, 3, 4, 5).forEach(i -> ppm.getComponent(i).setVisible(b[i]));
+                viewList.addAll(List.of(false, false, false, true));
 
-            } else if (metadb.enums.Type.STVORKA == com5t.type) {
-                winTree.setComponentPopupMenu(ppm);
-                boolean b[] = {false, false, false, true, false, false};
-                List.of(0, 1, 2, 3, 4, 5).forEach(i -> ppm.getComponent(i).setVisible(b[i]));
-
+                //МОСКИТКА
             } else if (metadb.enums.Type.MOSQUIT == com5t.type) {
-                winTree.setComponentPopupMenu(ppm);
-                boolean b[] = {false, false, false, false, true, false};
-                List.of(0, 1, 2, 3, 4, 5).forEach(i -> ppm.getComponent(i).setVisible(b[i]));
+                viewList.addAll(List.of(false, false, false, false));
+
+            } else {
+                viewList.addAll(List.of(false, false, false, false));
             }
+
+            elemList.forEach(i -> ppm.getComponent(i).setVisible(viewList.get(i)));
+
         } catch (Exception e) {
             System.err.println("Error: UGui.changePpmTree() " + e);
         }
     }
-    
+
+    //Меню tree
+    public static void changePpmTree(JPopupMenu ppm, Com5t com5t) {
+        try {
+            // 0-addStvorka 1-removeStvorka 2-addImpost 3-removeImpost 4-addMosquit 5-removeMosquit 6-elemnts
+            List<Boolean> viewList = new ArrayList<Boolean>();
+            List<Integer> elemList = List.of(0, 1, 2, 3, 4, 5, 6);
+
+            //КОРОБКА
+            if (List.of(Type.RECTANGL, Type.TRIANGL, Type.TRAPEZE, Type.ARCH, Type.DOOR).contains(com5t.type)) {
+                viewList.addAll(List.of(false, false, false, false, true, false, false));
+
+                //СТВОРКА
+            } else if (Type.STVORKA == com5t.type) {
+                if (Type.DOOR == com5t.winc.gson.type) {
+                    viewList.addAll(List.of(false, true, true, false, true, false, false));
+                } else {
+                    viewList.addAll(List.of(false, true, false, false, true, false, false));
+                }
+
+                //ЗАПОЛНЕНИЕ
+            } else if (Type.GLASS == com5t.type) {
+                if (Type.STVORKA == com5t.owner.type) {
+                    if (Type.DOOR == com5t.winc.gson.type) {
+                        viewList.addAll(List.of(false, false, true, false, true, false, false));
+                    } else {
+                        viewList.addAll(List.of(false, false, false, false, true, false, false));
+                    }
+                } else {
+                    viewList.addAll(List.of(true, false, true, false, true, false, false));
+                }
+
+                //ПРОФИЛЬ
+            } else if (metadb.enums.Type.BOX_SIDE == com5t.type || metadb.enums.Type.STV_SIDE == com5t.type) {
+                viewList.addAll(List.of(false, false, false, false, false, false, true));
+
+                //ИМПОСТ
+            } else if (metadb.enums.Type.IMPOST == com5t.type) {
+                viewList.addAll(List.of(false, false, false, true, false, false, true));
+
+                //МОСКИТКА
+            } else if (metadb.enums.Type.MOSQUIT == com5t.type) {
+                viewList.addAll(List.of(false, false, false, false, false, true, false));
+
+            } else {
+                viewList.addAll(List.of(false, false, false, false, false, false, false));
+            }
+
+            elemList.forEach(i -> ppm.getComponent(i).setVisible(viewList.get(i)));
+
+        } catch (Exception e) {
+            System.err.println("Error: UGui.changePpmTree() " + e);
+        }
+    }
+
     //Загрузка tree артикулов
     public static void loadArtTree(DefaultMutableTreeNode root) {
         DefaultMutableTreeNode node = null;
@@ -332,7 +354,7 @@ public class UTree {
         }
         return null;
     }
-    
+
     public static void selectionPathWin(double id, JTree tree) {
         if (id != -1) {
             DefaultMutableTreeNode curNode = (DefaultMutableTreeNode) tree.getModel().getRoot();
@@ -348,7 +370,7 @@ public class UTree {
             } while (curNode != null);
         }
     }
-  
+
     public static void expandTree(JTree tree, TreePath path, boolean expand) {
         TreeNode node = (TreeNode) path.getLastPathComponent();
 
