@@ -125,6 +125,9 @@ public class ElemCross extends ElemSimple {
                 spcRec.width = spcRec.width + 2 * zax;
 
             } else if (type == Type.SHTULP || type == Type.STOIKA) {
+                //Geometry geoShell = owner.area.getGeometryN(0);
+                //Coordinate coo[] = this.area.getGeometryN(0).getCoordinates();
+                
                 spcRec.width = length();
             }
 
