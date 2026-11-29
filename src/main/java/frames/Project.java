@@ -86,7 +86,7 @@ import static java.util.stream.Collectors.toList;
 import org.locationtech.jts.geom.Envelope;
 
 public class Project extends javax.swing.JFrame implements ListenerReload, ListenerAction {
-
+    
     private ListenerGet<Wincalc> listenerWincalc = null;
     private ListenerAction listenerCangeAndRedraw = null;
     public boolean norm_otx = !(eGroups.find(2007).getInt(eGroups.val) == 0); //учитывать норму отхода в себестоимости
@@ -116,7 +116,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
             return lab;
         }
     };
-
+    
     public Project(boolean menureport) {
         initComponents();
         scene = new Scene(canvas, this, this);
@@ -129,7 +129,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
         loadingTab1();
         UGui.updateBorderAndSql(tab1, List.of(tab1, tab2, tab3, tab4));
     }
-
+    
     private void loadingData() {
         qGroups.sql(eGroups.data(), eGroups.grup, TypeGrup.PARAM_USER.id, eGroups.grup, TypeGrup.COLOR_MAP.id, "or");
         qParams.sql(eParams.data(), eParams.up);
@@ -146,9 +146,9 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
         }
         qPrjpart.sql(ePrjpart.data(), ePrjpart.up);
     }
-
+    
     public void loadingModel() {
-
+        
         new DefTableModel(tab1, qProject, eProject.num_ord, eProject.num_acc, eProject.date4, eProject.date5,
                 eProject.date6, eProject.prjpart2_id, eProject.prjpart1_id, eProject.login) {
             @Override
@@ -176,9 +176,9 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
         };
         new DefTableModel(tab4, qPrjkit, ePrjkit.prjprod_id, eArtikl.code, eArtikl.name, ePrjkit.color1_id, ePrjkit.color2_id,
                 ePrjkit.color3_id, ePrjkit.width, ePrjkit.height, ePrjkit.numb, ePrjkit.angl1, ePrjkit.angl2) {
-
+            
             public Object getValueAt(int col, int row, Object val) {
-
+                
                 if (columns[col] == ePrjkit.prjprod_id) {
                     if (val != null) {
                         return qPrjprod.stream().filter(rec -> val.equals(rec.get(ePrjprod.id)))
@@ -188,22 +188,22 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
                     }
                 } else if (val != null && columns[col] == ePrjkit.color1_id) {
                     return eColor.find((int) val).getStr(eColor.name);
-
+                    
                 } else if (val != null && columns[col] == ePrjkit.color2_id) {
                     return eColor.find((int) val).getStr(eColor.name);
-
+                    
                 } else if (val != null && columns[col] == ePrjkit.color3_id) {
                     return eColor.find((int) val).getStr(eColor.name);
-
+                    
                 }
                 return val;
             }
         };
-
+        
         DefaultTableCellRenderer defaultTableDateRenderer = new DefaultTableCellRenderer() {
-
+            
             public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-
+                
                 Field field = ((DefTableModel) table.getModel()).columns[column];
                 if (field.meta().type() == Field.TYPE.DATE) {
                     value = UGui.convert2Date(value);
@@ -215,9 +215,9 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
         tab1.getColumnModel().getColumn(3).setCellRenderer(defaultTableDateRenderer);
         tab1.getColumnModel().getColumn(4).setCellRenderer(defaultTableDateRenderer);
         DefaultTableCellRenderer defaultTableCellRenderer = new DefaultTableCellRenderer() {
-
+            
             public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-
+                
                 JLabel label = (JLabel) super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
                 if (column == 2) {
                     Record rec = qPrjprod.get(row);
@@ -236,7 +236,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
         };
         tab2.setDefaultRenderer(Object.class, defaultTableCellRenderer);
     }
-
+    
     public void loadingTab1() {
         qProject.clear();
         int first = (btnF1.isSelected()) ? qProjectAll.size() - 10 : (btnF2.isSelected()) ? qProjectAll.size() - 30 : 0;
@@ -261,24 +261,24 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
             UGui.setSelectedRow(tab1);
         }
     }
-
+    
     public void loadingTab2() {
         int index = -1;
         UGui.stopCellEditing(tab1, tab2, tab3, tab4);
         List.of(qProject, qPrjprod, qPrjkit).forEach(q -> q.execsql());
         if (tab1.getSelectedRow() != -1) {
-
+            
             Record projectRec = qProject.get(UGui.getIndexRec(tab1));
             int id = projectRec.getInt(eProject.id);
             qPrjprod.sql(ePrjprod.data(), ePrjprod.project_id, id);
-
+            
             for (Record record : qPrjprod) {
                 try {
                     String script = record.getStr(ePrjprod.script);
                     Wincalc iwin2 = new Wincalc(script);
                     iwin2.imageIcon = Canvas.createIcon(iwin2, 68);
                     record.add(iwin2);
-
+                    
                 } catch (Exception e) {
                     System.err.println("Error: Project.loadingTab2() " + e);
                 }
@@ -299,28 +299,28 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
             }
         }
     }
-
+    
     public void loadingTab4() {
         UGui.stopCellEditing(tab1, tab2, tab3, tab4);
         UGui.updateBorderAndSql(tab4, List.of(tab1, tab2, tab3, tab4));
         Record projectRec = qProject.get(UGui.getIndexRec(tab1));
-
+        
         int id = projectRec.getInt(eProject.id);
         qPrjkit.sql(ePrjkit.data(), ePrjkit.project_id, id);
         qPrjkit.table(eArtikl.up).join(qPrjkit, eArtikl.data(), ePrjkit.artikl_id, eArtikl.id);
         ((DefaultTableModel) tab4.getModel()).fireTableDataChanged();
         UGui.setSelectedRow(tab4);
     }
-
+    
     public void loadingTab5() {
-
+        
         Record projectRec = qProject.get(UGui.getIndexRec(tab1));
         double disc_all = projectRec.getDbl(eProject.disc_all, 0);
         double cost1_win = projectRec.getDbl(eProject.cost1_win, 0);
         double cost1_kit = projectRec.getDbl(eProject.cost1_kit, 0);
         double cost2_win = projectRec.getDbl(eProject.cost2_win, 0);
         double cost2_kit = projectRec.getDbl(eProject.cost2_kit, 0);
-
+        
         Object data[][] = {
             {" Конструкции", projectRec.getDbl(eProject.disc_win, 0),
                 cost1_win, cost2_win},
@@ -328,44 +328,44 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
                 cost1_kit, cost2_kit},
             {" Итого за заказ", projectRec.getDbl(eProject.disc_all, 0),
                 cost1_win + cost1_kit, (cost2_win + cost2_kit) - (cost2_win + cost2_kit) * disc_all / 100}};
-
+        
         ((DefaultTableModel) tab5.getModel()).setDataVector(data, column);
         tab5.getColumnModel().getColumn(0).setCellRenderer(defaultTableCellRenderer);
         tab5.getColumnModel().getColumn(2).setCellRenderer(defaultTableCellRenderer);
         tab5.getColumnModel().getColumn(3).setCellRenderer(defaultTableCellRenderer);
     }
-
+    
     public void loadingTree(Wincalc winc) {
         try {
             DefMutableTreeNode root = UTree.loadWinTree(winc);
             winTree.setModel(new DefaultTreeModel(root));
             winTree.setRootVisible(false);
-
+            
         } catch (Exception e) {
             System.err.println("Error: Project.loadingWinTree() " + e);
         }
     }
-
+    
     public void selectionTab1() {
-
+        
         UGui.clearTable(tab2, tab4);
         List.of(tab1, tab2, tab3, tab4).forEach(tab -> ((DefTableModel) tab.getModel()).getQuery().execsql());
         if (tab1.getSelectedRow() != -1) {
-
+            
             Record projectRec = qProject.get(UGui.getIndexRec(tab1));
             //lab2.setText("Заказ № " + projectRec.getStr(eProject.num_ord));
             int projectID = qProject.getAs(UGui.getIndexRec(tab1), eProject.id);
             eProp.projectID.putProp(String.valueOf(projectID));
-
+            
             Record sysuserRec = eSysuser.data().stream().filter(rec -> rec.getStr(eSysuser.login).equalsIgnoreCase(projectRec.getStr(eProject.login))).findFirst().get();
             txt19.setText(sysuserRec.getStr(eSysuser.fio));
             txt21.setText(sysuserRec.getStr(eSysuser.phone));
             txt20.setText(sysuserRec.getStr(eSysuser.email));
-
+            
             Record currencRec = qCurrenc.stream().filter(rec -> rec.get(eCurrenc.id).equals(projectRec.get(eProject.currenc_id))).findFirst().orElse(eCurrenc.up.newRecord(Query.SEL));
             txt7.setText(UCom.format(projectRec.getDbl(eProject.weight), 1));
             txt8.setText(UCom.format(projectRec.getDbl(eProject.square) / 1000000, 2));
-
+            
             loadingTab2();
             loadingTab4();
             loadingTab5();
@@ -385,16 +385,16 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
             Object w = prjprodRec.get(ePrjprod.values().length);
             if (w instanceof Wincalc) { //прорисовка окна               
                 Wincalc winc = (Wincalc) w;
-
+                
                 winc.sizeEvent = cardPanel.sizeEvent;
-
+                
                 GsonElem.setMaxID(winc); //установим генератор идентификаторов  
 
                 scene.init(winc);
                 canvas.draw();
-
+                
                 loadingTree(winc);
-
+                
                 winTree.setSelectionRow(1);
             }
         } else {
@@ -420,7 +420,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
                     Collections.sort(qSyspar1, (o1, o2) -> qGroups.find(eGroups.data(), eGroups.id, o1.getInt(eSyspar1.groups_id)).getStr(eGroups.name)
                             .compareTo(qGroups.find(eGroups.data(), eGroups.id, o2.getInt(eSyspar1.groups_id)).getStr(eGroups.name)));
                     ((DefTableModel) tab3.getModel()).fireTableDataChanged();
-
+                    
                 } else {
                     cardPanel.selectionTree();
                 }
@@ -429,9 +429,9 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
             System.err.println("Error: Project.selectionTree() " + e);
         }
     }
-
+    
     public void listenerAdd() {
-
+        
         UGui.buttonCellEditor(tab1, 2).addActionListener(event -> {
             new DicDate(this, (obj) -> {
                 GregorianCalendar calendar = (GregorianCalendar) obj;
@@ -442,7 +442,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
                 return true;
             }, 0);
         });
-
+        
         UGui.buttonCellEditor(tab1, 3).addActionListener(event -> {
             new DicDate(this, (obj) -> {
                 GregorianCalendar calendar = (GregorianCalendar) obj;
@@ -453,7 +453,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
                 return true;
             }, 0);
         });
-
+        
         UGui.buttonCellEditor(tab1, 4).addActionListener(event -> {
             new DicDate(this, (obj) -> {
                 GregorianCalendar calendar = (GregorianCalendar) obj;
@@ -464,7 +464,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
                 return true;
             }, 0);
         });
-
+        
         UGui.buttonCellEditor(tab1, 5).addActionListener(event -> {
             new Partner(Project.this, (record) -> {
                 UGui.stopCellEditing(tab1, tab2, tab3, tab4);
@@ -473,7 +473,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
                 ((DefaultTableModel) tab1.getModel()).fireTableRowsUpdated(tab1.getSelectedRow(), tab1.getSelectedRow());
             }, 1);
         });
-
+        
         UGui.buttonCellEditor(tab1, 6).addActionListener(event -> {
             new Partner(Project.this, (record) -> {
                 UGui.stopCellEditing(tab1, tab2, tab3, tab4);
@@ -482,7 +482,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
                 ((DefaultTableModel) tab1.getModel()).fireTableRowsUpdated(tab1.getSelectedRow(), tab1.getSelectedRow());
             }, 2);
         });
-
+        
         UGui.buttonCellEditor(tab3, 1).addActionListener(event -> {
             UGui.stopCellEditing(tab2, tab3, tab4, tab5);
             Wincalc winc = wincalc();
@@ -491,7 +491,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
             if (fixed != 1) {
                 Integer grup = qSyspar1.getAs(UGui.getIndexRec(tab3), eSyspar1.groups_id);
                 new ParDefVal(this, record -> {
-
+                    
                     int index = UGui.getIndexRec(tab2);
                     int index2 = UGui.getIndexRec(tab3);
                     if (index != -1) {
@@ -519,12 +519,12 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
                 JOptionPane.showMessageDialog(Project.this, "Неизменяемый параметр в системе", "ВНИМАНИЕ!", 1);
             }
         });
-
+        
         UGui.buttonCellEditor(tab4, 0).addActionListener(event -> {
             int index = UGui.getIndexRec(tab1);
             if (index != -1) {
                 Record projectRec = qProject.get(index);
-
+                
                 new DicPrjprod(Project.this, (record) -> {
                     UGui.stopCellEditing(tab1, tab2, tab3, tab4);
                     Record record2 = qPrjkit.get(UGui.getIndexRec(tab4));
@@ -537,7 +537,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
                 }, projectRec.getInt(eProject.id));
             }
         });
-
+        
         UGui.buttonCellEditor(tab4, 1).addActionListener(event -> {
             Record prjkitRec = qPrjkit.get(UGui.getIndexRec(tab4));
             int id = prjkitRec.getInt(ePrjkit.artikl_id, -1);
@@ -553,7 +553,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
                 }
             }, 1, 2, 3, 4, 5);
         });
-
+        
         UGui.buttonCellEditor(tab4, 2).addActionListener(event -> {
             Record prjkitRec = qPrjkit.get(UGui.getIndexRec(tab4));
             int id = prjkitRec.getInt(ePrjkit.artikl_id, -1);
@@ -569,46 +569,46 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
                 }
             }, 1, 2, 3, 4, 5);
         });
-
+        
         UGui.buttonCellEditor(tab4, 3).addActionListener(event -> {
             UGui.stopCellEditing(tab1, tab2, tab3, tab4);
             int index = UGui.getIndexRec(tab4);
             Record record = qPrjkit.get(index);
             HashSet<Record> colorSet = UGui.artiklToColorSet(record.getInt(ePrjkit.artikl_id), 1);
-
+            
             DicColor frame = new DicColor(this, (record2) -> {
                 record.set(ePrjkit.color1_id, record2.get(eColor.id));
                 UGui.fireTableRowUpdated(tab4);
-
+                
             }, colorSet, true, false);
         });
-
+        
         UGui.buttonCellEditor(tab4, 4).addActionListener(event -> {
             UGui.stopCellEditing(tab1, tab2, tab3, tab4);
             int index = UGui.getIndexRec(tab4);
             Record record = qPrjkit.get(index);
             HashSet<Record> colorSet = UGui.artiklToColorSet(record.getInt(ePrjkit.artikl_id), 2);
-
+            
             DicColor frame = new DicColor(this, (record2) -> {
                 record.set(ePrjkit.color2_id, record2.get(eColor.id));
                 UGui.fireTableRowUpdated(tab4);
-
+                
             }, colorSet, true, false);
         });
-
+        
         UGui.buttonCellEditor(tab4, 5).addActionListener(event -> {
             UGui.stopCellEditing(tab1, tab2, tab3, tab4);
             int index = UGui.getIndexRec(tab4);
             Record record = qPrjkit.get(index);
             HashSet<Record> colorSet = UGui.artiklToColorSet(record.getInt(ePrjkit.artikl_id), 3);
-
+            
             DicColor frame = new DicColor(this, (record2) -> {
                 record.set(ePrjkit.color3_id, record2.get(eColor.id));
                 UGui.fireTableRowUpdated(tab4);
-
+                
             }, colorSet, true, false);
         });
-
+        
     }
 
     //Изменить скрипт в базе и перерисовать
@@ -638,7 +638,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
 
             //Обновим поля форм
             selectionTree();
-
+            
         } catch (Exception e) {
             System.err.println("Error: Project.updateScript() " + e);
         }
@@ -649,11 +649,11 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
         try {
             int index = UGui.getIndexRec(tab2);
             if (index != -1) {
-
+                
                 Record prjprodRow = qPrjprod.get(index);
                 Record prjprodRec = new Query(ePrjprod.values()).select(ePrjprod.up, "where", ePrjprod.id, "=", prjprodRow.getInt(ePrjprod.id)).get(0);
                 String script = prjprodRec.getStr(ePrjprod.script);
-
+                
                 Wincalc winc = wincalc();
                 winc.build(script);
                 prjprodRow.set(ePrjprod.up, Query.SEL);
@@ -674,13 +674,13 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
 
                 //Обновим поля форм
                 selectionTree();
-
+                
             }
         } catch (Exception e) {
             System.err.println("Error: Systree.undoChanges() " + e);
         }
     }
-
+    
     private Wincalc wincalc() {
         int index = UGui.getIndexRec(tab2);
         if (index != -1) {
@@ -692,25 +692,25 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
         }
         return null;
     }
-
+    
     @Override
     public Query reload(boolean b) {
         changeAndRedraw();
         return qPrjprod;
     }
-
+    
     @Override
     public void action() {
         undoChanges();
     }
-
+    
     public void calculate() {
         try {
             int index = UGui.getIndexRec(tab1);
             UGui.stopCellEditingAndExecSql();
             Record projectRec = qProject.get(UGui.getIndexRec(tab1));
             if (UGui.getIndexRec(tab1) != -1) {
-
+                
                 TTariffic.calculate(projectRec, norm_otx);
 
                 //Заполним вес, площадь
@@ -719,7 +719,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
 
                 //Заполним таблицу
                 loadingTab5();
-
+                
                 if (index != -1) {
                     ((DefaultTableModel) tab1.getModel()).fireTableDataChanged();
                     UGui.setSelectedIndex(tab1, index);
@@ -731,7 +731,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
             System.err.println("Error: Project.btnCalc() " + e);
         }
     }
-
+    
     private void setText(JTextComponent comp, Object txt) {
         if (txt == null) {
             comp.setText("");
@@ -739,7 +739,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
         comp.setText(txt.toString());
         comp.setCaretPosition(0);
     }
-
+    
     private void setIcon(JButton btn, boolean b) {
         if (b == true) {
             btn.setText("");
@@ -749,7 +749,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
             btn.setIcon(null);
         }
     }
-
+    
     private void dicArtiklToFurniture(String PKjsonColor, int level2) {
         try {
             double stvorkaID = winNode.com5t().id;
@@ -757,7 +757,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
             Query qArtikl = new Query(eArtikl.values()).sql(eArtikl.data(), eArtikl.level1, 2, eArtikl.level2, level2, "and");
             Query qResult = UGui.artTypeToFurndetList(furnitureID, qArtikl);
             new DicArtikl(this, (artiklRec) -> {
-
+                
                 GsonElem stvArea = UCom.gson(wincalc().listAll, stvorkaID);
                 stvArea.param.remove(PKjsonColor);
                 if (artiklRec.get(1) == null) {
@@ -766,14 +766,14 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
                     stvArea.param.addProperty(PKjsonColor, artiklRec.getStr(eArtikl.id));
                 }
                 changeAndRedraw();
-
+                
             }, qResult);
-
+            
         } catch (Exception e) {
             System.err.println("Error: Systree.artiklToFurniture() " + e);
         }
     }
-
+    
     private void dicColorToProfile(java.awt.event.ActionEvent evt, JButton btn1, JButton btn2) {
         try {
             List<String> keys = new ArrayList();
@@ -783,7 +783,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
             String colorFilterTxt = (evt.getSource() == btn1) ? systreeRec.getStr(eSystree.col1) : (evt.getSource() == btn2)
                     ? systreeRec.getStr(eSystree.col2) : systreeRec.getStr(eSystree.col3);
             Query artdetList = new Query(eArtdet.values()).sql(eArtdet.data(), eArtdet.artikl_id, comElem.artiklRec.getInt(eArtikl.id));
-
+            
             HashSet<Record> colorFilterSet = DicColor.filterTxt(eColor.data(), colorFilterTxt);
             HashSet<Record> colorSet = DicColor.filterDet(colorFilterSet, artdetList, colorFilterMark);
             if (comElem.type == metadb.enums.Type.STV_SIDE) {
@@ -804,10 +804,10 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
             } else {
                 keys.add(PKjson.colorID3);
             }
-
+            
             new DicColor(this, (colorRec) -> {
                 final Com5t com5t = (comElem.type == metadb.enums.Type.STV_SIDE) ? comElem.owner : comElem;
-
+                
                 if (colorRec.get(1) == null) {
                     UPar.remove(com5t.gson.param, keys);
                 } else {
@@ -815,18 +815,18 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
                 }
                 changeAndRedraw(); //обновим конструкцию
             }, colorSet, true, false);
-
+            
         } catch (Exception e) {
             System.err.println("Error: Systree.colorToProfile() " + e);
         }
     }
-
+    
     private void dicColorToElement(String PKjsonColor, Record artiklFurn) {
         try {
             double elemID = winNode.com5t().id;
             HashSet<Record> colorSet = UGui.artiklToColorSet(artiklFurn.getInt(eArtikl.id));
             DicColor frame = new DicColor(this, (colorRec) -> {
-
+                
                 GsonElem gsonElem = UCom.gson(wincalc().listAll, elemID);
                 if (colorRec.get(1) == null) {
                     UPar.remove(gsonElem.param, List.of(PKjsonColor));
@@ -834,35 +834,35 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
                     UPar.addProperty(gsonElem, List.of(PKjsonColor), colorRec.getInt(eColor.id));
                 }
                 changeAndRedraw();
-
+                
             }, colorSet, true, false);
-
+            
         } catch (Exception e) {
             System.err.println("Error: Systree.colorToElement() " + e);
         }
     }
-
+    
     private void dicColorToElement(GsonElem gsonElem, String PKjsonColor, Record artiklElem) {
         try {
             if (gsonElem != null) {
                 double elemID = winNode.com5t().id;
                 HashSet<Record> colorSet = UGui.artiklToColorSet(artiklElem.getInt(eArtikl.id));
                 DicColor frame = new DicColor(this, (colorRec) -> {
-
+                    
                     if (colorRec.get(1) == null) {
                         UPar.remove(gsonElem.param, List.of(PKjsonColor));
                     } else {
                         UPar.addProperty(gsonElem, List.of(PKjsonColor), colorRec.getInt(eColor.id));
                     }
                     changeAndRedraw();
-
+                    
                 }, colorSet, true, false);
             }
         } catch (Exception e) {
             System.err.println("Error: Systree.colorToElement() " + e);
         }
     }
-
+    
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -957,7 +957,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
         addStvorka.setText("Добавить сворку");
         addStvorka.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                addStvorkaAction(evt);
+                addStvorka(evt);
             }
         });
         ppmTree.add(addStvorka);
@@ -966,7 +966,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
         removeStvorka.setText("Удалить створку");
         removeStvorka.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                removeStvorkaAction(evt);
+                removeStvorka(evt);
             }
         });
         ppmTree.add(removeStvorka);
@@ -978,7 +978,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
         addImpostHor.setText("горизонтальный");
         addImpostHor.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                addImpostHorAction(evt);
+                addImpostHor(evt);
             }
         });
         addImpost.add(addImpostHor);
@@ -987,7 +987,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
         addImpostVer.setText("вертикальный");
         addImpostVer.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                addImpostVerAction(evt);
+                addImpostVer(evt);
             }
         });
         addImpost.add(addImpostVer);
@@ -998,7 +998,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
         removeImpost.setText("Удалить импост");
         removeImpost.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                removeImpostAction(evt);
+                removeImpost(evt);
             }
         });
         ppmTree.add(removeImpost);
@@ -1006,13 +1006,18 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
         addMosquit.setFont(frames.UGui.getFont(0,0));
         addMosquit.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b055.gif"))); // NOI18N
         addMosquit.setText("Добавить москитку");
+        addMosquit.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                addMosquitActionPerformed(evt);
+            }
+        });
         ppmTree.add(addMosquit);
 
         removeMosquit.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b055.gif"))); // NOI18N
         removeMosquit.setText("Удалить москитку");
         removeMosquit.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                removeMosquitAction(evt);
+                removeMosquit(evt);
             }
         });
         ppmTree.add(removeMosquit);
@@ -1796,9 +1801,9 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
     }//GEN-LAST:event_btnDelete
 
     private void btnInsert(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInsert
-
+        
         UGui.stopCellEditingAndExecSql(getRootPane());
-
+        
         if (tab1.getBorder() != null) {
             UGui.insertRecordCur(tab1, eProject.up, (projectRec) -> {
                 projectRec.set(eProject.num_ord, projectRec.getStr(eProject.id));
@@ -1806,7 +1811,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
                 projectRec.set(eProject.login, eProfile.user);
                 projectRec.set(eProject.date4, UGui.getDateCur());
             });
-
+            
         } else if (tab2.getBorder() != null) {
             //Вставка без UGui.insertRecordCur() т.к. рисунок добавляется в доп. поле
             new DicSyspod(this, (record) -> {
@@ -1820,9 +1825,9 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
                 ePrjprod.data().add(prjprodRec); //добавим в кэш новую запись
                 qPrjprod.insert(prjprodRec);
             });
-
+            
             loadingTab2();
-
+            
             for (int index = 0; index < qPrjprod.size(); ++index) {
                 if (qPrjprod.get(index, ePrjprod.id) == qPrjprod.get(index, ePrjprod.id)) {
                     UGui.setSelectedIndex(tab2, index);
@@ -1947,99 +1952,29 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
         ppReport.show(north, btnReport.getX(), btnReport.getY() + 18);
     }//GEN-LAST:event_btnRepor
 
-    private void addImpostHorAction(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addImpostHorAction
-        Com5t glass = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
-        for (int i = 0; i < glass.owner.gson.childs.size(); ++i) {
-            if (glass.owner.gson.childs.get(i).id == glass.id) {
-                Envelope env = glass.owner.area.getEnvelopeInternal();
-                double x1 = env.getMinX(), x2 = env.getMaxX(), y = env.getMinY() + env.getHeight() / 2;
-                glass.owner.gson.childs.set(i, new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS)));
-                glass.owner.gson.childs.add(i, new GsonElem(metadb.enums.Type.IMPOST, x1, y, x2, y));
-                glass.owner.gson.childs.add(i, new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS)));
-            }
-        }
-        changeAndRedraw();
-    }//GEN-LAST:event_addImpostHorAction
+    private void addImpostHor(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addImpostHor
+        cardPanel.addImpostHor(evt);
+    }//GEN-LAST:event_addImpostHor
 
-    private void addImpostVerAction(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addImpostVerAction
-        Com5t glass = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
-        for (int i = 0; i < glass.owner.gson.childs.size(); ++i) {
-            if (glass.owner.gson.childs.get(i).id == glass.id) {
-                Envelope env = glass.owner.area.getEnvelopeInternal();
-                double y1 = env.getMinY(), y2 = env.getMaxY(), x = env.getMinX() + env.getWidth() / 2;
-                glass.owner.gson.childs.set(i, new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS)));
-                glass.owner.gson.childs.add(i, new GsonElem(metadb.enums.Type.IMPOST, x, y1, x, y2));
-                glass.owner.gson.childs.add(i, new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS)));
-            }
-        }
-        changeAndRedraw();
-    }//GEN-LAST:event_addImpostVerAction
+    private void addImpostVer(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addImpostVer
+        cardPanel.addImpostVer(evt);
+    }//GEN-LAST:event_addImpostVer
 
-    private void removeImpostAction(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_removeImpostAction
-        Com5t owner = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t().owner;
-        owner.gson.childs = owner.gson.childs.stream().filter(e -> e.type == metadb.enums.Type.BOX_SIDE).collect(toList());
-        owner.gson.addElem(new GsonElem(metadb.enums.Type.GLASS));
-        changeAndRedraw();
-    }//GEN-LAST:event_removeImpostAction
+    private void removeImpost(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_removeImpost
+        cardPanel.removeImpost(evt);
+    }//GEN-LAST:event_removeImpost
 
-    private void addStvorkaAction(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addStvorkaAction
-        try {
-            GsonElem gsonGlass = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t().gson;
-            GsonElem gsonStvorka = new GsonElem(metadb.enums.Type.STVORKA);
-            gsonStvorka.addArea(new GsonElem(metadb.enums.Type.GLASS));
-            gsonStvorka.owner = gsonGlass.owner;
+    private void addStvorka(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addStvorka
+        cardPanel.addStvorka(evt);
+    }//GEN-LAST:event_addStvorka
 
-            if (gsonGlass.owner instanceof GsonRoot) {
-                for (int i = 0; i < gsonGlass.owner.childs.size(); ++i) {
-                    if (gsonGlass.owner.childs.get(i).id == gsonGlass.id) {
-                        gsonGlass.owner.childs.set(i, gsonStvorka);
-                    }
-                }
-            } else {
-                for (int i = 0; i < gsonGlass.owner.owner.childs.size(); ++i) {
-                    if (gsonGlass.owner.owner.childs.get(i).id == gsonGlass.owner.id) {
-                        gsonGlass.owner.owner.childs.set(i, gsonStvorka);
-                    }
-                }
-            }
-            changeAndRedraw();
+    private void removeStvorka(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_removeStvorka
+        cardPanel.removeStvorka(evt);
+    }//GEN-LAST:event_removeStvorka
 
-        } catch (Exception e) {
-            System.err.println("Error: Systree.addStvorkaAction()");
-        }
-    }//GEN-LAST:event_addStvorkaAction
-
-    private void removeStvorkaAction(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_removeStvorkaAction
-        Com5t stv = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
-        for (int i = 0; i < stv.owner.gson.childs.size(); ++i) {
-            if (stv.owner.gson.childs.get(i).id == stv.id) {
-                if (stv.owner.gson instanceof GsonRoot) { //первый уровень
-
-                    if (wincalc().listElem.stream().anyMatch(e -> e.type == metadb.enums.Type.IMPOST)) {
-                        GsonElem glass = new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS));
-                        stv.owner.gson.childs.set(i, glass);
-                    } else {
-                        GsonElem glass = new GsonElem(metadb.enums.Type.GLASS);
-                        stv.owner.gson.childs.set(i, glass);
-                    }
-                } else { //второй, третий... уровни
-                    GsonElem glass = new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS));
-                    stv.owner.gson.childs.set(i, glass);
-                }
-            }
-        }
-        changeAndRedraw();
-    }//GEN-LAST:event_removeStvorkaAction
-
-    private void removeMosquitAction(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_removeMosquitAction
-        Com5t mosq = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
-        for (int i = 0; i < mosq.owner.gson.childs.size(); ++i) {
-            if (mosq.owner.gson.childs.get(i).id == mosq.id) {
-                mosq.owner.gson.childs.remove(i);
-            }
-        }
-        changeAndRedraw();
-    }//GEN-LAST:event_removeMosquitAction
+    private void removeMosquit(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_removeMosquit
+        cardPanel.removeMosquit(evt);
+    }//GEN-LAST:event_removeMosquit
 
     private void elementsView(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_elementsView
         ProgressBar.create(Project.this, new ListenerFrame() {
@@ -2050,6 +1985,10 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
             }
         });
     }//GEN-LAST:event_elementsView
+
+    private void addMosquitActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addMosquitActionPerformed
+        cardPanel.addMosquit(evt);
+    }//GEN-LAST:event_addMosquitActionPerformed
 
 // <editor-fold defaultstate="collapsed" desc="Generated Code"> 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -2122,20 +2061,20 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
 // </editor-fold> 
 
     private void initElements() {
-
+        
         winTree.setComponentPopupMenu(ppmTree);
         btnTest.setVisible(eProp.typuse.equals("99"));
         App.loadLocationWin(this, btnClose, (e) -> {
             App.saveLocationWin(this, btnClose);
         });
         new UColor();
-
+        
         TableFieldFilter filterTable = new TableFieldFilter(0, tab1);
         south.add(filterTable, 0);
         filterTable.getTxt().grabFocus();
         MainMenu.init(ppReport, this, common.eProp.locale);
         panDesign.add(scene, java.awt.BorderLayout.CENTER);
-
+        
         List.of(btnIns, btnDel).forEach(b -> b.addActionListener(l -> UGui.stopCellEditing(tab1)));
         winTree.getSelectionModel().addTreeSelectionListener(tse -> selectionTree());
         DefaultTreeCellRenderer rnd2 = (DefaultTreeCellRenderer) winTree.getCellRenderer();
@@ -2162,9 +2101,9 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
         ((DefaultMutableTreeNode) model.getRoot()).removeAllChildren();
         model.reload();
         tabb1.addChangeListener(new javax.swing.event.ChangeListener() {
-
+            
             public void stateChanged(javax.swing.event.ChangeEvent evt) {
-
+                
                 if (tabb1.getSelectedIndex() == 0) {
                     btnSet.setEnabled(false);
                     btnIns.setEnabled(true);
@@ -2188,7 +2127,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
                     btnF2.setEnabled(false);
                     btnF3.setEnabled(false);
                     filterTable.setVisible(false);
-
+                    
                 } else if (tabb1.getSelectedIndex() == 2) {
                     btnSet.setEnabled(true);
                     btnIns.setEnabled(true);
@@ -2199,15 +2138,15 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
                     btnF2.setEnabled(true);
                     btnF3.setEnabled(true);
                     filterTable.setVisible(true);
-
+                    
                 }
             }
         });
-
+        
         listenerWincalc = () -> {
             return wincalc();
         };
-
+        
         listenerCangeAndRedraw = () -> {
             changeAndRedraw();
         };

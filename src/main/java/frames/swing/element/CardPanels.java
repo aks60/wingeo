@@ -13,6 +13,7 @@ import builder.model.ElemMosquit;
 import builder.model.ElemSimple;
 import builder.model.UPar;
 import builder.script.GsonElem;
+import builder.script.GsonRoot;
 import common.UCom;
 import common.listener.ListenerAction;
 import dataset.Field;
@@ -56,6 +57,8 @@ import javax.swing.JPopupMenu;
 import javax.swing.JTree;
 import common.listener.ListenerGet;
 import frames.UTree;
+import static java.util.stream.Collectors.toList;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
 public class CardPanels extends javax.swing.JPanel {
@@ -410,20 +413,130 @@ public class CardPanels extends javax.swing.JPanel {
         }
     }
 
+    public void addStvorka(java.awt.event.ActionEvent evt) {                            
+        try {
+            GsonElem gsonGlass = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t().gson;
+            GsonElem gsonStvorka = new GsonElem(metadb.enums.Type.STVORKA);
+            gsonStvorka.addArea(new GsonElem(metadb.enums.Type.GLASS));
+            gsonStvorka.owner = gsonGlass.owner;
+
+            if (gsonGlass.owner instanceof GsonRoot) {
+                for (int i = 0; i < gsonGlass.owner.childs.size(); ++i) {
+                    if (gsonGlass.owner.childs.get(i).id == gsonGlass.id) {
+                        gsonGlass.owner.childs.set(i, gsonStvorka);
+                    }
+                }
+            } else {
+                for (int i = 0; i < gsonGlass.owner.owner.childs.size(); ++i) {
+                    if (gsonGlass.owner.owner.childs.get(i).id == gsonGlass.owner.id) {
+                        gsonGlass.owner.owner.childs.set(i, gsonStvorka);
+                    }
+                }
+            }
+            changeAndRedraw();
+
+        } catch (Exception e) {
+            System.err.println("Error: Systree.addStvorkaAction()");
+        }
+    }
+    
+    public void removeStvorka(java.awt.event.ActionEvent evt) {                               
+        Com5t stv = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
+        for (int i = 0; i < stv.owner.gson.childs.size(); ++i) {
+            if (stv.owner.gson.childs.get(i).id == stv.id) {
+                if (stv.owner.gson instanceof GsonRoot) { //первый уровень
+
+                    if (wincalc().listElem.stream().anyMatch(e -> e.type == metadb.enums.Type.IMPOST)) {
+                        GsonElem glass = new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS));
+                        stv.owner.gson.childs.set(i, glass);
+                    } else {
+                        GsonElem glass = new GsonElem(metadb.enums.Type.GLASS);
+                        stv.owner.gson.childs.set(i, glass);
+                    }
+                } else { //второй, третий... уровни
+                    GsonElem glass = new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS));
+                    stv.owner.gson.childs.set(i, glass);
+                }
+            }
+        }
+        changeAndRedraw();
+    } 
+    
+    public void addImpostHor(java.awt.event.ActionEvent evt) {                              
+        Com5t glass = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
+        for (int i = 0; i < glass.owner.gson.childs.size(); ++i) {
+            if (glass.owner.gson.childs.get(i).id == glass.id) {
+                Envelope env = glass.owner.area.getEnvelopeInternal();
+                double x1 = env.getMinX(), x2 = env.getMaxX(), y = env.getMinY() + env.getHeight() / 2;
+                glass.owner.gson.childs.set(i, new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS)));
+                glass.owner.gson.childs.add(i, new GsonElem(metadb.enums.Type.IMPOST, x1, y, x2, y));
+                glass.owner.gson.childs.add(i, new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS)));
+            }
+        }
+        changeAndRedraw();
+    }                             
+
+    public void addImpostVer(java.awt.event.ActionEvent evt) {                              
+        Com5t glass = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
+        for (int i = 0; i < glass.owner.gson.childs.size(); ++i) {
+            if (glass.owner.gson.childs.get(i).id == glass.id) {
+                Envelope env = glass.owner.area.getEnvelopeInternal();
+                double y1 = env.getMinY(), y2 = env.getMaxY(), x = env.getMinX() + env.getWidth() / 2;
+                glass.owner.gson.childs.set(i, new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS)));
+                glass.owner.gson.childs.add(i, new GsonElem(metadb.enums.Type.IMPOST, x, y1, x, y2));
+                glass.owner.gson.childs.add(i, new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS)));
+            }
+        }
+        changeAndRedraw();
+    } 
+    
+    public void removeImpost(java.awt.event.ActionEvent evt) {                              
+        Com5t owner = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t().owner;
+        owner.gson.childs = owner.gson.childs.stream().filter(e -> e.type == metadb.enums.Type.BOX_SIDE).collect(toList());
+        owner.gson.addElem(new GsonElem(metadb.enums.Type.GLASS));
+        changeAndRedraw();
+    }      
+    
+    public void addMosquit(java.awt.event.ActionEvent evt) {                            
+        try {
+            Query qArtikl = new Query(eArtikl.values()).sql(eArtikl.data(), eArtikl.level1, 5, eArtikl.level2, 20, "and");
+
+            if (qArtikl.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "В артикулах нет маскиток", "Предупреждение", JOptionPane.INFORMATION_MESSAGE);
+            } else {
+                Com5t elem = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
+                AreaSimple areaSimp = (elem instanceof ElemGlass) ? (AreaSimple) elem.owner : (AreaSimple) elem;
+                Record artiklRec = qArtikl.get(0);
+
+                if (areaSimp.gson.childs.stream().anyMatch(el -> el.type == metadb.enums.Type.MOSQUIT)) {
+                    JOptionPane.showMessageDialog(this, "Москитки уже установлена", "Предупреждение", JOptionPane.INFORMATION_MESSAGE);
+
+                } else {
+                    GsonElem mosqNew = new GsonElem(metadb.enums.Type.MOSQUIT);
+                    areaSimp.gson.childs.add(mosqNew); //добавим ребёнка родителю
+                    UPar.addProperty(mosqNew, List.of(PKjson.artiklID), artiklRec.getInt(eArtikl.id));
+                }
+                changeAndRedraw();
+            }
+        } catch (Exception e) {
+            System.err.println("Error: Systree.artiklToMosq() " + e);
+        }
+    } 
+    
+    public void removeMosquit(java.awt.event.ActionEvent evt) {                               
+        Com5t mosq = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
+        for (int i = 0; i < mosq.owner.gson.childs.size(); ++i) {
+            if (mosq.owner.gson.childs.get(i).id == mosq.id) {
+                mosq.owner.gson.childs.remove(i);
+            }
+        }
+        changeAndRedraw();
+    }   
+    
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        ppmTree2 = new javax.swing.JPopupMenu();
-        addImpost = new javax.swing.JMenu();
-        addImpostHor = new javax.swing.JMenuItem();
-        addImpostVer = new javax.swing.JMenuItem();
-        removeImpost = new javax.swing.JMenuItem();
-        addStvorka = new javax.swing.JMenuItem();
-        removeStvorka = new javax.swing.JMenuItem();
-        addMosquit = new javax.swing.JMenuItem();
-        removeMosquit = new javax.swing.JMenuItem();
-        elements = new javax.swing.JMenuItem();
         panContainer = new javax.swing.JPanel();
         pan12 = new javax.swing.JPanel();
         pan13 = new javax.swing.JPanel();
@@ -596,92 +709,6 @@ public class CardPanels extends javax.swing.JPanel {
         txt14 = new javax.swing.JTextField();
         lab79 = new javax.swing.JLabel();
         txt67 = new javax.swing.JTextField();
-
-        addImpost.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b055.gif"))); // NOI18N
-        addImpost.setText("Добавить импост");
-        addImpost.setFont(frames.UGui.getFont(0,0));
-        addImpost.setName("addImp"); // NOI18N
-
-        addImpostHor.setFont(frames.UGui.getFont(0,0));
-        addImpostHor.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b055.gif"))); // NOI18N
-        addImpostHor.setText("горизонтальный");
-        addImpostHor.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                addImpostHorAction(evt);
-            }
-        });
-        addImpost.add(addImpostHor);
-
-        addImpostVer.setFont(frames.UGui.getFont(0,0));
-        addImpostVer.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b055.gif"))); // NOI18N
-        addImpostVer.setText("вертикальный");
-        addImpostVer.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                addImpostVerAction(evt);
-            }
-        });
-        addImpost.add(addImpostVer);
-
-        ppmTree2.add(addImpost);
-
-        removeImpost.setFont(frames.UGui.getFont(0,0));
-        removeImpost.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b055.gif"))); // NOI18N
-        removeImpost.setText("Удалить импост");
-        removeImpost.setName("remImp"); // NOI18N
-        removeImpost.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                removeImpostAction(evt);
-            }
-        });
-        ppmTree2.add(removeImpost);
-
-        addStvorka.setFont(frames.UGui.getFont(0,0));
-        addStvorka.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b055.gif"))); // NOI18N
-        addStvorka.setText("Добавить сворку");
-        addStvorka.setName("addStv"); // NOI18N
-        addStvorka.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                addStvorkaAction(evt);
-            }
-        });
-        ppmTree2.add(addStvorka);
-
-        removeStvorka.setFont(frames.UGui.getFont(0,0));
-        removeStvorka.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b055.gif"))); // NOI18N
-        removeStvorka.setText("Удалить створку");
-        removeStvorka.setName("remStv"); // NOI18N
-        removeStvorka.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                removeStvorkaAction(evt);
-            }
-        });
-        ppmTree2.add(removeStvorka);
-
-        addMosquit.setFont(frames.UGui.getFont(0,0));
-        addMosquit.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b055.gif"))); // NOI18N
-        addMosquit.setText("Добавить москитку");
-        ppmTree2.add(addMosquit);
-
-        removeMosquit.setFont(frames.UGui.getFont(0,0));
-        removeMosquit.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b055.gif"))); // NOI18N
-        removeMosquit.setText("Удалить москитку");
-        removeMosquit.setName("addMosq"); // NOI18N
-        removeMosquit.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                removeMosquitAction(evt);
-            }
-        });
-        ppmTree2.add(removeMosquit);
-
-        elements.setFont(frames.UGui.getFont(0,0));
-        elements.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b057.gif"))); // NOI18N
-        elements.setText("Составы элементов");
-        elements.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                elementsView(evt);
-            }
-        });
-        ppmTree2.add(elements);
 
         setPreferredSize(new java.awt.Dimension(450, 524));
         setLayout(new java.awt.CardLayout());
@@ -3144,117 +3171,8 @@ public class CardPanels extends javax.swing.JPanel {
         dicColorToProfile(evt, btn9, btn13);
     }//GEN-LAST:event_colorToKorobka
 
-    private void addImpostHorAction(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addImpostHorAction
-//        Com5t glass = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
-//        for (int i = 0; i < glass.owner.gson.childs.size(); ++i) {
-//            if (glass.owner.gson.childs.get(i).id == glass.id) {
-//                Envelope env = glass.owner.area.getEnvelopeInternal();
-//                double x1 = env.getMinX(), x2 = env.getMaxX(), y = env.getMinY() + env.getHeight() / 2;
-//                glass.owner.gson.childs.set(i, new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS)));
-//                glass.owner.gson.childs.add(i, new GsonElem(metadb.enums.Type.IMPOST, x1, y, x2, y));
-//                glass.owner.gson.childs.add(i, new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS)));
-//            }
-//        }
-//        changeAndRedraw();
-    }//GEN-LAST:event_addImpostHorAction
-
-    private void addImpostVerAction(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addImpostVerAction
-//        Com5t glass = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
-//        for (int i = 0; i < glass.owner.gson.childs.size(); ++i) {
-//            if (glass.owner.gson.childs.get(i).id == glass.id) {
-//                Envelope env = glass.owner.area.getEnvelopeInternal();
-//                double y1 = env.getMinY(), y2 = env.getMaxY(), x = env.getMinX() + env.getWidth() / 2;
-//                glass.owner.gson.childs.set(i, new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS)));
-//                glass.owner.gson.childs.add(i, new GsonElem(metadb.enums.Type.IMPOST, x, y1, x, y2));
-//                glass.owner.gson.childs.add(i, new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS)));
-//            }
-//        }
-//        changeAndRedraw();
-    }//GEN-LAST:event_addImpostVerAction
-
-    private void removeImpostAction(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_removeImpostAction
-//        Com5t owner = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t().owner;
-//        owner.gson.childs = owner.gson.childs.stream().filter(e -> e.type == metadb.enums.Type.BOX_SIDE).collect(toList());
-//        owner.gson.addElem(new GsonElem(metadb.enums.Type.GLASS));
-//        changeAndRedraw();
-    }//GEN-LAST:event_removeImpostAction
-
-    private void addStvorkaAction(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addStvorkaAction
-//        try {
-//            GsonElem gsonGlass = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t().gson;
-//            GsonElem gsonStvorka = new GsonElem(metadb.enums.Type.STVORKA);
-//            gsonStvorka.addArea(new GsonElem(metadb.enums.Type.GLASS));
-//            gsonStvorka.owner = gsonGlass.owner;
-//
-//            if (gsonGlass.owner instanceof GsonRoot) {
-//                for (int i = 0; i < gsonGlass.owner.childs.size(); ++i) {
-//                    if (gsonGlass.owner.childs.get(i).id == gsonGlass.id) {
-//                        gsonGlass.owner.childs.set(i, gsonStvorka);
-//                    }
-//                }
-//            } else {
-//                for (int i = 0; i < gsonGlass.owner.owner.childs.size(); ++i) {
-//                    if (gsonGlass.owner.owner.childs.get(i).id == gsonGlass.owner.id) {
-//                        gsonGlass.owner.owner.childs.set(i, gsonStvorka);
-//                    }
-//                }
-//            }
-//            changeAndRedraw();
-//
-//        } catch (Exception e) {
-//            System.err.println("Error: Systree.addStvorkaAction()");
-//        }
-    }//GEN-LAST:event_addStvorkaAction
-
-    private void removeStvorkaAction(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_removeStvorkaAction
-//        Com5t stv = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
-//        for (int i = 0; i < stv.owner.gson.childs.size(); ++i) {
-//            if (stv.owner.gson.childs.get(i).id == stv.id) {
-//                if (stv.owner.gson instanceof GsonRoot) { //первый уровень
-//
-//                    if (wincalc().listElem.stream().anyMatch(e -> e.type == metadb.enums.Type.IMPOST)) {
-//                        GsonElem glass = new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS));
-//                        stv.owner.gson.childs.set(i, glass);
-//                    } else {
-//                        GsonElem glass = new GsonElem(metadb.enums.Type.GLASS);
-//                        stv.owner.gson.childs.set(i, glass);
-//                    }
-//                } else { //второй, третий... уровни
-//                    GsonElem glass = new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS));
-//                    stv.owner.gson.childs.set(i, glass);
-//                }
-//            }
-//        }
-//        changeAndRedraw();
-    }//GEN-LAST:event_removeStvorkaAction
-
-    private void removeMosquitAction(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_removeMosquitAction
-//        Com5t mosq = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
-//        for (int i = 0; i < mosq.owner.gson.childs.size(); ++i) {
-//            if (mosq.owner.gson.childs.get(i).id == mosq.id) {
-//                mosq.owner.gson.childs.remove(i);
-//            }
-//        }
-//        changeAndRedraw();
-    }//GEN-LAST:event_removeMosquitAction
-
-    private void elementsView(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_elementsView
-//        ProgressBar.create(Systree.this, new ListenerFrame() {
-//            public void actionRequest(Object obj) {
-//                Com5t com5t = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
-//                int sysprodID = qSysprod.getAs(UGui.getIndexRec(tab5), eSysprod.id);
-//                App.Element.createFrame(Systree.this, sysprodID, com5t);
-//            }
-//        });
-    }//GEN-LAST:event_elementsView
-
 // <editor-fold defaultstate="collapsed" desc="Generated Code"> 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JMenu addImpost;
-    private javax.swing.JMenuItem addImpostHor;
-    private javax.swing.JMenuItem addImpostVer;
-    private javax.swing.JMenuItem addMosquit;
-    private javax.swing.JMenuItem addStvorka;
     private javax.swing.JButton btn10;
     private javax.swing.JButton btn12;
     private javax.swing.JButton btn13;
@@ -3290,7 +3208,6 @@ public class CardPanels extends javax.swing.JPanel {
     private javax.swing.JButton btn6;
     private javax.swing.JButton btn8;
     private javax.swing.JButton btn9;
-    private javax.swing.JMenuItem elements;
     private javax.swing.JLabel lab25;
     private javax.swing.JLabel lab26;
     private javax.swing.JLabel lab27;
@@ -3366,10 +3283,6 @@ public class CardPanels extends javax.swing.JPanel {
     private javax.swing.JPanel pan23;
     private javax.swing.JPanel pan24;
     private javax.swing.JPanel panContainer;
-    private javax.swing.JPopupMenu ppmTree2;
-    private javax.swing.JMenuItem removeImpost;
-    private javax.swing.JMenuItem removeMosquit;
-    private javax.swing.JMenuItem removeStvorka;
     private javax.swing.JSpinner spinHor;
     private javax.swing.JSpinner spinVert;
     private javax.swing.JTabbedPane tabb2;

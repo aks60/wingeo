@@ -2151,97 +2151,27 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
     }//GEN-LAST:event_btnTreebtnMove
 
     private void removeImpost(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_removeImpost
-        Com5t owner = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t().owner;
-        owner.gson.childs = owner.gson.childs.stream().filter(e -> e.type == metadb.enums.Type.BOX_SIDE).collect(toList());
-        owner.gson.addElem(new GsonElem(metadb.enums.Type.GLASS));
-        changeAndRedraw();
+        cardPanel.removeImpost(evt);
     }//GEN-LAST:event_removeImpost
 
     private void addStvorka(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addStvorka
-        try {
-            GsonElem gsonGlass = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t().gson;
-            GsonElem gsonStvorka = new GsonElem(metadb.enums.Type.STVORKA);
-            gsonStvorka.addArea(new GsonElem(metadb.enums.Type.GLASS));
-            gsonStvorka.owner = gsonGlass.owner;
-
-            if (gsonGlass.owner instanceof GsonRoot) {
-                for (int i = 0; i < gsonGlass.owner.childs.size(); ++i) {
-                    if (gsonGlass.owner.childs.get(i).id == gsonGlass.id) {
-                        gsonGlass.owner.childs.set(i, gsonStvorka);
-                    }
-                }
-            } else {
-                for (int i = 0; i < gsonGlass.owner.owner.childs.size(); ++i) {
-                    if (gsonGlass.owner.owner.childs.get(i).id == gsonGlass.owner.id) {
-                        gsonGlass.owner.owner.childs.set(i, gsonStvorka);
-                    }
-                }
-            }
-            changeAndRedraw();
-
-        } catch (Exception e) {
-            System.err.println("Error: Systree.addStvorkaAction()");
-        }
+        cardPanel.addStvorka(evt);
     }//GEN-LAST:event_addStvorka
 
     private void removeStvorka(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_removeStvorka
-        Com5t stv = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
-        for (int i = 0; i < stv.owner.gson.childs.size(); ++i) {
-            if (stv.owner.gson.childs.get(i).id == stv.id) {
-                if (stv.owner.gson instanceof GsonRoot) { //первый уровень
-
-                    if (wincalc().listElem.stream().anyMatch(e -> e.type == metadb.enums.Type.IMPOST)) {
-                        GsonElem glass = new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS));
-                        stv.owner.gson.childs.set(i, glass);
-                    } else {
-                        GsonElem glass = new GsonElem(metadb.enums.Type.GLASS);
-                        stv.owner.gson.childs.set(i, glass);
-                    }
-                } else { //второй, третий... уровни
-                    GsonElem glass = new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS));
-                    stv.owner.gson.childs.set(i, glass);
-                }
-            }
-        }
-        changeAndRedraw();
+        cardPanel.removeStvorka(evt);
     }//GEN-LAST:event_removeStvorka
 
     private void addImpostHor(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addImpostHor
-        Com5t glass = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
-        for (int i = 0; i < glass.owner.gson.childs.size(); ++i) {
-            if (glass.owner.gson.childs.get(i).id == glass.id) {
-                Envelope env = glass.owner.area.getEnvelopeInternal();
-                double x1 = env.getMinX(), x2 = env.getMaxX(), y = env.getMinY() + env.getHeight() / 2;
-                glass.owner.gson.childs.set(i, new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS)));
-                glass.owner.gson.childs.add(i, new GsonElem(metadb.enums.Type.IMPOST, x1, y, x2, y));
-                glass.owner.gson.childs.add(i, new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS)));
-            }
-        }
-        changeAndRedraw();
+        cardPanel.addImpostHor(evt);
     }//GEN-LAST:event_addImpostHor
 
     private void addImpostVer(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addImpostVer
-        Com5t glass = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
-        for (int i = 0; i < glass.owner.gson.childs.size(); ++i) {
-            if (glass.owner.gson.childs.get(i).id == glass.id) {
-                Envelope env = glass.owner.area.getEnvelopeInternal();
-                double y1 = env.getMinY(), y2 = env.getMaxY(), x = env.getMinX() + env.getWidth() / 2;
-                glass.owner.gson.childs.set(i, new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS)));
-                glass.owner.gson.childs.add(i, new GsonElem(metadb.enums.Type.IMPOST, x, y1, x, y2));
-                glass.owner.gson.childs.add(i, new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS)));
-            }
-        }
-        changeAndRedraw();
+        cardPanel.addImpostVer(evt);
     }//GEN-LAST:event_addImpostVer
 
     private void removeMosquit(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_removeMosquit
-        Com5t mosq = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
-        for (int i = 0; i < mosq.owner.gson.childs.size(); ++i) {
-            if (mosq.owner.gson.childs.get(i).id == mosq.id) {
-                mosq.owner.gson.childs.remove(i);
-            }
-        }
-        changeAndRedraw();
+        cardPanel.removeMosquit(evt);
     }//GEN-LAST:event_removeMosquit
 
     private void elementsView(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_elementsView
@@ -2259,29 +2189,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
     }//GEN-LAST:event_btnRefreshete
 
     private void addMosquit(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addMosquit
-        try {
-            Query qArtikl = new Query(eArtikl.values()).sql(eArtikl.data(), eArtikl.level1, 5, eArtikl.level2, 20, "and");
-            
-            if (qArtikl.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "В артикулах нет маскиток", "Предупреждение", JOptionPane.INFORMATION_MESSAGE);
-            } else {
-                Com5t elem = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
-                AreaSimple areaSimp = (elem instanceof ElemGlass) ? (AreaSimple) elem.owner : (AreaSimple) elem;
-                Record artiklRec = qArtikl.get(0);
-                
-                if (areaSimp.gson.childs.stream().anyMatch(el -> el.type == metadb.enums.Type.MOSQUIT)) {
-                    JOptionPane.showMessageDialog(this, "Москитки уже установлена", "Предупреждение", JOptionPane.INFORMATION_MESSAGE);
-                    
-                } else {
-                    GsonElem mosqNew = new GsonElem(metadb.enums.Type.MOSQUIT);
-                    areaSimp.gson.childs.add(mosqNew); //добавим ребёнка родителю
-                    UPar.addProperty(mosqNew, List.of(PKjson.artiklID), artiklRec.getInt(eArtikl.id));
-                }
-                changeAndRedraw();
-            }
-        } catch (Exception e) {
-            System.err.println("Error: Systree.artiklToMosq() " + e);
-        }
+        cardPanel.addMosquit(evt);
     }//GEN-LAST:event_addMosquit
 
 // <editor-fold defaultstate="collapsed" desc="Generated Code"> 
