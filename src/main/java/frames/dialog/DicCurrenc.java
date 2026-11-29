@@ -6,11 +6,11 @@ import java.awt.Frame;
 import java.awt.event.FocusEvent;
 import java.awt.event.FocusListener;
 import javax.swing.JTable;
-import frames.swing.comp.DefTableModel;
+import frames.swing.component.DefTableModel;
 import common.listener.ListenerRecord;
 import frames.UGui;
-import frames.swing.comp.DefCellEditorNumb;
-import frames.swing.comp.DefCellRendererNumb;
+import frames.swing.component.DefCellEditorNumb;
+import frames.swing.component.DefCellRendererNumb;
 import java.util.Arrays;
 import startup.App;
 

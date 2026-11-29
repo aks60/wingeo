@@ -1,6 +1,6 @@
 package frames;
 
-import frames.swing.comp.ProgressBar;
+import frames.swing.component.ProgressBar;
 import common.listener.ListenerFrame;
 import dataset.Field;
 import dataset.Query;
@@ -11,14 +11,14 @@ import metadb.enums.TypeArt;
 import metadb.enums.TypeForm;
 import frames.dialog.DicArtikl2;
 import frames.dialog.DicEnums;
-import frames.swing.comp.DefTableModel;
+import frames.swing.component.DefTableModel;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 import common.listener.ListenerRecord;
-import frames.swing.comp.DefCellEditorCheck;
-import frames.swing.comp.DefCellEditorNumb;
-import frames.swing.comp.DefCellRendererBool;
-import frames.swing.comp.TableFieldFilter;
+import frames.swing.component.DefCellEditorCheck;
+import frames.swing.component.DefCellEditorNumb;
+import frames.swing.component.DefCellRendererBool;
+import frames.swing.component.TableFieldFilter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;

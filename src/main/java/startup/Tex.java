@@ -2,7 +2,7 @@ package startup;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
-import frames.swing.comp.ProgressBar;
+import frames.swing.component.ProgressBar;
 import common.eProp;
 import dataset.Record;
 import builder.Wincalc;
@@ -17,7 +17,7 @@ import dataset.Connect;
 import dataset.Query;
 import frames.PathToDb;
 import frames.UGui;
-import frames.swing.comp.MainMenu;
+import frames.swing.component.MainMenu;
 import java.awt.Desktop;
 import java.awt.Dimension;
 import java.net.URI;

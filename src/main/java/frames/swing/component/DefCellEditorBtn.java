@@ -1,4 +1,4 @@
-package frames.swing.comp;
+package frames.swing.component;
 
 import common.eProp;
 import dataset.Field;

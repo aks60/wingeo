@@ -7,7 +7,7 @@ import metadb.domain.eArtikl;
 import metadb.domain.eSysprof;
 import metadb.enums.UseSide;
 import frames.UGui;
-import frames.swing.comp.DefTableModel;
+import frames.swing.component.DefTableModel;
 import common.listener.ListenerRecord;
 import java.util.Arrays;
 import startup.App;

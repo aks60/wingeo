@@ -1,4 +1,4 @@
-package frames.swing.comp;
+package frames.swing.component;
 
 import builder.model.Com5t;
 import builder.model.AreaSimple;

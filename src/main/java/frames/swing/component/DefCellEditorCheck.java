@@ -1,4 +1,4 @@
-package frames.swing.comp;
+package frames.swing.component;
 
 import common.UCom;
 import javax.swing.DefaultCellEditor;

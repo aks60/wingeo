@@ -1,4 +1,4 @@
-package frames.swing.comp;
+package frames.swing.component;
 
 import common.listener.ListenerFrame;
 import java.awt.Dimension;

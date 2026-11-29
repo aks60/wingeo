@@ -8,7 +8,7 @@ import dataset.Record;
 import java.util.Set;
 import javax.swing.table.DefaultTableModel;
 import common.listener.ListenerRecord;
-import frames.swing.comp.ProgressBar;
+import frames.swing.component.ProgressBar;
 import java.util.Arrays;
 import javax.swing.table.TableRowSorter;
 import startup.App;

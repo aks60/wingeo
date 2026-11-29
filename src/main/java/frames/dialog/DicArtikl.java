@@ -9,12 +9,12 @@ import metadb.domain.eArtikl;
 import metadb.domain.eFurndet;
 import metadb.enums.TypeArt;
 import java.util.Arrays;
-import frames.swing.comp.DefTableModel;
+import frames.swing.component.DefTableModel;
 import java.util.List;
 import java.util.stream.Collectors;
 import common.listener.ListenerRecord;
-import frames.swing.comp.ProgressBar;
-import frames.swing.comp.TableFieldFilter;
+import frames.swing.component.ProgressBar;
+import frames.swing.component.TableFieldFilter;
 import startup.App;
 
 //Справочник артикулов

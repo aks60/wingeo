@@ -7,7 +7,7 @@ import builder.script.GsonElem;
 import common.UCom;
 import metadb.enums.Layout;
 import metadb.enums.Type;
-import frames.swing.comp.Canvas;
+import frames.swing.component.Canvas;
 import java.awt.event.KeyEvent;
 import java.util.List;
 import javax.swing.Timer;

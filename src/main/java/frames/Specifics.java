@@ -1,7 +1,7 @@
 package frames;
 
 import builder.Kitcalc;
-import frames.swing.comp.ProgressBar;
+import frames.swing.component.ProgressBar;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import dataset.Record;
@@ -36,8 +36,8 @@ import metadb.domain.ePrjprod;
 import metadb.domain.eProject;
 import metadb.domain.eSystree;
 import metadb.enums.Scale;
-import frames.swing.comp.DefCellRendererNumb;
-import frames.swing.comp.TableFieldFilter;
+import frames.swing.component.DefCellRendererNumb;
+import frames.swing.component.TableFieldFilter;
 import frames.swing.column.ColumnGroup;
 import frames.swing.column.GroupableTableHeader;
 import java.awt.event.MouseEvent;

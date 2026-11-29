@@ -1,4 +1,4 @@
-package frames.swing.comp;
+package frames.swing.component;
 
 import dataset.Field;
 import dataset.Query;

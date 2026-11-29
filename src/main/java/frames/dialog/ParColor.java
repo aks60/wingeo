@@ -8,7 +8,7 @@ import metadb.domain.eColor;
 import java.awt.CardLayout;
 import javax.swing.JToggleButton;
 import javax.swing.table.DefaultTableModel;
-import frames.swing.comp.DefTableModel;
+import frames.swing.component.DefTableModel;
 import metadb.domain.eGroups;
 import metadb.enums.TypeGrup;
 import metadb.enums.UseColor;

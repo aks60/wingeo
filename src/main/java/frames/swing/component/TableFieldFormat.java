@@ -1,7 +1,7 @@
 /*
  * Связывание и форматирование полей JTextField с моделью данных
  */
-package frames.swing.comp;
+package frames.swing.component;
 
 import common.UCom;
 import frames.UGui;

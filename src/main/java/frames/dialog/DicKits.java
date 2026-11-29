@@ -14,7 +14,7 @@ import metadb.domain.eColor;
 import java.awt.Frame;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
-import frames.swing.comp.DefTableModel;
+import frames.swing.component.DefTableModel;
 import java.util.HashSet;
 import java.util.stream.Stream;
 import javax.swing.JOptionPane;
