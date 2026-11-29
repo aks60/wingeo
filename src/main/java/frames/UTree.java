@@ -260,18 +260,13 @@ public class UTree {
             List<Boolean> viewList = new ArrayList<Boolean>();
             List<Integer> elemList = List.of(0, 1, 2, 3, 4, 5, 6);
 
-            // Œ–Œ¡ ¿
-            if (List.of(Type.RECTANGL, Type.TRIANGL, Type.TRAPEZE, Type.ARCH, Type.DOOR).contains(com5t.type)) {
-                viewList.addAll(List.of(false, false, false, false, true, false, false));
-
-                //—“¬Œ– ¿
-            } else if (Type.STVORKA == com5t.type) {
+            //—“¬Œ– ¿
+            if (Type.STVORKA == com5t.type) {
                 if (Type.DOOR == com5t.winc.gson.type) {
                     viewList.addAll(List.of(false, true, true, false, true, false, false));
                 } else {
                     viewList.addAll(List.of(false, true, false, false, true, false, false));
                 }
-
                 //«¿œŒÀÕ≈Õ»≈
             } else if (Type.GLASS == com5t.type) {
                 if (Type.STVORKA == com5t.owner.type) {
@@ -283,13 +278,12 @@ public class UTree {
                 } else {
                     viewList.addAll(List.of(true, false, true, false, true, false, false));
                 }
-
                 //œ–Œ‘»À‹
             } else if (metadb.enums.Type.BOX_SIDE == com5t.type || metadb.enums.Type.STV_SIDE == com5t.type) {
                 viewList.addAll(List.of(false, false, false, false, false, false, true));
 
                 //»ÃœŒ—“
-            } else if (metadb.enums.Type.IMPOST == com5t.type || metadb.enums.Type.SHTULP== com5t.type) {
+            } else if (metadb.enums.Type.IMPOST == com5t.type || metadb.enums.Type.SHTULP == com5t.type) {
                 viewList.addAll(List.of(false, false, false, true, false, false, true));
 
                 //ÃŒ— »“ ¿
