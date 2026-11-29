@@ -9,6 +9,7 @@ import builder.model.AreaStvorka;
 import builder.model.Com5t;
 import builder.model.ElemGlass;
 import builder.model.ElemJoining;
+import builder.model.ElemMosquit;
 import builder.model.ElemSimple;
 import builder.model.UPar;
 import builder.script.GsonElem;
@@ -142,6 +143,12 @@ public class CardPanels extends javax.swing.JPanel {
                     setText(txt29, eColor.find(com5t.colorID3).getStr(eColor.name));
                     setIcon(btn20, UPar.isFinite(com5t.gson.param, PKjson.colorID3));
 
+                    //Москидка
+                } else if (com5t.type == metadb.enums.Type.MOSQUIT) {
+                    ElemMosquit elem = (ElemMosquit) com5t;
+                    ((CardLayout) panCont.getLayout()).show(panCont, "card14");   
+                    
+                    
                     //Стеклопакет
                 } else if (com5t.type == metadb.enums.Type.GLASS) {
                     ElemGlass elem = (ElemGlass) com5t;
@@ -260,7 +267,7 @@ public class CardPanels extends javax.swing.JPanel {
                 } else {
                     ((CardLayout) panCont.getLayout()).show(panCont, "card12");
                 }
-                List.of(pan12, pan13, pan15, pan16).forEach(it -> it.repaint());
+                List.of(pan12, pan13, pan14, pan15, pan16).forEach(it -> it.repaint());
             }
         } catch (Exception e) {
             System.err.println("Error: CardPanel.selectionTree " + e);
@@ -440,6 +447,7 @@ public class CardPanels extends javax.swing.JPanel {
         btn20 = new javax.swing.JButton();
         lab76 = new javax.swing.JLabel();
         txt52 = new javax.swing.JTextField();
+        pan14 = new javax.swing.JPanel();
         pan15 = new javax.swing.JPanel();
         lab29 = new javax.swing.JLabel();
         lab36 = new javax.swing.JLabel();
@@ -695,7 +703,7 @@ public class CardPanels extends javax.swing.JPanel {
         );
         pan12Layout.setVerticalGroup(
             pan12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 398, Short.MAX_VALUE)
+            .addGap(0, 400, Short.MAX_VALUE)
         );
 
         panContainer.add(pan12, "card12");
@@ -900,10 +908,27 @@ public class CardPanels extends javax.swing.JPanel {
                     .addComponent(txt52, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(pan22, javax.swing.GroupLayout.PREFERRED_SIZE, 103, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(209, Short.MAX_VALUE))
+                .addContainerGap(211, Short.MAX_VALUE))
         );
 
         panContainer.add(pan13, "card13");
+
+        pan14.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1), "Москитка", javax.swing.border.TitledBorder.CENTER, javax.swing.border.TitledBorder.DEFAULT_POSITION, frames.UGui.getFont(0, 1)));
+        pan14.setToolTipText("");
+        pan14.setName(""); // NOI18N
+
+        javax.swing.GroupLayout pan14Layout = new javax.swing.GroupLayout(pan14);
+        pan14.setLayout(pan14Layout);
+        pan14Layout.setHorizontalGroup(
+            pan14Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 452, Short.MAX_VALUE)
+        );
+        pan14Layout.setVerticalGroup(
+            pan14Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 400, Short.MAX_VALUE)
+        );
+
+        panContainer.add(pan14, "card14");
 
         pan15.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1), "Стеклопакет", javax.swing.border.TitledBorder.CENTER, javax.swing.border.TitledBorder.DEFAULT_POSITION, frames.UGui.getFont(0, 1)));
 
@@ -1325,7 +1350,7 @@ public class CardPanels extends javax.swing.JPanel {
                     .addComponent(btn35, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(lab4, javax.swing.GroupLayout.PREFERRED_SIZE, 19, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 45, Short.MAX_VALUE))
+                .addGap(0, 43, Short.MAX_VALUE))
         );
 
         panContainer.add(pan15, "card15");
@@ -1583,7 +1608,7 @@ public class CardPanels extends javax.swing.JPanel {
                     .addComponent(lab82, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(pan24, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(131, Short.MAX_VALUE))
+                .addContainerGap(133, Short.MAX_VALUE))
         );
 
         tabb2.addTab("Створка", pan20);
@@ -1888,7 +1913,7 @@ public class CardPanels extends javax.swing.JPanel {
                     .addComponent(txt47, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btn17, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lab44, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(133, Short.MAX_VALUE))
+                .addContainerGap(135, Short.MAX_VALUE))
         );
 
         tabb2.addTab("Фурнитура", pan19);
@@ -2366,7 +2391,7 @@ public class CardPanels extends javax.swing.JPanel {
                 .addGroup(pan17Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lab57, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(txt41, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(179, Short.MAX_VALUE))
+                .addContainerGap(181, Short.MAX_VALUE))
         );
 
         panContainer.add(pan17, "card17");
@@ -2616,7 +2641,7 @@ public class CardPanels extends javax.swing.JPanel {
                     .addComponent(lab79, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(pan21, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(166, Short.MAX_VALUE))
+                .addContainerGap(168, Short.MAX_VALUE))
         );
 
         panContainer.add(pan18, "card18");
@@ -3002,16 +3027,16 @@ public class CardPanels extends javax.swing.JPanel {
 
     private void artiklToMosq(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_artiklToMosq
         try {
-            AreaStvorka areaStv = (AreaStvorka) winNode.com5t();
+            AreaSimple areaSimp = (AreaSimple) winNode.com5t();
             Query qArtikl = new Query(eArtikl.values()).sql(eArtikl.data(), eArtikl.level1, 5, eArtikl.level2, 20, "and");
             Com5t com5tMosq = wincalc().listAll.stream().filter(e -> e.type == metadb.enums.Type.MOSQUIT).findFirst().orElse(null);
             int artiklID = (com5tMosq != null && com5tMosq.artiklRec != null) ? com5tMosq.artiklRec.getInt(eArtikl.id) : -1; //id курсора в справочнике
             new DicArtikl(thiz, artiklID, (artiklRec) -> {
                 //Удаление
                 if (artiklRec.get(1) == null) { //если удаляем артикул то и удаляем москитку
-                    areaStv.gson.childs.removeIf(e -> e.id == com5tMosq.id);
-                    areaStv.winc.listElem.removeIf(e -> e.id == com5tMosq.id);
-                    areaStv.winc.listAll.removeIf(e -> e.id == com5tMosq.id);
+                    areaSimp.gson.childs.removeIf(e -> e.id == com5tMosq.id);
+                    areaSimp.winc.listElem.removeIf(e -> e.id == com5tMosq.id);
+                    areaSimp.winc.listAll.removeIf(e -> e.id == com5tMosq.id);
 
                     //Добаление
                 } else {
@@ -3020,7 +3045,7 @@ public class CardPanels extends javax.swing.JPanel {
 
                     } else {  //если москидки нет
                         GsonElem mosqNew = new GsonElem(metadb.enums.Type.MOSQUIT);
-                        areaStv.gson.childs.add(mosqNew); //добавим ребёнка родителю
+                        areaSimp.gson.childs.add(mosqNew); //добавим ребёнка родителю
                         UPar.addProperty(mosqNew, List.of(PKjson.artiklID), artiklRec.getInt(eArtikl.id));
                     }
                 }
@@ -3328,6 +3353,7 @@ public class CardPanels extends javax.swing.JPanel {
     private javax.swing.JLabel lab85;
     private javax.swing.JPanel pan12;
     private javax.swing.JPanel pan13;
+    private javax.swing.JPanel pan14;
     private javax.swing.JPanel pan15;
     private javax.swing.JPanel pan16;
     private javax.swing.JPanel pan17;
@@ -3418,6 +3444,7 @@ public class CardPanels extends javax.swing.JPanel {
 
     public final void initElements() {
         panCont.add(pan13, "card13");
+        panCont.add(pan14, "card14");
         panCont.add(pan15, "card15");
         panCont.add(pan16, "card16");
         panCont.add(pan17, "card17");

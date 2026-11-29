@@ -56,7 +56,7 @@
             <Property name="name" type="java.lang.String" value="addStv" noResource="true"/>
           </Properties>
           <Events>
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="addStvorkaAction"/>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="addStvorka"/>
           </Events>
         </MenuItem>
         <MenuItem class="javax.swing.JMenuItem" name="removeStvorka">
@@ -71,7 +71,7 @@
             <Property name="name" type="java.lang.String" value="remStv" noResource="true"/>
           </Properties>
           <Events>
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="removeStvorkaAction"/>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="removeStvorka"/>
           </Events>
         </MenuItem>
         <Menu class="javax.swing.JMenu" name="addImpost">
@@ -94,7 +94,7 @@
                 <Property name="text" type="java.lang.String" value="&#x433;&#x43e;&#x440;&#x438;&#x437;&#x43e;&#x43d;&#x442;&#x430;&#x43b;&#x44c;&#x43d;&#x44b;&#x439;"/>
               </Properties>
               <Events>
-                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="addImpostHorAction"/>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="addImpostHor"/>
               </Events>
             </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="addImpostVer">
@@ -108,7 +108,7 @@
                 <Property name="text" type="java.lang.String" value="&#x432;&#x435;&#x440;&#x442;&#x438;&#x43a;&#x430;&#x43b;&#x44c;&#x43d;&#x44b;&#x439;"/>
               </Properties>
               <Events>
-                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="addImpostVerAction"/>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="addImpostVer"/>
               </Events>
             </MenuItem>
           </SubComponents>
@@ -125,7 +125,7 @@
             <Property name="name" type="java.lang.String" value="remImp" noResource="true"/>
           </Properties>
           <Events>
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="removeImpostAction"/>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="removeImpost"/>
           </Events>
         </MenuItem>
         <MenuItem class="javax.swing.JMenuItem" name="addMosquit">
@@ -138,6 +138,9 @@
             </Property>
             <Property name="text" type="java.lang.String" value="&#x414;&#x43e;&#x431;&#x430;&#x432;&#x438;&#x442;&#x44c; &#x43c;&#x43e;&#x441;&#x43a;&#x438;&#x442;&#x43a;&#x443;"/>
           </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="addMosquit"/>
+          </Events>
         </MenuItem>
         <MenuItem class="javax.swing.JMenuItem" name="removeMosquit">
           <Properties>
@@ -148,7 +151,7 @@
             <Property name="name" type="java.lang.String" value="addMosq" noResource="true"/>
           </Properties>
           <Events>
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="removeMosquitAction"/>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="removeMosquit"/>
           </Events>
         </MenuItem>
         <MenuItem class="javax.swing.JMenuItem" name="elements">

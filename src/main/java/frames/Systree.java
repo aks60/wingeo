@@ -57,6 +57,9 @@ import startup.App;
 import common.listener.ListenerRecord;
 import common.listener.ListenerFrame;
 import builder.making.UColor;
+import builder.model.AreaSimple;
+import builder.model.ElemGlass;
+import builder.model.UPar;
 import builder.script.GsonRoot;
 import builder.script.GsonScript;
 import com.google.gson.Gson;
@@ -86,6 +89,7 @@ import javax.swing.JTree;
 import org.locationtech.jts.geom.Envelope;
 import common.listener.ListenerGet;
 import frames.swing.comp.CardPanels;
+import metadb.enums.PKjson;
 
 public class Systree extends javax.swing.JFrame implements ListenerReload, ListenerAction {
 
@@ -893,7 +897,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
         addStvorka.setName("addStv"); // NOI18N
         addStvorka.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                addStvorkaAction(evt);
+                addStvorka(evt);
             }
         });
         ppmTree.add(addStvorka);
@@ -904,7 +908,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
         removeStvorka.setName("remStv"); // NOI18N
         removeStvorka.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                removeStvorkaAction(evt);
+                removeStvorka(evt);
             }
         });
         ppmTree.add(removeStvorka);
@@ -918,7 +922,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
         addImpostHor.setText("горизонтальный");
         addImpostHor.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                addImpostHorAction(evt);
+                addImpostHor(evt);
             }
         });
         addImpost.add(addImpostHor);
@@ -928,7 +932,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
         addImpostVer.setText("вертикальный");
         addImpostVer.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                addImpostVerAction(evt);
+                addImpostVer(evt);
             }
         });
         addImpost.add(addImpostVer);
@@ -941,7 +945,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
         removeImpost.setName("remImp"); // NOI18N
         removeImpost.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                removeImpostAction(evt);
+                removeImpost(evt);
             }
         });
         ppmTree.add(removeImpost);
@@ -949,6 +953,11 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
         addMosquit.setFont(frames.UGui.getFont(0,0));
         addMosquit.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b055.gif"))); // NOI18N
         addMosquit.setText("Добавить москитку");
+        addMosquit.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                addMosquit(evt);
+            }
+        });
         ppmTree.add(addMosquit);
 
         removeMosquit.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b055.gif"))); // NOI18N
@@ -956,7 +965,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
         removeMosquit.setName("addMosq"); // NOI18N
         removeMosquit.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                removeMosquitAction(evt);
+                removeMosquit(evt);
             }
         });
         ppmTree.add(removeMosquit);
@@ -1992,7 +2001,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
     }//GEN-LAST:event_btnClose
 
     private void btnTestActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTestActionPerformed
-  System.out.println(new GsonBuilder().setPrettyPrinting().create().toJson(JsonParser.parseString(wincalc().gson.toJson())));
+        System.out.println(new GsonBuilder().setPrettyPrinting().create().toJson(JsonParser.parseString(wincalc().gson.toJson())));
     }//GEN-LAST:event_btnTestActionPerformed
 
     private void btnMove(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMove
@@ -2141,14 +2150,14 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
         this.pack();
     }//GEN-LAST:event_btnTreebtnMove
 
-    private void removeImpostAction(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_removeImpostAction
+    private void removeImpost(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_removeImpost
         Com5t owner = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t().owner;
         owner.gson.childs = owner.gson.childs.stream().filter(e -> e.type == metadb.enums.Type.BOX_SIDE).collect(toList());
         owner.gson.addElem(new GsonElem(metadb.enums.Type.GLASS));
         changeAndRedraw();
-    }//GEN-LAST:event_removeImpostAction
+    }//GEN-LAST:event_removeImpost
 
-    private void addStvorkaAction(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addStvorkaAction
+    private void addStvorka(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addStvorka
         try {
             GsonElem gsonGlass = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t().gson;
             GsonElem gsonStvorka = new GsonElem(metadb.enums.Type.STVORKA);
@@ -2173,9 +2182,9 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
         } catch (Exception e) {
             System.err.println("Error: Systree.addStvorkaAction()");
         }
-    }//GEN-LAST:event_addStvorkaAction
+    }//GEN-LAST:event_addStvorka
 
-    private void removeStvorkaAction(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_removeStvorkaAction
+    private void removeStvorka(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_removeStvorka
         Com5t stv = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
         for (int i = 0; i < stv.owner.gson.childs.size(); ++i) {
             if (stv.owner.gson.childs.get(i).id == stv.id) {
@@ -2195,9 +2204,9 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
             }
         }
         changeAndRedraw();
-    }//GEN-LAST:event_removeStvorkaAction
+    }//GEN-LAST:event_removeStvorka
 
-    private void addImpostHorAction(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addImpostHorAction
+    private void addImpostHor(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addImpostHor
         Com5t glass = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
         for (int i = 0; i < glass.owner.gson.childs.size(); ++i) {
             if (glass.owner.gson.childs.get(i).id == glass.id) {
@@ -2209,9 +2218,9 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
             }
         }
         changeAndRedraw();
-    }//GEN-LAST:event_addImpostHorAction
+    }//GEN-LAST:event_addImpostHor
 
-    private void addImpostVerAction(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addImpostVerAction
+    private void addImpostVer(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addImpostVer
         Com5t glass = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
         for (int i = 0; i < glass.owner.gson.childs.size(); ++i) {
             if (glass.owner.gson.childs.get(i).id == glass.id) {
@@ -2223,9 +2232,9 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
             }
         }
         changeAndRedraw();
-    }//GEN-LAST:event_addImpostVerAction
+    }//GEN-LAST:event_addImpostVer
 
-    private void removeMosquitAction(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_removeMosquitAction
+    private void removeMosquit(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_removeMosquit
         Com5t mosq = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
         for (int i = 0; i < mosq.owner.gson.childs.size(); ++i) {
             if (mosq.owner.gson.childs.get(i).id == mosq.id) {
@@ -2233,7 +2242,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
             }
         }
         changeAndRedraw();
-    }//GEN-LAST:event_removeMosquitAction
+    }//GEN-LAST:event_removeMosquit
 
     private void elementsView(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_elementsView
         ProgressBar.create(Systree.this, new ListenerFrame() {
@@ -2248,6 +2257,32 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
     private void btnRefreshete(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshete
         changeAndRedraw();
     }//GEN-LAST:event_btnRefreshete
+
+    private void addMosquit(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addMosquit
+        try {
+            Query qArtikl = new Query(eArtikl.values()).sql(eArtikl.data(), eArtikl.level1, 5, eArtikl.level2, 20, "and");
+            
+            if (qArtikl.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "В артикулах нет маскиток", "Предупреждение", JOptionPane.INFORMATION_MESSAGE);
+            } else {
+                Com5t elem = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
+                AreaSimple areaSimp = (elem instanceof ElemGlass) ? (AreaSimple) elem.owner : (AreaSimple) elem;
+                Record artiklRec = qArtikl.get(0);
+                
+                if (areaSimp.gson.childs.stream().anyMatch(el -> el.type == metadb.enums.Type.MOSQUIT)) {
+                    JOptionPane.showMessageDialog(this, "Москитки уже установлена", "Предупреждение", JOptionPane.INFORMATION_MESSAGE);
+                    
+                } else {
+                    GsonElem mosqNew = new GsonElem(metadb.enums.Type.MOSQUIT);
+                    areaSimp.gson.childs.add(mosqNew); //добавим ребёнка родителю
+                    UPar.addProperty(mosqNew, List.of(PKjson.artiklID), artiklRec.getInt(eArtikl.id));
+                }
+                changeAndRedraw();
+            }
+        } catch (Exception e) {
+            System.err.println("Error: Systree.artiklToMosq() " + e);
+        }
+    }//GEN-LAST:event_addMosquit
 
 // <editor-fold defaultstate="collapsed" desc="Generated Code"> 
     // Variables declaration - do not modify//GEN-BEGIN:variables

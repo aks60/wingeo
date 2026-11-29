@@ -289,7 +289,7 @@ public class UTree {
                 viewList.addAll(List.of(false, false, false, false, false, false, true));
 
                 //»ÃœŒ—“
-            } else if (metadb.enums.Type.IMPOST == com5t.type) {
+            } else if (metadb.enums.Type.IMPOST == com5t.type || metadb.enums.Type.SHTULP== com5t.type) {
                 viewList.addAll(List.of(false, false, false, true, false, false, true));
 
                 //ÃŒ— »“ ¿
