@@ -207,6 +207,7 @@ public class ElemGlass extends ElemSimple {
                     double w = 0;
                     final double lengthX = (envInner.getMaxX() - envInner.getMinX()) / numH;
                     Polygon areaCanvas = UGeo.newPolygon(0, 0, 0, 10000, 10000, 10000, 10000, 0);
+
                     for (int i = 1; i < numH; i++) {
                         w = w + lengthX;
                         LineSegment segmVRasc = new LineSegment(new Coordinate(envInner.getMinX() + w, envInner.getMinY()), new Coordinate(envInner.getMinX() + w, envInner.getMaxY()));
@@ -231,7 +232,7 @@ public class ElemGlass extends ElemSimple {
 
                     double h = 0;
                     final double lengthY = (envInner.getMaxY() - envInner.getMinY()) / numV;
-                    for (int k = 1; k < numV; k++) {
+                    for (int k = 0; k < numV; k++) {
                         h = h + lengthY;
                         LineSegment segmHRasc = new LineSegment(new Coordinate(envInner.getMinX(), envInner.getMinY() + h), new Coordinate(envInner.getMaxX(), envInner.getMinY() + h));
                         LineSegment offsetHSegment[] = {segmHRasc.offset(+height_rasc / 2), segmHRasc.offset(-height_rasc / 2)};  //левый и правый сегмент вдоль раскладки
@@ -245,12 +246,14 @@ public class ElemGlass extends ElemSimple {
                         Polygon areaHRasc = (Polygon) areaHEnvelope.intersection(areaInner); //полигон элемента конструкции
                         Envelope envHRasc = areaHRasc.getEnvelopeInternal();
 
-                        TRecord spcAdd = new TRecord("ВСТ", null, rascRec, this, null);
-                        spcAdd.width = (envHRasc.getMaxX() - envHRasc.getMinX() - deltaBox * 2 - height_rasc * (numH - 1)) / numH;
-                        spcAdd.height = rascRec.getDbl(eArtikl.height);
-                        spcAdd.color(this.rascColorID, this.rascColorID, this.rascColorID);
-                        spcAdd.setAnglCut(90, 90);
-                        this.spcRec.spcList.add(spcAdd); //в спецификацию
+                        for (int m = 0; m < numH; m++) {
+                            TRecord spcAdd = new TRecord("ВСТ", null, rascRec, this, null);
+                            spcAdd.width = (envHRasc.getMaxX() - envHRasc.getMinX() - deltaBox * 2 - height_rasc * (numH - 1)) / numH;
+                            spcAdd.height = rascRec.getDbl(eArtikl.height);
+                            spcAdd.color(this.rascColorID, this.rascColorID, this.rascColorID);
+                            spcAdd.setAnglCut(90, 90);
+                            this.spcRec.spcList.add(spcAdd); //в спецификацию
+                        }
                     }
                 }
             }
