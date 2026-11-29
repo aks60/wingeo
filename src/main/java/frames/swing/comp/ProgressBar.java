@@ -62,7 +62,7 @@ public class ProgressBar extends javax.swing.JDialog {
         jPanel1.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED, new java.awt.Color(0, 0, 255), null));
         jPanel1.setMaximumSize(new java.awt.Dimension(2147483647, 2147483647));
         jPanel1.setMinimumSize(new java.awt.Dimension(300, 30));
-        jPanel1.setPreferredSize(new java.awt.Dimension(384, 36));
+        jPanel1.setPreferredSize(new java.awt.Dimension(384, 38));
         jPanel1.setLayout(new java.awt.BorderLayout());
 
         lab.setBackground(new java.awt.Color(85, 85, 255));

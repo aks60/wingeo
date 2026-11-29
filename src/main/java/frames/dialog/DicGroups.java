@@ -262,7 +262,7 @@ public class DicGroups extends javax.swing.JDialog {
 
         south.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
         south.setMinimumSize(new java.awt.Dimension(100, 20));
-        south.setPreferredSize(new java.awt.Dimension(300, 20));
+        south.setPreferredSize(new java.awt.Dimension(300, 22));
         south.setLayout(new javax.swing.BoxLayout(south, javax.swing.BoxLayout.LINE_AXIS));
 
         labFilter.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img24/c054.gif"))); // NOI18N

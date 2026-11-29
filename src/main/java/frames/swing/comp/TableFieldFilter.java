@@ -147,7 +147,7 @@ public class TableFieldFilter extends javax.swing.JPanel {
         labFilter.setPreferredSize(new java.awt.Dimension(120, 18));
 
         txtFilter.setFont(frames.UGui.getFont(0,0));
-        txtFilter.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
+        txtFilter.setBorder(null);
         txtFilter.setMaximumSize(new java.awt.Dimension(100, 19));
         txtFilter.setMinimumSize(new java.awt.Dimension(100, 19));
         txtFilter.setName(""); // NOI18N
@@ -208,7 +208,8 @@ public class TableFieldFilter extends javax.swing.JPanel {
                 .addGap(0, 0, 0)
                 .addComponent(btn2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(checkFilter, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(checkFilter, javax.swing.GroupLayout.PREFERRED_SIZE, 114, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)

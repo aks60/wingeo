@@ -107,7 +107,7 @@ public class PSCompare extends javax.swing.JFrame {
         initElements();
         cn = Connect.connect1();
         loadingData();
-        loadingTabGroup1();
+        loadingGroup1();
         pan7.add(paintPanel, java.awt.BorderLayout.CENTER);
         tabb.setSelectedIndex(4);
         tab1.setColumnSelectionInterval(3, 3);
@@ -121,7 +121,7 @@ public class PSCompare extends javax.swing.JFrame {
         initElements();
         cn = Connect.connect1();
         loadingData();
-        loadingTabGroup2(winc);
+        loadingGroup2(winc);
         TableRowSorter<TableModel> sorter = new TableRowSorter<TableModel>(tab1.getModel());
         tab1.setRowSorter(sorter);
         pan7.add(paintPanel, java.awt.BorderLayout.CENTER);
@@ -143,7 +143,7 @@ public class PSCompare extends javax.swing.JFrame {
     }
 
     //select distinct a.punic, a.onumb from saveelm a, specpau b where a.punic = b.punic and a.onumb = b.onumb
-    public void loadingTabGroup1() {
+    public void loadingGroup1() {
         try {
             cn = Connect.connect1();
             Statement st = cn.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);
@@ -218,15 +218,15 @@ public class PSCompare extends javax.swing.JFrame {
 //                        + "from listprj a, listord b, specpau c, artikls d where a.punic = b.punic and b.punic = c.punic and "
 //                        + "b.onumb = c.onumb and c.anumb = d.anumb and d.atypm = 1 and d.atypp = 4 order by a.pdate");
                 //Закзы по датам
-                ResultSet rs = st.executeQuery("select b.punic, b.pnumb, a.onumb, a.oname, a.oleng, a.oheig, b.pdate, a.bpict from listord a, listprj b "
-                        + "where a.punic = b.punic and b.pdate > '01.01.2015' and b.pdate < '01.01.2016'"); // order by b.pdate");
+//                ResultSet rs = st.executeQuery("select b.punic, b.pnumb, a.onumb, a.oname, a.oleng, a.oheig, b.pdate, a.bpict from listord a, listprj b "
+//                        + "where a.punic = b.punic and b.pdate > '01.01.2015' and b.pdate < '01.01.2020'"); // order by b.pdate");
                 //Закзы по номерам
-//                ResultSet rs = st.executeQuery("select b.punic, b.pnumb, a.onumb, a.oname, a.oleng, a.oheig, b.pdate, a.bpict "
-//                        + "from listord a, listprj b where a.punic = b.punic and b.pnumb in "
-//                        + "(316631, 507931, 777001, 508852, 508865, 508920, 508954, 601001, 601002, "
-//                        + "601003, 601004, 601005, 601006, 601007, 601008, 601009, 601010, 700027, "
-//                        + "700032, 498590, 499391, 508908, 505072, 507000147965, 507998, 508035, 604009, "
-//                        + "604004, 604005, 506642, 605001, 508916, 509009, 700009, 700014) order by b.pnumb");
+                ResultSet rs = st.executeQuery("select b.punic, b.pnumb, a.onumb, a.oname, a.oleng, a.oheig, b.pdate, a.bpict "
+                        + "from listord a, listprj b where a.punic = b.punic and b.pnumb in "
+                        + "(316631, 507931, 777001, 508852, 508865, 508920, 508954, 601001, 601002, "
+                        + "601003, 601004, 601005, 601006, 601007, 601008, 601009, 601010, 700027, "
+                        + "700032, 498590, 499391, 508908, 505072, 507000147965, 507998, 508035, 604009, "
+                        + "604004, 604005, 506642, 605001, 508916, 509009, 700009, 700014) order by b.pnumb");
                 if (rs.isLast() == false) {
                     while (rs.next()) {
                         Vector vectorRec = new Vector();
@@ -272,7 +272,7 @@ public class PSCompare extends javax.swing.JFrame {
         }
     }
 
-    public void loadingTabGroup2(Wincalc winc) {
+    public void loadingGroup2(Wincalc winc) {
         try {
             Map<String, Vector> hmSpc = new HashMap<String, Vector>();
             Set<String> setSpcSa = new HashSet<String>();
@@ -1073,7 +1073,7 @@ public class PSCompare extends javax.swing.JFrame {
 
         south.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
         south.setMinimumSize(new java.awt.Dimension(100, 20));
-        south.setPreferredSize(new java.awt.Dimension(900, 20));
+        south.setPreferredSize(new java.awt.Dimension(900, 22));
         south.setLayout(new javax.swing.BoxLayout(south, javax.swing.BoxLayout.LINE_AXIS));
 
         labSum.setText("sum:0");
@@ -1095,7 +1095,7 @@ public class PSCompare extends javax.swing.JFrame {
         txt19.setText(String.valueOf(tab6.getValueAt(tab6.getSelectedRow(), 0)));
         txt21.setText(String.valueOf(tab6.getValueAt(tab6.getSelectedRow(), 1)));
         txt20.setText(String.valueOf(tab6.getValueAt(tab6.getSelectedRow(), 2)));
-        loadingTabGroup1();
+        loadingGroup1();
     }//GEN-LAST:event_btn1
 
     private void btnFindArtikl(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFindArtikl

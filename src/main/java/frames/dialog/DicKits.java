@@ -701,7 +701,7 @@ public class DicKits extends javax.swing.JDialog {
 
         south.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
         south.setMinimumSize(new java.awt.Dimension(100, 20));
-        south.setPreferredSize(new java.awt.Dimension(600, 20));
+        south.setPreferredSize(new java.awt.Dimension(600, 22));
         south.setLayout(new javax.swing.BoxLayout(south, javax.swing.BoxLayout.LINE_AXIS));
 
         labFilter.setFont(frames.UGui.getFont(0,0));

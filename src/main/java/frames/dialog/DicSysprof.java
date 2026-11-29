@@ -151,7 +151,7 @@ public class DicSysprof extends javax.swing.JDialog {
 
         south.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
         south.setMinimumSize(new java.awt.Dimension(100, 20));
-        south.setPreferredSize(new java.awt.Dimension(460, 20));
+        south.setPreferredSize(new java.awt.Dimension(460, 22));
 
         javax.swing.GroupLayout southLayout = new javax.swing.GroupLayout(south);
         south.setLayout(southLayout);
@@ -161,7 +161,7 @@ public class DicSysprof extends javax.swing.JDialog {
         );
         southLayout.setVerticalGroup(
             southLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 16, Short.MAX_VALUE)
+            .addGap(0, 18, Short.MAX_VALUE)
         );
 
         getContentPane().add(south, java.awt.BorderLayout.SOUTH);

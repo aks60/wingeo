@@ -145,10 +145,20 @@ public class CardPanels extends javax.swing.JPanel {
 
                     //Москидка
                 } else if (com5t.type == metadb.enums.Type.MOSQUIT) {
-                    ElemMosquit elem = (ElemMosquit) com5t;
-                    ((CardLayout) panCont.getLayout()).show(panCont, "card14");   
-                    
-                    
+                    ElemMosquit mosq = (ElemMosquit) com5t;                  
+                    ((CardLayout) panCont.getLayout()).show(panCont, "card14"); 
+                    List.of(txt54, txt55, txt60, txt56).forEach(e -> e.setText(null));
+                    List.of(btn16, btn32).forEach(btn -> setIcon(btn, false));
+                    if (mosq != null) {
+
+                        setText(txt54, mosq.artiklRec.getStr(eArtikl.code));
+                        setIcon(btn16, UPar.isFinite(mosq.gson.param, PKjson.artiklID));
+                        setText(txt55, mosq.artiklRec.getStr(eArtikl.name));
+                        setText(txt60, eColor.find(mosq.colorID1).getStr(eColor.name));
+                        setIcon(btn32, UPar.isFinite(mosq.gson.param, PKjson.colorID1));
+                        setText(txt56, mosq.sysprofRec.getStr(eElement.name));
+                    }                    
+                                  
                     //Стеклопакет
                 } else if (com5t.type == metadb.enums.Type.GLASS) {
                     ElemGlass elem = (ElemGlass) com5t;
@@ -221,19 +231,6 @@ public class CardPanels extends javax.swing.JPanel {
                     setIcon(btn23, UPar.isFinite(stv.gson.param, PKjson.artiklLock));
                     setText(txt48, eColor.find(stv.lockColor[0]).getStr(eColor.name));
                     setIcon(btn24, UPar.isFinite(stv.gson.param, PKjson.colorLock));
-                    //Москитка
-                    Com5t mosq = stv.childs.stream().filter(e -> e.type == metadb.enums.Type.MOSQUIT).findFirst().orElse(null);
-                    List.of(txt54, txt55, txt60, txt56).forEach(e -> e.setText(null));
-                    List.of(btn16, btn32).forEach(btn -> setIcon(btn, false));
-                    if (mosq != null) {
-
-                        setText(txt54, mosq.artiklRec.getStr(eArtikl.code));
-                        setIcon(btn16, UPar.isFinite(mosq.gson.param, PKjson.artiklID));
-                        setText(txt55, mosq.artiklRec.getStr(eArtikl.name));
-                        setText(txt60, eColor.find(mosq.colorID1).getStr(eColor.name));
-                        setIcon(btn32, UPar.isFinite(mosq.gson.param, PKjson.colorID1));
-                        setText(txt56, mosq.sysprofRec.getStr(eElement.name));
-                    }
 
                     //Соединения
                 } else if (com5t.type == metadb.enums.Type.JOINING) {
@@ -448,6 +445,17 @@ public class CardPanels extends javax.swing.JPanel {
         lab76 = new javax.swing.JLabel();
         txt52 = new javax.swing.JTextField();
         pan14 = new javax.swing.JPanel();
+        lab43 = new javax.swing.JLabel();
+        txt56 = new javax.swing.JTextField();
+        btn31 = new javax.swing.JButton();
+        btn32 = new javax.swing.JButton();
+        txt60 = new javax.swing.JTextField();
+        lab66 = new javax.swing.JLabel();
+        lab37 = new javax.swing.JLabel();
+        txt55 = new javax.swing.JTextField();
+        btn16 = new javax.swing.JButton();
+        txt54 = new javax.swing.JTextField();
+        lab28 = new javax.swing.JLabel();
         pan15 = new javax.swing.JPanel();
         lab29 = new javax.swing.JLabel();
         lab36 = new javax.swing.JLabel();
@@ -544,17 +552,6 @@ public class CardPanels extends javax.swing.JPanel {
         txt48 = new javax.swing.JTextField();
         txt58 = new javax.swing.JTextField();
         lab3 = new javax.swing.JLabel();
-        lab28 = new javax.swing.JLabel();
-        txt54 = new javax.swing.JTextField();
-        btn16 = new javax.swing.JButton();
-        lab37 = new javax.swing.JLabel();
-        txt55 = new javax.swing.JTextField();
-        lab66 = new javax.swing.JLabel();
-        txt60 = new javax.swing.JTextField();
-        btn32 = new javax.swing.JButton();
-        lab43 = new javax.swing.JLabel();
-        txt56 = new javax.swing.JTextField();
-        btn31 = new javax.swing.JButton();
         pan17 = new javax.swing.JPanel();
         lab49 = new javax.swing.JLabel();
         lab50 = new javax.swing.JLabel();
@@ -703,7 +700,7 @@ public class CardPanels extends javax.swing.JPanel {
         );
         pan12Layout.setVerticalGroup(
             pan12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addGap(0, 430, Short.MAX_VALUE)
         );
 
         panContainer.add(pan12, "card12");
@@ -908,7 +905,7 @@ public class CardPanels extends javax.swing.JPanel {
                     .addComponent(txt52, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(pan22, javax.swing.GroupLayout.PREFERRED_SIZE, 103, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(211, Short.MAX_VALUE))
+                .addContainerGap(241, Short.MAX_VALUE))
         );
 
         panContainer.add(pan13, "card13");
@@ -917,15 +914,145 @@ public class CardPanels extends javax.swing.JPanel {
         pan14.setToolTipText("");
         pan14.setName(""); // NOI18N
 
+        lab43.setFont(frames.UGui.getFont(0,0));
+        lab43.setText("Состав");
+        lab43.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
+        lab43.setMaximumSize(new java.awt.Dimension(80, 18));
+        lab43.setMinimumSize(new java.awt.Dimension(80, 18));
+        lab43.setPreferredSize(new java.awt.Dimension(80, 18));
+
+        txt56.setEditable(false);
+        txt56.setFont(frames.UGui.getFont(0,0));
+        txt56.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
+        txt56.setPreferredSize(new java.awt.Dimension(180, 18));
+
+        btn31.setText("...");
+        btn31.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
+        btn31.setMaximumSize(new java.awt.Dimension(21, 20));
+        btn31.setMinimumSize(new java.awt.Dimension(21, 20));
+        btn31.setName("btnField17"); // NOI18N
+        btn31.setPreferredSize(new java.awt.Dimension(21, 20));
+        btn31.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                elemsToMosq(evt);
+            }
+        });
+
+        btn32.setText("...");
+        btn32.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
+        btn32.setMaximumSize(new java.awt.Dimension(21, 20));
+        btn32.setMinimumSize(new java.awt.Dimension(21, 20));
+        btn32.setName("btnField17"); // NOI18N
+        btn32.setPreferredSize(new java.awt.Dimension(21, 20));
+        btn32.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                colorToMosk(evt);
+            }
+        });
+
+        txt60.setEditable(false);
+        txt60.setFont(frames.UGui.getFont(0,0));
+        txt60.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
+        txt60.setPreferredSize(new java.awt.Dimension(180, 18));
+
+        lab66.setFont(frames.UGui.getFont(0,0));
+        lab66.setText("Текстура");
+        lab66.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
+        lab66.setMaximumSize(new java.awt.Dimension(80, 18));
+        lab66.setMinimumSize(new java.awt.Dimension(80, 18));
+        lab66.setPreferredSize(new java.awt.Dimension(80, 18));
+
+        lab37.setFont(frames.UGui.getFont(0,0));
+        lab37.setText("Название");
+        lab37.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
+        lab37.setMaximumSize(new java.awt.Dimension(80, 18));
+        lab37.setMinimumSize(new java.awt.Dimension(80, 18));
+        lab37.setPreferredSize(new java.awt.Dimension(80, 18));
+
+        txt55.setEditable(false);
+        txt55.setFont(frames.UGui.getFont(0,0));
+        txt55.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
+        txt55.setPreferredSize(new java.awt.Dimension(212, 18));
+
+        btn16.setText("...");
+        btn16.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
+        btn16.setMaximumSize(new java.awt.Dimension(21, 20));
+        btn16.setMinimumSize(new java.awt.Dimension(21, 20));
+        btn16.setName("btnField17"); // NOI18N
+        btn16.setPreferredSize(new java.awt.Dimension(21, 20));
+        btn16.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                artiklToMosq(evt);
+            }
+        });
+
+        txt54.setEditable(false);
+        txt54.setFont(frames.UGui.getFont(0,0));
+        txt54.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
+        txt54.setPreferredSize(new java.awt.Dimension(180, 18));
+
+        lab28.setFont(frames.UGui.getFont(0,0));
+        lab28.setText("Моск. сетка");
+        lab28.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
+        lab28.setMaximumSize(new java.awt.Dimension(80, 18));
+        lab28.setMinimumSize(new java.awt.Dimension(80, 18));
+        lab28.setPreferredSize(new java.awt.Dimension(80, 18));
+
         javax.swing.GroupLayout pan14Layout = new javax.swing.GroupLayout(pan14);
         pan14.setLayout(pan14Layout);
         pan14Layout.setHorizontalGroup(
             pan14Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 452, Short.MAX_VALUE)
+            .addGroup(pan14Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(pan14Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(pan14Layout.createSequentialGroup()
+                        .addComponent(lab28, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txt54, javax.swing.GroupLayout.DEFAULT_SIZE, 327, Short.MAX_VALUE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btn16, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(pan14Layout.createSequentialGroup()
+                        .addComponent(lab43, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txt56, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btn31, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(pan14Layout.createSequentialGroup()
+                        .addComponent(lab37, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txt55, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pan14Layout.createSequentialGroup()
+                        .addComponent(lab66, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txt60, javax.swing.GroupLayout.PREFERRED_SIZE, 1, Short.MAX_VALUE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btn32, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap())
         );
         pan14Layout.setVerticalGroup(
             pan14Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addGroup(pan14Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(pan14Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(pan14Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(txt54, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btn16, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(lab28, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(pan14Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(lab37, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(txt55, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(pan14Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lab66, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txt60, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btn32, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(pan14Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(txt56, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lab43, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btn31, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(326, Short.MAX_VALUE))
         );
 
         panContainer.add(pan14, "card14");
@@ -1350,7 +1477,7 @@ public class CardPanels extends javax.swing.JPanel {
                     .addComponent(btn35, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(lab4, javax.swing.GroupLayout.PREFERRED_SIZE, 19, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 43, Short.MAX_VALUE))
+                .addGap(0, 73, Short.MAX_VALUE))
         );
 
         panContainer.add(pan15, "card15");
@@ -1608,7 +1735,7 @@ public class CardPanels extends javax.swing.JPanel {
                     .addComponent(lab82, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(pan24, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(133, Short.MAX_VALUE))
+                .addContainerGap(163, Short.MAX_VALUE))
         );
 
         tabb2.addTab("Створка", pan20);
@@ -1913,7 +2040,7 @@ public class CardPanels extends javax.swing.JPanel {
                     .addComponent(txt47, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btn17, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lab44, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(135, Short.MAX_VALUE))
+                .addContainerGap(165, Short.MAX_VALUE))
         );
 
         tabb2.addTab("Фурнитура", pan19);
@@ -1978,90 +2105,6 @@ public class CardPanels extends javax.swing.JPanel {
         lab3.setMinimumSize(new java.awt.Dimension(80, 18));
         lab3.setPreferredSize(new java.awt.Dimension(80, 18));
 
-        lab28.setFont(frames.UGui.getFont(0,0));
-        lab28.setText("Моск. сетка");
-        lab28.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
-        lab28.setMaximumSize(new java.awt.Dimension(80, 18));
-        lab28.setMinimumSize(new java.awt.Dimension(80, 18));
-        lab28.setPreferredSize(new java.awt.Dimension(80, 18));
-
-        txt54.setEditable(false);
-        txt54.setFont(frames.UGui.getFont(0,0));
-        txt54.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
-        txt54.setPreferredSize(new java.awt.Dimension(180, 18));
-
-        btn16.setText("...");
-        btn16.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
-        btn16.setMaximumSize(new java.awt.Dimension(21, 20));
-        btn16.setMinimumSize(new java.awt.Dimension(21, 20));
-        btn16.setName("btnField17"); // NOI18N
-        btn16.setPreferredSize(new java.awt.Dimension(21, 20));
-        btn16.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                artiklToMosq(evt);
-            }
-        });
-
-        lab37.setFont(frames.UGui.getFont(0,0));
-        lab37.setText("Название");
-        lab37.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
-        lab37.setMaximumSize(new java.awt.Dimension(80, 18));
-        lab37.setMinimumSize(new java.awt.Dimension(80, 18));
-        lab37.setPreferredSize(new java.awt.Dimension(80, 18));
-
-        txt55.setEditable(false);
-        txt55.setFont(frames.UGui.getFont(0,0));
-        txt55.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
-        txt55.setPreferredSize(new java.awt.Dimension(212, 18));
-
-        lab66.setFont(frames.UGui.getFont(0,0));
-        lab66.setText("Текстура");
-        lab66.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
-        lab66.setMaximumSize(new java.awt.Dimension(80, 18));
-        lab66.setMinimumSize(new java.awt.Dimension(80, 18));
-        lab66.setPreferredSize(new java.awt.Dimension(80, 18));
-
-        txt60.setEditable(false);
-        txt60.setFont(frames.UGui.getFont(0,0));
-        txt60.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
-        txt60.setPreferredSize(new java.awt.Dimension(180, 18));
-
-        btn32.setText("...");
-        btn32.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
-        btn32.setMaximumSize(new java.awt.Dimension(21, 20));
-        btn32.setMinimumSize(new java.awt.Dimension(21, 20));
-        btn32.setName("btnField17"); // NOI18N
-        btn32.setPreferredSize(new java.awt.Dimension(21, 20));
-        btn32.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                colorToMosk(evt);
-            }
-        });
-
-        lab43.setFont(frames.UGui.getFont(0,0));
-        lab43.setText("Состав");
-        lab43.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
-        lab43.setMaximumSize(new java.awt.Dimension(80, 18));
-        lab43.setMinimumSize(new java.awt.Dimension(80, 18));
-        lab43.setPreferredSize(new java.awt.Dimension(80, 18));
-
-        txt56.setEditable(false);
-        txt56.setFont(frames.UGui.getFont(0,0));
-        txt56.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
-        txt56.setPreferredSize(new java.awt.Dimension(180, 18));
-
-        btn31.setText("...");
-        btn31.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
-        btn31.setMaximumSize(new java.awt.Dimension(21, 20));
-        btn31.setMinimumSize(new java.awt.Dimension(21, 20));
-        btn31.setName("btnField17"); // NOI18N
-        btn31.setPreferredSize(new java.awt.Dimension(21, 20));
-        btn31.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                elemsToMosq(evt);
-            }
-        });
-
         javax.swing.GroupLayout pan23Layout = new javax.swing.GroupLayout(pan23);
         pan23.setLayout(pan23Layout);
         pan23Layout.setHorizontalGroup(
@@ -2084,29 +2127,7 @@ public class CardPanels extends javax.swing.JPanel {
                     .addGroup(pan23Layout.createSequentialGroup()
                         .addComponent(lab3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txt58, javax.swing.GroupLayout.DEFAULT_SIZE, 354, Short.MAX_VALUE))
-                    .addGroup(pan23Layout.createSequentialGroup()
-                        .addComponent(lab28, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txt54, javax.swing.GroupLayout.DEFAULT_SIZE, 327, Short.MAX_VALUE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btn16, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(pan23Layout.createSequentialGroup()
-                        .addComponent(lab43, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txt56, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btn31, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(pan23Layout.createSequentialGroup()
-                        .addComponent(lab37, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txt55, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pan23Layout.createSequentialGroup()
-                        .addComponent(lab66, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txt60, javax.swing.GroupLayout.PREFERRED_SIZE, 1, Short.MAX_VALUE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btn32, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(txt58, javax.swing.GroupLayout.DEFAULT_SIZE, 354, Short.MAX_VALUE)))
                 .addContainerGap())
         );
         pan23Layout.setVerticalGroup(
@@ -2127,27 +2148,7 @@ public class CardPanels extends javax.swing.JPanel {
                     .addComponent(txt48, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btn24, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lab63, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(pan23Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(pan23Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(txt54, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(btn16, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(lab28, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(pan23Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(lab37, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(txt55, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(pan23Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lab66, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txt60, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btn32, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(pan23Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(txt56, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lab43, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btn31, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(155, 155, 155))
+                .addGap(289, 289, 289))
         );
 
         tabb2.addTab("Дополн...", pan23);
@@ -2391,7 +2392,7 @@ public class CardPanels extends javax.swing.JPanel {
                 .addGroup(pan17Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lab57, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(txt41, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(181, Short.MAX_VALUE))
+                .addContainerGap(211, Short.MAX_VALUE))
         );
 
         panContainer.add(pan17, "card17");
@@ -2641,7 +2642,7 @@ public class CardPanels extends javax.swing.JPanel {
                     .addComponent(lab79, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(pan21, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(168, Short.MAX_VALUE))
+                .addContainerGap(198, Short.MAX_VALUE))
         );
 
         panContainer.add(pan18, "card18");
@@ -3027,21 +3028,21 @@ public class CardPanels extends javax.swing.JPanel {
 
     private void artiklToMosq(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_artiklToMosq
         try {
-            AreaSimple areaSimp = (AreaSimple) winNode.com5t();
+            ElemMosquit elemMosq = (ElemMosquit) winNode.com5t();
+            AreaSimple areaSimp = (AreaSimple) elemMosq.owner;            
             Query qArtikl = new Query(eArtikl.values()).sql(eArtikl.data(), eArtikl.level1, 5, eArtikl.level2, 20, "and");
-            Com5t com5tMosq = wincalc().listAll.stream().filter(e -> e.type == metadb.enums.Type.MOSQUIT).findFirst().orElse(null);
-            int artiklID = (com5tMosq != null && com5tMosq.artiklRec != null) ? com5tMosq.artiklRec.getInt(eArtikl.id) : -1; //id курсора в справочнике
+            int artiklID = elemMosq.artiklRec.getInt(eArtikl.id);
+            
             new DicArtikl(thiz, artiklID, (artiklRec) -> {
                 //Удаление
                 if (artiklRec.get(1) == null) { //если удаляем артикул то и удаляем москитку
-                    areaSimp.gson.childs.removeIf(e -> e.id == com5tMosq.id);
-                    areaSimp.winc.listElem.removeIf(e -> e.id == com5tMosq.id);
-                    areaSimp.winc.listAll.removeIf(e -> e.id == com5tMosq.id);
+                    elemMosq.artiklRec = null;
+                    elemMosq.artiklRecAn = null;
 
                     //Добаление
                 } else {
-                    if (com5tMosq != null) { //если уже москитка есть
-                        UPar.addProperty(com5tMosq.gson, List.of(PKjson.artiklID), artiklRec.getInt(eArtikl.id));
+                    if (elemMosq != null) { //если уже москитка есть
+                        UPar.addProperty(elemMosq.gson, List.of(PKjson.artiklID), artiklRec.getInt(eArtikl.id));
 
                     } else {  //если москидки нет
                         GsonElem mosqNew = new GsonElem(metadb.enums.Type.MOSQUIT);

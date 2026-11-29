@@ -392,7 +392,7 @@ public class PSFrame extends javax.swing.JFrame {
         getContentPane().add(center, java.awt.BorderLayout.CENTER);
 
         south.setMaximumSize(new java.awt.Dimension(32767, 31));
-        south.setPreferredSize(new java.awt.Dimension(688, 20));
+        south.setPreferredSize(new java.awt.Dimension(688, 22));
         south.setLayout(new javax.swing.BoxLayout(south, javax.swing.BoxLayout.LINE_AXIS));
         getContentPane().add(south, java.awt.BorderLayout.SOUTH);
 

@@ -599,7 +599,7 @@
           <Dimension value="[32767, 31]"/>
         </Property>
         <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
-          <Dimension value="[688, 20]"/>
+          <Dimension value="[688, 22]"/>
         </Property>
       </Properties>
       <Constraints>

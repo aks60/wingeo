@@ -619,7 +619,7 @@ public class Param extends javax.swing.JFrame {
         getContentPane().add(centr, java.awt.BorderLayout.CENTER);
 
         south.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
-        south.setPreferredSize(new java.awt.Dimension(800, 20));
+        south.setPreferredSize(new java.awt.Dimension(800, 22));
         south.setLayout(new javax.swing.BoxLayout(south, javax.swing.BoxLayout.LINE_AXIS));
         getContentPane().add(south, java.awt.BorderLayout.SOUTH);
 

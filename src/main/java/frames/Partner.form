@@ -1422,7 +1422,7 @@
                               <Component id="lab44" alignment="3" min="-2" max="-2" attributes="0"/>
                               <Component id="txt7" alignment="3" min="-2" max="-2" attributes="0"/>
                           </Group>
-                          <EmptySpace pref="14" max="32767" attributes="0"/>
+                          <EmptySpace pref="12" max="32767" attributes="0"/>
                       </Group>
                   </Group>
                 </DimensionLayout>
@@ -1711,7 +1711,7 @@
           <Dimension value="[100, 20]"/>
         </Property>
         <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
-          <Dimension value="[800, 20]"/>
+          <Dimension value="[800, 22]"/>
         </Property>
       </Properties>
       <Constraints>
