@@ -1,6 +1,6 @@
 package frames;
 
-import frames.swing.component.ProgressBar;
+import frames.swing.element.ProgressBar;
 import builder.model.Com5t;
 import dataset.Connect;
 import dataset.Field;
@@ -36,15 +36,15 @@ import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreeNode;
 import javax.swing.tree.TreePath;
-import frames.swing.component.DefCellRendererBool;
-import frames.swing.component.TableFieldFormat;
-import frames.swing.component.DefTableModel;
+import frames.swing.element.DefCellRendererBool;
+import frames.swing.element.TableFieldFormat;
+import frames.swing.element.DefTableModel;
 import builder.Wincalc;
 import builder.making.TFurniture;
 import builder.script.GsonElem;
 import common.UCom;
-import frames.swing.component.Canvas;
-import frames.swing.component.DefMutableTreeNode;
+import frames.swing.element.Canvas;
+import frames.swing.element.DefMutableTreeNode;
 import java.awt.CardLayout;
 import java.awt.Component;
 import java.util.HashSet;
@@ -72,8 +72,8 @@ import metadb.domain.eGroups;
 import metadb.enums.TypeGrup;
 import frames.dialog.ParDefVal;
 import frames.dialog.ParDefault;
-import frames.swing.component.Scene;
-import frames.swing.component.TableFieldFilter;
+import frames.swing.element.Scene;
+import frames.swing.element.TableFieldFilter;
 import java.awt.event.MouseEvent;
 import java.util.Collections;
 import java.util.List;
@@ -88,7 +88,7 @@ import static java.util.stream.Collectors.toList;
 import javax.swing.JTree;
 import org.locationtech.jts.geom.Envelope;
 import common.listener.ListenerGet;
-import frames.swing.component.CardPanels;
+import frames.swing.element.CardPanels;
 import metadb.enums.PKjson;
 
 public class Systree extends javax.swing.JFrame implements ListenerReload, ListenerAction {

@@ -21,7 +21,7 @@ import metadb.enums.Type;
 import metadb.enums.TypeJoin;
 import metadb.enums.TypeOpen1;
 import metadb.enums.TypeOpen2;
-import frames.swing.component.Canvas;
+import frames.swing.element.Canvas;
 import java.awt.Shape;
 import java.util.ArrayList;
 import java.util.List;

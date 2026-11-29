@@ -7,7 +7,7 @@ import frames.UGui;
 import dataset.Record;
 import metadb.domain.eJoinvar;
 import metadb.enums.TypeJoin;
-import frames.swing.component.DefTableModel;
+import frames.swing.element.DefTableModel;
 import java.awt.Component;
 import javax.swing.JLabel;
 import javax.swing.JTable;

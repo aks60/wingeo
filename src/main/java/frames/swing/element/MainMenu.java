@@ -1,4 +1,4 @@
-package frames.swing.component;
+package frames.swing.element;
 
 import common.eProp;
 import common.listener.ListenerFrame;

@@ -4,7 +4,7 @@ import frames.UGui;
 import dataset.Query;
 import dataset.Record;
 import metadb.domain.eParams;
-import frames.swing.component.DefTableModel;
+import frames.swing.element.DefTableModel;
 import common.listener.ListenerRecord;
 import dataset.Field;
 import java.util.Arrays;

@@ -11,7 +11,7 @@ import dataset.eExcep;
 import metadb.domain.eSysuser;
 import frames.PathToDb;
 import frames.UGui;
-import frames.swing.component.FileFilter;
+import frames.swing.element.FileFilter;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.event.ActionEvent;

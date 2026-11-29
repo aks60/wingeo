@@ -10,7 +10,7 @@ import common.UCom;
 import metadb.enums.Layout;
 import metadb.enums.Type;
 import metadb.enums.TypeArt;
-import frames.swing.component.DefMutableTreeNode;
+import frames.swing.element.DefMutableTreeNode;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;

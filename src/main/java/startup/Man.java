@@ -1,6 +1,6 @@
 package startup;
 
-import frames.swing.component.ProgressBar;
+import frames.swing.element.ProgressBar;
 import frames.UGui;
 import java.awt.Frame;
 import java.util.HashMap;

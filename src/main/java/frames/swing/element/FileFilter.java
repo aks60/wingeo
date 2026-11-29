@@ -1,4 +1,4 @@
-package frames.swing.component;
+package frames.swing.element;
 
 //Фильтр, отбирающий файлы
 public class FileFilter extends javax.swing.filechooser.FileFilter {

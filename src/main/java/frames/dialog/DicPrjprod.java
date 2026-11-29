@@ -3,7 +3,7 @@ package frames.dialog;
 import dataset.Query;
 import dataset.Record;
 import frames.UGui;
-import frames.swing.component.DefTableModel;
+import frames.swing.element.DefTableModel;
 import common.listener.ListenerRecord;
 import metadb.domain.ePrjprod;
 import java.util.Arrays;

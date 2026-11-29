@@ -1,4 +1,4 @@
-package frames.swing.component;
+package frames.swing.element;
 
 import java.awt.Component;
 import javax.swing.Icon;

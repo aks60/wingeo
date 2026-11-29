@@ -4,7 +4,7 @@ import builder.Wincalc;
 import common.eProp;
 import dataset.Record;
 import metadb.domain.ePrjprod;
-import frames.swing.component.Canvas;
+import frames.swing.element.Canvas;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.ArrayList;

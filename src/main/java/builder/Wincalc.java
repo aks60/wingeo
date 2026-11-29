@@ -40,7 +40,7 @@ import metadb.domain.eSyssize;
 import metadb.enums.PKjson;
 import metadb.enums.Type;
 import metadb.enums.UseType;
-import frames.swing.component.Canvas;
+import frames.swing.element.Canvas;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;

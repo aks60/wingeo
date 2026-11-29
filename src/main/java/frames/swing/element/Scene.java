@@ -1,4 +1,4 @@
-package frames.swing.component;
+package frames.swing.element;
 
 import builder.Wincalc;
 import builder.model.UGeo;
