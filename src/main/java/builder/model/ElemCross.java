@@ -26,7 +26,7 @@ public class ElemCross extends ElemSimple {
 
     public ElemCross(Wincalc winc, GsonElem gson, AreaSimple owner) {
         super(winc, gson, owner);
-        this.addListenerEvents();
+        this.addListener();
     }
 
     @Override

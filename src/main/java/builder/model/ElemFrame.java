@@ -3,7 +3,6 @@ package builder.model;
 import builder.Wincalc;
 import builder.making.TRecord;
 import builder.making.UColor;
-import builder.param.Par5s;
 import builder.script.GsonElem;
 import common.UCom;
 import metadb.domain.eArtikl;
@@ -20,6 +19,7 @@ import org.locationtech.jts.awt.ShapeWriter;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
 import dataset.Record;
+import metadb.enums.TypeJoin;
 
 public class ElemFrame extends ElemSimple {
 
@@ -28,13 +28,13 @@ public class ElemFrame extends ElemSimple {
 
     public ElemFrame(Wincalc winc, double id, GsonElem gson, AreaSimple owner) {
         super(winc, id, gson, owner);
-        addListenerEvents();
+        addListener();
     }
 
     //Test
     public ElemFrame(double id, GsonElem gson) {
         super(id, gson);
-        addListenerEvents();
+        addListener();
     }
 
     /**
@@ -129,6 +129,7 @@ public class ElemFrame extends ElemSimple {
             spcRec.width = (winc.syssizRec == null) ? length() : length() + prip1 + prip2;
             spcRec.height = artiklRec.getDbl(eArtikl.height);
             
+            //ElemJoin elemJoin = winc.listJoin.stream().filter(join -> join.type() == TypeJoin.ANG1 && join.elem1)
             //Object param = Par5s.joiningFind(rascRec.getInt(eArtikl.id), owner.artiklRec.getInt(eArtikl.id), 40, "4044");
             //double paramDw = (param != null && param instanceof Double) ? Double.parseDouble(param.toString()) : 0.0;
 

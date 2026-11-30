@@ -54,7 +54,7 @@ public abstract class ElemSimple extends Com5t {
 
     public abstract void addSpecific(TRecord spcAdd);
 
-    public void addListenerEvents() {
+    public void addListener() {
 
         //ÍÀÆÀËÈ ìûøêó
         this.winc.mousePressed.add((evt) -> {
