@@ -127,6 +127,7 @@ public class TableFieldFilter extends javax.swing.JPanel {
         setMaximumSize(new java.awt.Dimension(420, 19));
         setPreferredSize(new java.awt.Dimension(420, 19));
 
+        btn1.setBackground(new java.awt.Color(204, 204, 204));
         btn1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img24/c054.gif"))); // NOI18N
         java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("hints/okno", common.eProp.locale); // NOI18N
         btn1.setToolTipText(bundle.getString("Фильтр/Поиск")); // NOI18N
@@ -163,6 +164,7 @@ public class TableFieldFilter extends javax.swing.JPanel {
             }
         });
 
+        btn2.setBackground(new java.awt.Color(204, 204, 204));
         btn2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b041.gif"))); // NOI18N
         btn2.setToolTipText(bundle.getString("Вставить из буфера обмена / Удалить")); // NOI18N
         btn2.setBorder(null);
@@ -175,6 +177,7 @@ public class TableFieldFilter extends javax.swing.JPanel {
             }
         });
 
+        btn3.setBackground(new java.awt.Color(204, 204, 204));
         btn3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b010.gif"))); // NOI18N
         btn3.setToolTipText(bundle.getString("Поиск")); // NOI18N
         btn3.setBorder(null);
@@ -203,9 +206,9 @@ public class TableFieldFilter extends javax.swing.JPanel {
                 .addComponent(labFilter, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 0, 0)
                 .addComponent(txtFilter, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGap(0, 0, 0)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btn3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, 0)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btn2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(checkFilter, javax.swing.GroupLayout.PREFERRED_SIZE, 114, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -224,7 +227,7 @@ public class TableFieldFilter extends javax.swing.JPanel {
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(layout.createSequentialGroup()
                 .addComponent(btn2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
 
