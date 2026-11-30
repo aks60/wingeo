@@ -75,7 +75,7 @@ public class ProgressBar extends javax.swing.JDialog {
         lab.setMaximumSize(new java.awt.Dimension(2147483647, 2147483647));
         lab.setMinimumSize(new java.awt.Dimension(250, 12));
         lab.setOpaque(true);
-        lab.setPreferredSize(new java.awt.Dimension(151, 11));
+        lab.setPreferredSize(new java.awt.Dimension(151, 12));
         jPanel1.add(lab, java.awt.BorderLayout.NORTH);
 
         progressBar.setMaximumSize(new java.awt.Dimension(2147483647, 2147483647));

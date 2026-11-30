@@ -214,19 +214,19 @@ public class PSCompare extends javax.swing.JFrame {
                 Vector vectorColumn = new Vector(List.of("PUNIC", "PNUMB", "ONUMB", "ONAME", "OLENG", "OHEIG", "PDATE", "BPICT"));
 
                 //Закзы со щтульпом
-//                ResultSet rs = st.executeQuery("select a.punic, a.pnumb, b.onumb, b.oname, d.aname, b.oleng, b.oheig, a.pdate, b.bpict "
-//                        + "from listprj a, listord b, specpau c, artikls d where a.punic = b.punic and b.punic = c.punic and "
-//                        + "b.onumb = c.onumb and c.anumb = d.anumb and d.atypm = 1 and d.atypp = 4 order by a.pdate");
+                ResultSet rs = st.executeQuery("select a.punic, a.pnumb, b.onumb, b.oname, d.aname, b.oleng, b.oheig, a.pdate, b.bpict "
+                        + "from listprj a, listord b, specpau c, artikls d where a.punic = b.punic and b.punic = c.punic and "
+                        + "b.onumb = c.onumb and c.anumb = d.anumb and d.atypm = 1 and d.atypp = 4 order by a.pdate");
                 //Закзы по датам
 //                ResultSet rs = st.executeQuery("select b.punic, b.pnumb, a.onumb, a.oname, a.oleng, a.oheig, b.pdate, a.bpict from listord a, listprj b "
 //                        + "where a.punic = b.punic and b.pdate > '01.01.2015' and b.pdate < '01.01.2020'"); // order by b.pdate");
-                //Закзы по номерам
-                ResultSet rs = st.executeQuery("select b.punic, b.pnumb, a.onumb, a.oname, a.oleng, a.oheig, b.pdate, a.bpict "
-                        + "from listord a, listprj b where a.punic = b.punic and b.pnumb in "
-                        + "(316631, 507931, 777001, 508852, 508865, 508920, 508954, 601001, 601002, "
-                        + "601003, 601004, 601005, 601006, 601007, 601008, 601009, 601010, 700027, "
-                        + "700032, 498590, 499391, 508908, 505072, 507000147965, 507998, 508035, 604009, "
-                        + "604004, 604005, 506642, 605001, 508916, 509009, 700009, 700014) order by b.pnumb");
+                //Закзы по проектам
+//                ResultSet rs = st.executeQuery("select b.punic, b.pnumb, a.onumb, a.oname, a.oleng, a.oheig, b.pdate, a.bpict "
+//                        + "from listord a, listprj b where a.punic = b.punic and b.pnumb in "
+//                        + "(316631, 507931, 777001, 508852, 508865, 508920, 508954, 601001, 601002, "
+//                        + "601003, 601004, 601005, 601006, 601007, 601008, 601009, 601010, 700027, "
+//                        + "700032, 498590, 499391, 508908, 505072, 507000147965, 507998, 508035, 604009, "
+//                        + "604004, 604005, 506642, 605001, 508916, 509009, 700009, 700014) order by b.pnumb");
                 if (rs.isLast() == false) {
                     while (rs.next()) {
                         Vector vectorRec = new Vector();
