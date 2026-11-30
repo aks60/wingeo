@@ -223,7 +223,7 @@ public class PSCompare extends javax.swing.JFrame {
                 //Закзы по проектам
 //                ResultSet rs = st.executeQuery("select b.punic, b.pnumb, a.onumb, a.oname, a.oleng, a.oheig, b.pdate, a.bpict "
 //                        + "from listord a, listprj b where a.punic = b.punic and b.pnumb in "
-//                        + "(316631, 507931, 777001, 508852, 508865, 508920, 508954, 601001, 601002, "
+//                        + "(493061, 316631, 507931, 777001, 508852, 508865, 508920, 508954, 601001, 601002, "
 //                        + "601003, 601004, 601005, 601006, 601007, 601008, 601009, 601010, 700027, "
 //                        + "700032, 498590, 499391, 508908, 505072, 507000147965, 507998, 508035, 604009, "
 //                        + "604004, 604005, 506642, 605001, 508916, 509009, 700009, 700014) order by b.pnumb");

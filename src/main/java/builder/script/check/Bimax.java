@@ -10,7 +10,18 @@ public final class Bimax {
     public static String systemScript(Integer prj) {
 
 // <editor-fold defaultstate="collapsed" desc="RECTANGL">
-        if (prj == 507931) {  //רעףכüןמגמו
+        if (prj == 493061) { //רעףכüןמגמו
+            rootGson = new GsonRoot(411435, prj, 1, 29, Type.RECTANGL, "Montblanc / Eco / 1 ÎÊÍÀ", 1009, 1009, 1009);
+            rootGson.addElem(new GsonElem(Type.BOX_SIDE, 0.0, 0.0))
+                    .addElem(new GsonElem(Type.BOX_SIDE, 0.0, 760.0))
+                    .addElem(new GsonElem(Type.BOX_SIDE, 890.0, 760.0))
+                    .addElem(new GsonElem(Type.BOX_SIDE, 890.0, 0.0));
+
+            rootGson.addArea(new GsonElem(Type.STVORKA, "{typeOpen:1, sysfurnID:86}")).addElem(new GsonElem(Type.GLASS));
+            rootGson.addElem(new GsonElem(Type.SHTULP, 445.0, 0.0, 445.0, 760.0));
+            rootGson.addArea(new GsonElem(Type.STVORKA, "{typeOpen:2, sysfurnID:215}")).addElem(new GsonElem(Type.GLASS));
+
+        } else if (prj == 507931) {  //רעףכüןמגמו
             rootGson = new GsonRoot(426697, prj, 3, 29, Type.RECTANGL, "Montblanc / Nord / 1 ÎÊÍÀ", 1009, 1009, 1009);
             rootGson.addElem(new GsonElem(Type.BOX_SIDE, 0.0, 0.0))
                     .addElem(new GsonElem(Type.BOX_SIDE, 0.0, 2070.0))
