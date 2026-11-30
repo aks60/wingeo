@@ -108,18 +108,18 @@ public class AreaSimple extends Com5t {
 
                     if (frm.type == metadb.enums.Type.BOX_SIDE) {
                         if (line.intersects(p1)) { //левая сторона
-                            winc.listJoin.add(new ElemJoining(this.winc, TypeJoin.TIMP, frm, imp));
+                            winc.listJoin.add(new ElemJoining(TypeJoin.TIMP, frm, imp));
                         }
                         if (line.intersects(p2)) { //правая сторона
-                            winc.listJoin.add(new ElemJoining(this.winc, TypeJoin.TIMP, imp, frm));;
+                            winc.listJoin.add(new ElemJoining(TypeJoin.TIMP, imp, frm));;
                         }
 
                     } else if (frm.type == metadb.enums.Type.IMPOST && imp.owner.area.buffer(.0001).contains(line)) {
                         if (line.intersects(p1)) { //левая сторона
-                            winc.listJoin.add(new ElemJoining(this.winc, TypeJoin.TIMP, frm, imp));
+                            winc.listJoin.add(new ElemJoining(TypeJoin.TIMP, frm, imp));
                         }
                         if (line.intersects(p2)) { //правая сторона
-                            winc.listJoin.add(new ElemJoining(this.winc, TypeJoin.TIMP, imp, frm));;
+                            winc.listJoin.add(new ElemJoining(TypeJoin.TIMP, imp, frm));;
                         }
                     }
                 }

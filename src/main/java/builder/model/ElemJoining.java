@@ -29,7 +29,7 @@ public class ElemJoining {
         this.elem2 = elem2;
     }
     
-    public ElemJoining(Wincalc winc, TypeJoin type, ElemSimple elem1, ElemSimple elem2) {
+    public ElemJoining(TypeJoin type, ElemSimple elem1, ElemSimple elem2) {
         this.type = type; //угол варианта вычисл. динамически см. type();
         this.elem1 = elem1;
         this.elem2 = elem2;

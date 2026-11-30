@@ -276,9 +276,9 @@ public class AreaStvorka extends AreaSimple {
 
                 if ((lev1 == 1 && (lev2 == 1 || lev2 == 2)) == false) { //угловое левое/правое
                     TypeJoin type = (i == 0 || i == 2) ? TypeJoin.ANG2 : TypeJoin.ANG1;
-                    winc.listJoin.add(new ElemJoining(this.winc, type, elem1, elem2));
+                    winc.listJoin.add(new ElemJoining(type, elem1, elem2));
                 } else { //угловое на ус
-                    winc.listJoin.add(new ElemJoining(this.winc, TypeJoin.ANGL, elem1, elem2));
+                    winc.listJoin.add(new ElemJoining(TypeJoin.ANGL, elem1, elem2));
                 }
             }
             //ѕрилегающее
@@ -292,7 +292,7 @@ public class AreaStvorka extends AreaSimple {
                 final double id2 = coo2[j].z;
                 ElemSimple elemFrm = elemList.stream().filter(e -> e.id == id2).findFirst().get();
                 if (elemStv != null && elemFrm != null) {
-                    winc.listJoin.add(new ElemJoining(this.winc, TypeJoin.FLAT, elemStv, elemFrm));
+                    winc.listJoin.add(new ElemJoining(TypeJoin.FLAT, elemStv, elemFrm));
                 }
             }
         } catch (Exception e) {

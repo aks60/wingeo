@@ -186,7 +186,7 @@ public class ElemCross extends ElemSimple {
                     LineSegment segm = UGeo.getSegment(area, 0);
                     boolean b = PointLocation.isInRing(segm.midPoint(), coo);
                     if (b) {
-                        winc.listJoin.add(new ElemJoining(this.winc, TypeJoin.FLAT, this, elem));
+                        winc.listJoin.add(new ElemJoining(TypeJoin.FLAT, this, elem));
                     }
                 }
             }
