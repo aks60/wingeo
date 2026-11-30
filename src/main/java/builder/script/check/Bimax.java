@@ -11,7 +11,7 @@ public final class Bimax {
 
 // <editor-fold defaultstate="collapsed" desc="RECTANGL">
         if (prj == 493061) { //штульповое
-            rootGson = new GsonRoot(411435, prj, 1, 29, Type.RECTANGL, "Montblanc / Eco / 1 ОКНА", 1009, 1009, 1009);
+            rootGson = new GsonRoot(411435, prj, 1, 198, Type.RECTANGL, "Montblanc / Eco / 1 ОКНА", 1009, 1009, 1009);
             rootGson.addElem(new GsonElem(Type.BOX_SIDE, 0.0, 0.0))
                     .addElem(new GsonElem(Type.BOX_SIDE, 0.0, 760.0))
                     .addElem(new GsonElem(Type.BOX_SIDE, 890.0, 760.0))
@@ -428,6 +428,17 @@ public final class Bimax {
             rootGson.addArea(new GsonElem(Type.STVORKA, "{typeOpen:4, sysfurnID:1633}")).addElem(new GsonElem(Type.GLASS));
 // </editor-fold>
 // <editor-fold defaultstate="collapsed" desc="DOOR">
+        } else if (prj == 489683) {  
+            rootGson = new GsonRoot(425012, prj, 1, 123, Type.RECTANGL, "KBE / KBE Эксперт / 6 ВХОДНЫЕ ДВЕРИ / Дверь внутрь", 1009, 1009, 1009);
+            rootGson.addElem(new GsonElem(Type.BOX_SIDE, 0.0, 0.0))
+                    .addElem(new GsonElem(Type.BOX_SIDE, 0.0, 2200.0))
+                    .addElem(new GsonElem(Type.BOX_SIDE, 1880.0, 2200.0))
+                    .addElem(new GsonElem(Type.BOX_SIDE, 1880.0, 0.0));
+
+            rootGson.addArea(new GsonElem(Type.STVORKA)).addElem(new GsonElem(Type.GLASS));
+            rootGson.addElem(new GsonElem(Type.SHTULP, 921.5, 0.0, 921.5, 2070.0));
+            rootGson.addArea(new GsonElem(Type.STVORKA)).addElem(new GsonElem(Type.GLASS));
+
         } else if (prj == 508841) {
             rootGson = new GsonRoot(427629, prj, 2, 8, Type.DOOR, "KBE / KBE Эксперт / 6 ВХОДНЫЕ ДВЕРИ / Дверь наружу", 1009, 1009, 1009);
             rootGson.addElem(new GsonElem(Type.BOX_SIDE, 0.0, 0.0))
