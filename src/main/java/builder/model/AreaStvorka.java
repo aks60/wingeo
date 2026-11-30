@@ -206,50 +206,53 @@ public class AreaStvorka extends AreaSimple {
             Polygon stvFalz = UGeo.bufferGeometry(stvShell, this.frames, 0, 1);
             this.area = gf.createMultiPolygon(new Polygon[]{stvShell, stvInner, stvFalz, (Polygon) frameBox});
 
-            //Высота ручки
-            if (this.typeOpen != TypeOpen1.EMPTY) {
+            //Ручка
+            if (handRec[0].get(1) != null) {
+                //Высота ручки
+                if (this.typeOpen != TypeOpen1.EMPTY) {
 
-                ElemSimple stvside = TypeOpen1.getHand(this, this.typeOpen);
-                int indexSideOpen = UGeo.getIndex(this.area, stvside.id);
-                LineSegment segmentHand = UGeo.getSegment(area, indexSideOpen).offset(-1 * this.artiklRec.getDbl(eArtikl.height) / 2); //линия сегмента ручки
-                handHeight = segmentHand.getLength() / 2;
+                    ElemSimple stvside = TypeOpen1.getHand(this, this.typeOpen);
+                    int indexSideOpen = UGeo.getIndex(this.area, stvside.id);
+                    LineSegment segmentHand = UGeo.getSegment(area, indexSideOpen).offset(-1 * this.artiklRec.getDbl(eArtikl.height) / 2); //линия сегмента ручки
+                    handHeight = segmentHand.getLength() / 2;
 
-                //Ручка задана параметром                
-                if (UPar.isFinite(gson.param, PKjson.positionHand)) {
-                    int position = gson.param.get(PKjson.positionHand).getAsInt();
-                    if (position == LayoutHand.VAR.id) { //установлена на высоте (вариационная)
-                        handLayout = LayoutHand.VAR;
-                        if (UPar.isFinite(gson.param, PKjson.heightHand)) {
-                            handHeight = gson.param.get(PKjson.heightHand).getAsInt();
+                    //Ручка задана параметром                
+                    if (UPar.isFinite(gson.param, PKjson.positionHand)) {
+                        int position = gson.param.get(PKjson.positionHand).getAsInt();
+                        if (position == LayoutHand.VAR.id) { //установлена на высоте (вариационная)
+                            handLayout = LayoutHand.VAR;
+                            if (UPar.isFinite(gson.param, PKjson.heightHand)) {
+                                handHeight = gson.param.get(PKjson.heightHand).getAsInt();
+                            }
+                        } else { //по середине или константная (конст.-настраивается в коструктиве)
+                            handLayout = (position == LayoutHand.MIDL.id) ? LayoutHand.MIDL : LayoutHand.CONST;
                         }
-                    } else { //по середине или константная (конст.-настраивается в коструктиве)
-                        handLayout = (position == LayoutHand.MIDL.id) ? LayoutHand.MIDL : LayoutHand.CONST;
                     }
-                }
 
-                //Полигон ручки
-                Coordinate cooHand = segmentHand.pointAlong(1 - (this.handHeight) / segmentHand.getLength()); //положение ручки на створке
-                AffineTransformation aff = new AffineTransformation().translationInstance(cooHand.x, cooHand.y);
-                Geometry imageHand2 = aff.transform(this.imageHand);
-                double angle = segmentHand.angle();
-                double angHand = (angle > 0) ? angle - Math.PI / 2 : angle + Math.PI / 2;
-                aff.setToRotation(angHand, cooHand.x, cooHand.y);
-                this.areaHand = aff.transform(imageHand2);
+                    //Полигон ручки
+                    Coordinate cooHand = segmentHand.pointAlong(1 - (this.handHeight) / segmentHand.getLength()); //положение ручки на створке
+                    AffineTransformation aff = new AffineTransformation().translationInstance(cooHand.x, cooHand.y);
+                    Geometry imageHand2 = aff.transform(this.imageHand);
+                    double angle = segmentHand.angle();
+                    double angHand = (angle > 0) ? angle - Math.PI / 2 : angle + Math.PI / 2;
+                    aff.setToRotation(angHand, cooHand.x, cooHand.y);
+                    this.areaHand = aff.transform(imageHand2);
 
-                //Линии гориз. открывания                                   
-                Coordinate h = UGeo.getSegment(area, indexSideOpen).midPoint();
-                LineSegment s1 = UGeo.getSegment(area, indexSideOpen - 1);
-                LineSegment s2 = UGeo.getSegment(area, indexSideOpen + 1);
-                lineOpenHor = gf.createLineString(UGeo.arrCoord(s1.p0.x, s1.p0.y, h.x, h.y, s2.p1.x, s2.p1.y, h.x, h.y));
+                    //Линии гориз. открывания                                   
+                    Coordinate h = UGeo.getSegment(area, indexSideOpen).midPoint();
+                    LineSegment s1 = UGeo.getSegment(area, indexSideOpen - 1);
+                    LineSegment s2 = UGeo.getSegment(area, indexSideOpen + 1);
+                    lineOpenHor = gf.createLineString(UGeo.arrCoord(s1.p0.x, s1.p0.y, h.x, h.y, s2.p1.x, s2.p1.y, h.x, h.y));
 
-                //Линии вертик. открывания
-                if (typeOpen == TypeOpen1.LEFTUP || typeOpen == TypeOpen1.RIGHUP) {
-                    ElemSimple stv2 = UCom.layout(this.frames, Layout.TOP);
-                    indexSideOpen = UGeo.getIndex(this.area, stv2.id);
-                    Coordinate p2 = UGeo.getSegment(area, indexSideOpen).midPoint();
-                    s1 = UGeo.getSegment(area, indexSideOpen - 1);
-                    s2 = UGeo.getSegment(area, indexSideOpen + 1);
-                    lineOpenVer = gf.createLineString(UGeo.arrCoord(p2.x, p2.y, s1.p0.x, s1.p0.y, p2.x, p2.y, s2.p1.x, s2.p1.y));
+                    //Линии вертик. открывания
+                    if (typeOpen == TypeOpen1.LEFTUP || typeOpen == TypeOpen1.RIGHUP) {
+                        ElemSimple stv2 = UCom.layout(this.frames, Layout.TOP);
+                        indexSideOpen = UGeo.getIndex(this.area, stv2.id);
+                        Coordinate p2 = UGeo.getSegment(area, indexSideOpen).midPoint();
+                        s1 = UGeo.getSegment(area, indexSideOpen - 1);
+                        s2 = UGeo.getSegment(area, indexSideOpen + 1);
+                        lineOpenVer = gf.createLineString(UGeo.arrCoord(p2.x, p2.y, s1.p0.x, s1.p0.y, p2.x, p2.y, s2.p1.x, s2.p1.y));
+                    }
                 }
             }
         } catch (Exception e) {
