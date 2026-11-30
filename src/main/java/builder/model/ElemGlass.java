@@ -3,6 +3,7 @@ package builder.model;
 import builder.Wincalc;
 import builder.making.TFilling;
 import builder.making.TRecord;
+import builder.param.Par5s;
 import builder.script.GsonElem;
 import common.UCom;
 import dataset.Query;
@@ -21,7 +22,6 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Shape;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -31,9 +31,7 @@ import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Envelope;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.LineSegment;
-import org.locationtech.jts.geom.LineString;
 import org.locationtech.jts.geom.Polygon;
-import org.locationtech.jts.operation.polygonize.Polygonizer;
 
 public class ElemGlass extends ElemSimple {
 
@@ -180,19 +178,8 @@ public class ElemGlass extends ElemSimple {
             //Раскладка
             if (this.rascRec.isVirtual() == false) {
                 this.listRasc.clear();
-                double paramDw = 0;
-                int artikl_id1 = rascRec.getInt(eArtikl.id);
-                int artikl_id2 = owner.artiklRec.getInt(eArtikl.id);
-                Query qJoining = new Query(eJoining.values()).sql(eJoining.data(), eJoining.artikl_id1, artikl_id1, eJoining.artikl_id2, artikl_id2, "and");
-                if (!qJoining.isEmpty()) {
-                    Query qJoinvar = new Query(eJoinvar.values()).sql(eJoinvar.data(), eJoinvar.joining_id, qJoining.get(0).getInt(eJoining.id), eJoinvar.types, 40, "and");
-                    if (!qJoinvar.isEmpty()) {
-                        Query qJoinpar1 = new Query(eJoinpar1.values()).sql(eJoinpar1.data(), eJoinpar1.joinvar_id, qJoinvar.get(0).getStr(eJoinvar.id), eJoinpar1.groups_id, "4044", "and");
-                        if (!qJoinpar1.isEmpty()) {
-                            paramDw = (qJoinpar1.get(0).get(eJoinpar1.text) instanceof Double) ? qJoinpar1.get(0).getDbl(eJoinpar1.text) : 0;
-                        }
-                    }
-                }
+                Object param = Par5s.joiningFind(rascRec.getInt(eArtikl.id), owner.artiklRec.getInt(eArtikl.id), 40, "4044");
+                double paramDw = (param != null && param instanceof Double) ? Double.parseDouble(param.toString()) : 0.0;
                 final double deltaBox = (paramDw == 0) ? -5 : paramDw;  //поправка по умолчанию 5мм с каждой стороны
                 final double height_rasc = Math.round(this.rascRec.getDbl(eArtikl.height)); //ширина
                 final int numH = (gson.param.get(PKjson.horRasc) == null) ? 2 : gson.param.get(PKjson.horRasc).getAsInt();

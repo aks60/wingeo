@@ -3,6 +3,7 @@ package builder.model;
 import builder.Wincalc;
 import builder.making.TRecord;
 import builder.making.UColor;
+import builder.param.Par5s;
 import builder.script.GsonElem;
 import common.UCom;
 import metadb.domain.eArtikl;
@@ -127,6 +128,9 @@ public class ElemFrame extends ElemSimple {
             double prip2 = (syssizRec2.getDbl(eSyssize.prip) == 0) ? 0 : syssizRec2.getDbl(eSyssize.prip);
             spcRec.width = (winc.syssizRec == null) ? length() : length() + prip1 + prip2;
             spcRec.height = artiklRec.getDbl(eArtikl.height);
+            
+            //Object param = Par5s.joiningFind(rascRec.getInt(eArtikl.id), owner.artiklRec.getInt(eArtikl.id), 40, "4044");
+            //double paramDw = (param != null && param instanceof Double) ? Double.parseDouble(param.toString()) : 0.0;
 
             //Test.init(this.area);
         } catch (Exception e) {

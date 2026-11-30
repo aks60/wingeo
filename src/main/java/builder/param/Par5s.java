@@ -8,8 +8,13 @@ import builder.Wincalc;
 import builder.making.TRecord;
 import common.listener.ListenerAction;
 import common.listener.ListenerRecord;
+import dataset.Field;
+import dataset.Query;
 import metadb.domain.eSyspar1;
 import java.util.ArrayList;
+import metadb.domain.eJoining;
+import metadb.domain.eJoinpar1;
+import metadb.domain.eJoinvar;
 
 import org.mozilla.javascript.Context;
 import org.mozilla.javascript.Scriptable;
@@ -122,6 +127,20 @@ public class Par5s {
 //            System.err.println("Error: Par5s.calcScript() " + e);
 //            return 0;
 //        }
+        return null;
+    }
+
+    public static Object joiningFind(int artikl_id1, int artikl_id2, int type, String param) {
+        Query qJoining = new Query(eJoining.values()).sql(eJoining.data(), eJoining.artikl_id1, artikl_id1, eJoining.artikl_id2, artikl_id2, "and");
+        if (!qJoining.isEmpty()) {
+            Query qJoinvar = new Query(eJoinvar.values()).sql(eJoinvar.data(), eJoinvar.joining_id, qJoining.get(0).getInt(eJoining.id), eJoinvar.types, type, "and");
+            if (!qJoinvar.isEmpty()) {
+                Query qJoinpar1 = new Query(eJoinpar1.values()).sql(eJoinpar1.data(), eJoinpar1.joinvar_id, qJoinvar.get(0).getStr(eJoinvar.id), eJoinpar1.groups_id, param, "and");
+                if (!qJoinpar1.isEmpty()) {
+                    return qJoinpar1.get(0).get(eJoinpar1.text);
+                }
+            }
+        }
         return null;
     }
 }
