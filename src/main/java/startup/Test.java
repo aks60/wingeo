@@ -98,7 +98,8 @@ public class Test {
         eProp.typuse = "99";
         try {
             //clearDB();
-            PSConvert.exec();
+            phantomDB();
+            //PSConvert.exec();
             //frame();
             //wincalc("min");
             //param();
@@ -443,10 +444,30 @@ public class Test {
 //        Test.init(intersection);
     }
 
+    public static void phantomDB() {
+        try {
+            if (JOptionPane.showConfirmDialog(null, "”‰‡ÎÂÌËÂ Ù‡ÌÚÓÏÌ˚ı Á‡ÔËÒÂÈ ‚ ¡ƒ π " + eProp.base_num.getProp(), "”ƒ¿À≈Õ»ﬂ ƒ¿ÕÕ€’",
+                    JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE) == 0) {
+                
+                java.sql.Connection connection = connect2();
+                java.sql.Statement statement = connection.createStatement();
+
+                statement.executeUpdate("delete from joining a where not exists (select * from joinvar b where a.id = b.joining_id)");
+                statement.executeUpdate("delete from joining a where not exists (select * from artikl b where a.artikl_id1 = b.id) or "
+                        + "not exists (select * from artikl b where a.artikl_id2 = b.id)");
+                connection.commit();
+                connection.close();
+            }
+        } catch (java.sql.SQLException e) {
+            System.out.println("Query.update() " + e);
+        }
+    }
+
     public static void clearDB() {
 
         if (JOptionPane.showConfirmDialog(null, "—Œ«ƒ¿Õ»≈ — –»œ“¿ »« ¡ƒ π " + eProp.base_num.getProp(), "— –»œ“ ”ƒ¿À≈Õ»ﬂ ƒ¿ÕÕ€’",
                 JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE) == 0) {
+
             for (Field field : App.db) {
                 if (field.tname().equals("GROUPS") == true) {
                     System.out.println("delete from " + field.tname() + " where id < 0;");
@@ -485,7 +506,7 @@ public class Test {
             Geometry poly1 = polyList.stream().skip(0).findFirst().orElse(null);
             Geometry poly2 = polyList.stream().skip(1).findFirst().orElse(null);
 
-            mpol = gf.createMultiPolygon(new Polygon[]{(Polygon)poly1, (Polygon)poly2});
+            mpol = gf.createMultiPolygon(new Polygon[]{(Polygon) poly1, (Polygon) poly2});
             mlin = line;
             UGeo.PRINT(poly1);
             UGeo.PRINT(poly2);
