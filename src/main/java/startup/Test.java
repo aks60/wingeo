@@ -98,7 +98,7 @@ public class Test {
         eProp.typuse = "99";
         try {
             //clearDB();
-            phantomDB();
+            //phantomDB();
             //PSConvert.exec();
             //frame();
             //wincalc("min");
