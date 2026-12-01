@@ -49,7 +49,7 @@ public class AreaRectangl extends AreaSimple {
                 winc.listJoin.add(new ElemJoining(TypeJoin.ANGL, this.frames.get(i), nextFrame));
             }
         } catch (Exception e) {
-            System.err.println("AreaRectangl.addJoining() " + e);
+            System.err.println("Error: AreaRectangl.addJoining() " + e);
         }
     }
 

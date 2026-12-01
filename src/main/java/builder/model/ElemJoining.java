@@ -28,7 +28,7 @@ public class ElemJoining {
         this.elem1 = elem1;
         this.elem2 = elem2;
     }
-    
+
     public ElemJoining(TypeJoin type, ElemSimple elem1, ElemSimple elem2) {
         this.type = type; //угол варианта вычисл. динамически см. type();
         this.elem1 = elem1;
@@ -37,9 +37,9 @@ public class ElemJoining {
 
     public void addSpecific(TRecord spcAdd) { //добавление спесификаций зависимых элементов
         try {
-            if(spcAdd.artiklRec.getStr(eArtikl.code).substring(0, 1).equals("@")) {
+            if (spcAdd.artiklRec.getStr(eArtikl.code).substring(0, 1).equals("@")) {
                 return;
-            }            
+            }
             TRecord spcRec = elem1.spcRec;
             String sideCalc = spcAdd.getParam("null", 11072, 12072);
             if (sideCalc != null && "большей".equals(sideCalc)) {
@@ -83,6 +83,10 @@ public class ElemJoining {
         return "";
     }
 
+    public double[] getXY() {
+        return new double[]{elem1.x2(), elem1.y2()};
+    }
+
     //Тип соединения
     public TypeJoin type() {
         if (type == TypeJoin.ANGL) {
@@ -114,11 +118,11 @@ public class ElemJoining {
     public Double angleBetween() {
         double c1 = angle(new Coordinate(elem1.x2(), elem1.y2()), new Coordinate(elem1.x1(), elem1.y1()));
         double c2 = angle(new Coordinate(elem2.x2(), elem2.y2()), new Coordinate(elem2.x1(), elem2.y1()));
-        return Math.toDegrees(diff(c1, c2));        
+        return Math.toDegrees(diff(c1, c2));
     }
 
     public String toString() {
-        return "type=" + this.type  +  " name=" + type.name
+        return "type=" + this.type + " name=" + type.name
                 + ",  elem1=(" + elem1.id + " " + elem1.type + " " + elem1.layout() + ")"
                 + ",  elem2=(" + elem2.id + " " + elem2.type + " " + elem2.layout() + ")";
     }

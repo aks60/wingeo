@@ -50,7 +50,7 @@ public class AreaDoor extends AreaSimple {
                 winc.listJoin.add(new ElemJoining(TypeJoin.ANGL, this.frames.get(i), nextFrame));
             }
         } catch (Exception e) {
-            System.err.println("AreaRectangl.joining() " + e);
+            System.err.println("Error: AreaDoor.addJoining() " + e);
         }
     }
     

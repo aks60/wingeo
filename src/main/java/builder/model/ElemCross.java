@@ -177,22 +177,6 @@ public class ElemCross extends ElemSimple {
         }
     }
 
-    public void joining() {
-
-        if (this.type == Type.SHTULP) {
-            for (ElemSimple elem : winc.listElem) {
-                if (elem.type == Type.STV_SIDE) {
-                    Coordinate coo[] = elem.area.getGeometryN(0).getCoordinates();
-                    LineSegment segm = UGeo.getSegment(area, 0);
-                    boolean b = PointLocation.isInRing(segm.midPoint(), coo);
-                    if (b) {
-                        winc.listJoin.add(new ElemJoining(TypeJoin.FLAT, this, elem));
-                    }
-                }
-            }
-        }
-    }
-
     //Линии размерности
     @Override
     public void paint() {

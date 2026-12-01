@@ -138,7 +138,9 @@ public class Wincalc {
 
             artikle(); //артиклы конструкции
 
-            location(); //координаты конструкции
+            //joining(); //соединения конструкции
+            
+            location(); //координаты конструкции 
             
             joining(); //соединения конструкции
 
@@ -250,6 +252,19 @@ public class Wincalc {
         }
     }
 
+    //Cоединения конструкции
+    public void joining() {
+        try {         
+            root.addJoining();  //L и T соединения
+            UCom.filter(listArea, Type.STVORKA).forEach(e -> e.addJoining()); //прил. соед.
+            new TJoining(this, true).join();//установим типы соединеий из параметров
+
+        } catch (Exception e) {
+            System.err.println("Error: Wincalc.joining() " + e);
+            throw e;
+        }
+    }
+    
     //Кальк.коорд. элементов конструкции
     public void location() {
         try {
@@ -286,19 +301,9 @@ public class Wincalc {
                     elem.setLocation();
                 }
             }
-        } catch (Exception e) {
-            System.err.println("Error: Wincalc.location() " + e);
-            throw e;
-        }
-    }
-
-    //Cоединения конструкции
-    public void joining() {
-        try {         
-            root.addJoining();  //L и T соединения
-            UCom.filter(listArea, Type.STVORKA).forEach(e -> e.addJoining()); //прил. соед.
-            new TJoining(this, true).join();//установим типы соединеий из параметров
-
+            //root.addJoining();  //L и T соединения
+            //UCom.filter(listArea, Type.STVORKA).forEach(e -> e.addJoining()); //прил. соед.
+            
         } catch (Exception e) {
             System.err.println("Error: Wincalc.location() " + e);
             throw e;
@@ -393,23 +398,6 @@ public class Wincalc {
             if (this.scale > .1) {
                 this.root.paint();
             }
-// <editor-fold defaultstate="collapsed" desc="Раскладка"> 
-/*            
-            //Прорисовка раскладок
-            winc.listElem.filter(Type.GLASS).stream().forEach(el -> el.rascladkaPaint());
-            Прорисовка москиток
-            this.listElem.filter(Type.MOSKITKA).stream().forEach(el -> el.paint());
-            Рисунок в память
-            if (winc.bufferImg != null) {
-                ByteArrayOutputStream byteArrOutStream = new ByteArrayOutputStream();
-                ImageIO.write(winc.bufferImg, "png", byteArrOutStream);
-                if (eProp.dev == true) {
-                    File outputfile = new File("CanvasImage.png");
-                    ImageIO.write(winc.bufferImg, "png", outputfile);
-                }
-            }
-             */
-// </editor-fold> 
         } catch (Exception s) {
             System.err.println("Error: Wincalc.draw() " + s);
         }

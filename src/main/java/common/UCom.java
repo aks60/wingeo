@@ -511,7 +511,21 @@ public class UCom {
         }
         return false;
     }
-    
+
+    /**
+     * Получить элемент соединения профилей по координатам точки соединения
+     */
+    public static ElemJoining joinOb(ArrayList<ElemJoining> listJoin, double[] xy) {
+        
+        for (ElemJoining join : listJoin) {
+            double p[] = join.getXY();
+            if (p[0] == xy[0] && p[1] == xy[1]) {
+                return join;
+            }
+        }
+        return null;
+    }
+
     /**
      * Получить элемент соединения профилей.
      *
@@ -619,7 +633,7 @@ public class UCom {
         }
         return null;
     }
-    
+
     /**
      * Габариты мм.
      */

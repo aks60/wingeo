@@ -88,6 +88,8 @@ public class ElemFrame extends ElemSimple {
 
                         this.area = UGeo.polyCurve(geoShell, geoInner, this.id);
                     } else { //полигон рамы   
+                        //ElemJoining elemJoin = UCom.joinOb(winc.listJoin, new double[] {x2(), y2()});
+                        //Object o1 = elemJoin.type();
                         this.area = UGeo.newPolygon(this.x1(), this.y1(), this.x2(), this.y2(), cooInner[i + 1].x, cooInner[i + 1].y, cooInner[i].x, cooInner[i].y);
                     }
                     break;

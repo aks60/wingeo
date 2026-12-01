@@ -49,7 +49,7 @@ public class AreaTrapeze extends AreaSimple {
                 winc.listJoin.add(new ElemJoining(TypeJoin.ANGL, this.frames.get(i), nextFrame));
             }
         } catch (Exception e) {
-            System.err.println("AreaRectangl.joining() " + e);
+            System.err.println("Error: AreaTrapeze.addJoining() " + e);
         }
     }
 

@@ -263,10 +263,12 @@ public class AreaStvorka extends AreaSimple {
     //L - соединения, прил.соед.
     @Override
     public void addJoining() {
-        ArrayList<ElemSimple> elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE, Type.IMPOST, Type.STOIKA, Type.SHTULP);
-        //Geometry frameBox = (UCom.filter(winc.listElem, Type.IMPOST).isEmpty()) || (root.type == Type.DOOR) ? owner.area.getGeometryN(0) : this.area.getGeometryN(0);
-        Geometry frameBox = this.area.getGeometryN(3);
         try {
+            ArrayList<ElemSimple> elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE, Type.IMPOST, Type.STOIKA, Type.SHTULP);
+            Geometry frameBox = (UCom.filter(winc.listElem, Type.IMPOST, Type.SHTULP).isEmpty())
+                    || (root.type == Type.DOOR) ? owner.area.getGeometryN(0) : this.area.getGeometryN(0);
+            //Geometry frameBox = this.area.getGeometryN(3);
+
             //L - соединения
             for (int i = 0; i < this.frames.size(); i++) { //цикл по сторонам створки
                 ElemFrame elem1 = (ElemFrame) this.frames.get(i);
@@ -296,7 +298,7 @@ public class AreaStvorka extends AreaSimple {
                 }
             }
         } catch (Exception e) {
-            System.err.println("Error: AreaStvorka.joining() " + e);
+            System.err.println("Error: AreaStvorka.addJoining() " + e);
         }
     }
 
