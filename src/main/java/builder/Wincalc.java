@@ -139,6 +139,8 @@ public class Wincalc {
             artikle(); //артиклы конструкции
 
             location(); //координаты конструкции
+            
+            joining(); //соединения конструкции
 
         } catch (JsonSyntaxException e) {
             System.err.println("Error: Wincalc.build()");
@@ -250,7 +252,7 @@ public class Wincalc {
 
     //Кальк.коорд. элементов конструкции
     public void location() {
-        try {            
+        try {
             root.setLocation();
 
             //Исключая импост створки т.к. ств. ещё не создана
@@ -284,7 +286,15 @@ public class Wincalc {
                     elem.setLocation();
                 }
             }
-            //Список соединений
+        } catch (Exception e) {
+            System.err.println("Error: Wincalc.location() " + e);
+            throw e;
+        }
+    }
+
+    //Cоединения конструкции
+    public void joining() {
+        try {         
             root.addJoining();  //L и T соединения
             UCom.filter(listArea, Type.STVORKA).forEach(e -> e.addJoining()); //прил. соед.
             new TJoining(this, true).join();//установим типы соединеий из параметров
