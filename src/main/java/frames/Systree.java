@@ -801,9 +801,6 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
         addMosquit = new javax.swing.JMenuItem();
         removeMosquit = new javax.swing.JMenuItem();
         elements = new javax.swing.JMenuItem();
-        panT = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
         tool = new javax.swing.JPanel();
         btnIns = new javax.swing.JButton();
         btnDel = new javax.swing.JButton();
@@ -978,33 +975,6 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
             }
         });
         ppmTree.add(elements);
-
-        panT.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "TESTOV PANEL**", javax.swing.border.TitledBorder.CENTER, javax.swing.border.TitledBorder.DEFAULT_POSITION));
-
-        jLabel1.setText("AKSENO");
-
-        jLabel2.setText("SERGEY");
-
-        javax.swing.GroupLayout panTLayout = new javax.swing.GroupLayout(panT);
-        panT.setLayout(panTLayout);
-        panTLayout.setHorizontalGroup(
-            panTLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panTLayout.createSequentialGroup()
-                .addGap(49, 49, 49)
-                .addGroup(panTLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel2)
-                    .addComponent(jLabel1))
-                .addContainerGap(363, Short.MAX_VALUE))
-        );
-        panTLayout.setVerticalGroup(
-            panTLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panTLayout.createSequentialGroup()
-                .addGap(30, 30, 30)
-                .addComponent(jLabel1)
-                .addGap(18, 18, 18)
-                .addComponent(jLabel2)
-                .addContainerGap(322, Short.MAX_VALUE))
-        );
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Модели системных профилей");
@@ -2218,8 +2188,6 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
     private javax.swing.Box.Filler filler1;
     private javax.swing.Box.Filler filler2;
     private javax.swing.Box.Filler filler3;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel lab1;
     private javax.swing.JLabel lab13;
     private javax.swing.JLabel lab14;
@@ -2243,7 +2211,6 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
     private javax.swing.JPanel pan6;
     private javax.swing.JPanel pan7;
     private javax.swing.JPanel panDesign;
-    private javax.swing.JPanel panT;
     private javax.swing.JPopupMenu ppmCrud;
     private javax.swing.JPopupMenu ppmTree;
     private javax.swing.JMenuItem removeImpost;
