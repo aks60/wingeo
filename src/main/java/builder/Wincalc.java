@@ -1,5 +1,6 @@
 package builder;
 
+import builder.making.TJoining;
 import builder.model.AreaRectangl;
 import builder.model.AreaSimple;
 import builder.model.AreaStvorka;
@@ -249,7 +250,7 @@ public class Wincalc {
 
     //Кальк.коорд. элементов конструкции
     public void location() {
-        try {
+        try {            
             root.setLocation();
 
             //Исключая импост створки т.к. ств. ещё не создана
@@ -283,8 +284,10 @@ public class Wincalc {
                     elem.setLocation();
                 }
             }
+            //Список соединений
             root.addJoining();  //L и T соединения
             UCom.filter(listArea, Type.STVORKA).forEach(e -> e.addJoining()); //прил. соед.
+            new TJoining(this, true).join();//установим типы соединеий из параметров
 
         } catch (Exception e) {
             System.err.println("Error: Wincalc.location() " + e);
