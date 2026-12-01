@@ -16,6 +16,9 @@ import builder.model.ElemBlinds;
 import builder.model.ElemJoining;
 import builder.model.ElemMosquit;
 import builder.model.UPar;
+import builder.param.ElementDet;
+import builder.param.JoiningDet;
+import builder.param.JoiningVar;
 import builder.script.GsonElem;
 import builder.script.GsonRoot;
 import com.google.gson.GsonBuilder;
@@ -50,6 +53,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import javax.swing.ImageIcon;
+import metadb.domain.eJoining;
+import metadb.domain.eJoinvar;
+import metadb.enums.TypeJoin;
 
 // см. алгоритм git -> 804d27409d
 //TODO сделать выбор цветов на всё окно с учётом 'первый артикул из сист. профилей'

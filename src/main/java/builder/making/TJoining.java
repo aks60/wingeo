@@ -52,7 +52,6 @@ public class TJoining extends Cal5e {
 
                 ElemSimple joinElem1 = elemJoin.elem1;
                 ElemSimple joinElem2 = elemJoin.elem2;
-
                 int id1 = joinElem1.artiklRecAn.getInt(eArtikl.id);
                 int id2 = joinElem2.artiklRecAn.getInt(eArtikl.id);
                 Record joiningRec1 = eJoining.find(id1, id2);
@@ -95,7 +94,9 @@ public class TJoining extends Cal5e {
                             joiningVar.listenerFire();
 
                             //Накопление данных для запуска детализации
-                            mapJoinvar.put(elemJoin, joinvarRec.getInt(eJoinvar.id));
+                            if (shortPass == false) {
+                                mapJoinvar.put(elemJoin, joinvarRec.getInt(eJoinvar.id));
+                            }
 
                             //Сохраним подхоящий вариант соединения из таблиц bd                           
                             elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
@@ -115,7 +116,7 @@ public class TJoining extends Cal5e {
 
         } catch (Exception e) {
             System.err.println("Error: Joining.join() " + e);
-        } 
+        }
     }
 
     public void detal() {
