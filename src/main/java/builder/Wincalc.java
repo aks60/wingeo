@@ -138,12 +138,8 @@ public class Wincalc {
 
             artikle(); //артиклы конструкции
 
-            //joining(); //соединения конструкции
-            
             location(); //координаты конструкции 
             
-            joining(); //соединения конструкции
-
         } catch (JsonSyntaxException e) {
             System.err.println("Error: Wincalc.build()");
         }
@@ -251,23 +247,13 @@ public class Wincalc {
             System.err.println("Error: Wincalc.artikle()");
         }
     }
-
-    //Cоединения конструкции
-    public void joining() {
-        try {         
-            root.addJoining();  //L и T соединения
-            UCom.filter(listArea, Type.STVORKA).forEach(e -> e.addJoining()); //прил. соед.
-            new TJoining(this, true).join();//установим типы соединеий из параметров
-
-        } catch (Exception e) {
-            System.err.println("Error: Wincalc.joining() " + e);
-            throw e;
-        }
-    }
     
     //Кальк.коорд. элементов конструкции
     public void location() {
         try {
+            root.addJoining();  //L и T соединения
+            new TJoining(this, true).join();//установим типы соединеий из параметров
+            
             root.setLocation();
 
             //Исключая импост створки т.к. ств. ещё не создана
@@ -291,6 +277,10 @@ public class Wincalc {
             //Создание створки
             UCom.filter(listArea, Type.STVORKA).forEach(e -> ((AreaStvorka) e).initStvorka());
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.initArtikle());
+            
+            UCom.filter(listArea, Type.STVORKA).forEach(e -> e.addJoining()); //соед. створки
+            new TJoining(this, true).join();//установим типы соединеий из параметров
+            
             UCom.filter(listArea, Type.STVORKA).forEach(e -> e.setLocation());
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.setLocation());
 
@@ -302,7 +292,7 @@ public class Wincalc {
                 }
             }
             //root.addJoining();  //L и T соединения
-            //UCom.filter(listArea, Type.STVORKA).forEach(e -> e.addJoining()); //прил. соед.
+            //UCom.filter(listArea, Type.STVORKA).forEach(e -> e.addJoining()); //соед. створки
             
         } catch (Exception e) {
             System.err.println("Error: Wincalc.location() " + e);
