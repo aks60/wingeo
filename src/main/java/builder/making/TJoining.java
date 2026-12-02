@@ -26,28 +26,22 @@ public class TJoining extends Cal5e {
     private JoiningVar joiningVar = null;
     private JoiningDet joiningDet = null;
     private ElementDet elementDet = null;
-    private ArrayList<ElemJoining> listJoin = null;
     private HashMap<ElemJoining, Integer> mapJoinvar = new HashMap<ElemJoining, Integer>();
     private boolean ps3 = "ps3".equals(eSetting.find(2));
 
-    public TJoining(Wincalc winc, boolean shortPass) {
+    public TJoining(Wincalc winc, int shortPass) {
         super(winc);
-        listJoin = winc.listJoin;
         joiningVar = new JoiningVar(winc);
         joiningDet = new JoiningDet(winc);
         elementDet = new ElementDet(winc);
         this.shortPass = shortPass;
     }
     
-    public TJoining(Wincalc winc, ArrayList<ElemJoining> listJoin, boolean shortPass) {
-        super(winc);
-        this.listJoin = listJoin;
-        joiningVar = new JoiningVar(winc);
-        joiningDet = new JoiningDet(winc);
-        elementDet = new ElementDet(winc);
-        this.shortPass = shortPass;
-    }
-
+    /**
+     * 0-полный расчЄт.
+     * 1-полный без детал. 
+     * 2-только створки без детализ.
+     */
     public void join() {
         try {
 
@@ -56,12 +50,15 @@ public class TJoining extends Cal5e {
 
                 ElemSimple joinElem1 = elemJoin.elem1;
                 ElemSimple joinElem2 = elemJoin.elem2;
+                if (shortPass == 2 && (joinElem1.type != Type.STV_SIDE && joinElem2.type != Type.STV_SIDE)) {
+                    continue;
+                }
                 int id1 = joinElem1.artiklRecAn.getInt(eArtikl.id);
                 int id2 = joinElem2.artiklRecAn.getInt(eArtikl.id);
                 Record joiningRec1 = eJoining.find(id1, id2);
                 Record joiningRec2 = null;
 
-                //—писок вариантов соединени€ дл€ артикула1 и артикула2
+                //—писок вариантов соединени€ дл€ артикула1 или артикула2
                 List<Record> joinvarList = eJoinvar.filter(joiningRec1.getInt(eJoining.id));
 
                 //≈сли неудача, ищем в аналоге соединени€
@@ -98,7 +95,7 @@ public class TJoining extends Cal5e {
                             joiningVar.listenerFire();
 
                             //Ќакопление данных дл€ запуска детализации
-                            if (shortPass == false) {
+                            if (shortPass == 0) {
                                 mapJoinvar.put(elemJoin, joinvarRec.getInt(eJoinvar.id));
                             }
 
@@ -114,7 +111,7 @@ public class TJoining extends Cal5e {
             }
 
             //ƒетализаци€
-            if (shortPass == false) {
+            if (shortPass == 0) {
                 detal();
             }
 

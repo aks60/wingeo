@@ -252,7 +252,7 @@ public class Wincalc {
     public void location() {
         try {
             root.addJoining();  //L и T соединения
-            new TJoining(this, this.listJoin, true).join();//установим типы соединеий из параметров
+            new TJoining(this, 1).join();//установим типы соединеий из параметров
             
             root.setLocation();
 
@@ -274,13 +274,15 @@ public class Wincalc {
                 }
             }
 
-            //Создание створки
+            //Создание створок
             UCom.filter(listArea, Type.STVORKA).forEach(e -> ((AreaStvorka) e).initStvorka());
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.initArtikle());
             
+            //Соединения створок
             UCom.filter(listArea, Type.STVORKA).forEach(e -> e.addJoining()); //соед. створки
-            new TJoining(this, this.listJoin, true).join();//установим типы соединеий из параметров
+            new TJoining(this, 2).join();//установим типы соединеий створки из параметров
             
+            //Location стврок
             UCom.filter(listArea, Type.STVORKA).forEach(e -> e.setLocation());
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.setLocation());
 
@@ -317,10 +319,10 @@ public class Wincalc {
             listElem.forEach(elem -> elem.setSpecific());
 
             //Детали элемента через конструктив попадают в спецификацию через функцию addSpecific();
-            new builder.making.TJoining(this, false).join(); //соединения
+            new builder.making.TJoining(this, 0).join(); //соединения
             new builder.making.TElement(this).elem(); //составы
             new builder.making.TFilling(this).fill(); //заполнения
-            new builder.making.TFurniture(this, false).furn(); //фурнитура 
+            new builder.making.TFurniture(this, 0).furn(); //фурнитура 
             new builder.making.TTariffic(this, norm_otx).calculate(); //тарификация
 
             //Заполним список спецификации
