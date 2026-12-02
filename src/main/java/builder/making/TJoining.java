@@ -26,8 +26,7 @@ public class TJoining extends Cal5e {
     private JoiningVar joiningVar = null;
     private JoiningDet joiningDet = null;
     private HashMap<ElemJoining, Integer> mapJoinvar = new HashMap<ElemJoining, Integer>();
-    private boolean ps3 = "ps3".equals(eSetting.find(2));
-
+    
     public TJoining(Wincalc winc, int shortPass) {
         super(winc);
         joiningVar = new JoiningVar(winc);
