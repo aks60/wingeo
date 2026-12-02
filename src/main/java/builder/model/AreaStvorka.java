@@ -98,6 +98,7 @@ public class AreaStvorka extends AreaSimple {
                 }
             }
             coo[coo.length - 1].z = coo[0].z;  //т.к в цикле нет последней точки  
+            this.area = gf.createMultiPolygon(new Polygon[]{stvShell, stvShell, stvShell, (Polygon) frameBox});
 
         } catch (Exception e) {
             System.err.println("Error: AreaStvorka.initStvorka() " + e);
@@ -184,10 +185,9 @@ public class AreaStvorka extends AreaSimple {
 
     //Создание и коррекция сторон створки
     public void setLocation() {
-        Geometry frameBox = (UCom.filter(winc.listElem, Type.IMPOST, Type.SHTULP).isEmpty())
-                || (root.type == Type.DOOR) ? owner.area.getGeometryN(0) : this.area.getGeometryN(0);
         try {
             //Полигон створки с учётом нахлёста 
+            Geometry frameBox = this.area.getGeometryN(3);
             double amend = winc.syssizRec.getDbl(eSyssize.naxl);
             Polygon stvShell = UGeo.bufferGeometry(frameBox, winc.listElem, -amend, 1); //полигон векторов сторон створки с учётом нахл.
             Coordinate[] coo = stvShell.getGeometryN(0).getCoordinates();
@@ -265,9 +265,7 @@ public class AreaStvorka extends AreaSimple {
     public void addJoining() {
         try {
             ArrayList<ElemSimple> elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE, Type.IMPOST, Type.STOIKA, Type.SHTULP);
-            Geometry frameBox = (UCom.filter(winc.listElem, Type.IMPOST, Type.SHTULP).isEmpty())
-                    || (root.type == Type.DOOR) ? owner.area.getGeometryN(0) : this.area.getGeometryN(0);
-            //Geometry frameBox = this.area.getGeometryN(3);
+            Geometry frameBox = this.area.getGeometryN(3);
 
             //L - соединения
             for (int i = 0; i < this.frames.size(); i++) { //цикл по сторонам створки

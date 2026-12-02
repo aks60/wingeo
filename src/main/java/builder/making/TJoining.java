@@ -25,7 +25,6 @@ public class TJoining extends Cal5e {
 
     private JoiningVar joiningVar = null;
     private JoiningDet joiningDet = null;
-    private ElementDet elementDet = null;
     private HashMap<ElemJoining, Integer> mapJoinvar = new HashMap<ElemJoining, Integer>();
     private boolean ps3 = "ps3".equals(eSetting.find(2));
 
@@ -33,14 +32,11 @@ public class TJoining extends Cal5e {
         super(winc);
         joiningVar = new JoiningVar(winc);
         joiningDet = new JoiningDet(winc);
-        elementDet = new ElementDet(winc);
         this.shortPass = shortPass;
     }
-    
+
     /**
-     * 0-полный расчёт.
-     * 1-полный без детал. 
-     * 2-только створки без детализ.
+     * 0-полный расчёт. 1-полный без детал. 2-только створки без детализ.
      */
     public void join() {
         try {
@@ -75,37 +71,26 @@ public class TJoining extends Cal5e {
 
                 //Цикл по вариантам соединения
                 for (Record joinvarRec : joinvarList) {
-                    boolean go = false;
-                    int typeID = joinvarRec.getInt(eJoinvar.types);
+                    //int typeID = joinvarRec.getInt(eJoinvar.types);
 
-                    if (elemJoin.type().id == typeID) { //если варианты соединения совпали
-                        go = true;
-                    } else if (joinvarRec.getInt(eJoinvar.mirr) == 1) { //когда включена зеркальность
-                        if (winc.root.type == Type.DOOR && (typeID == 30 || typeID == 31)
-                                && (elemJoin.type().id == 30 || elemJoin.type().id == 31)) {
-                            go = true;
+                    //ФИЛЬТР вариантов  
+                    if (joiningVar.filter(elemJoin, joinvarRec) == true) {
+
+                        //Если в проверочных парам. успех,
+                        //выполним установочные параметры
+                        joiningVar.listenerFire();
+
+                        //Накопление данных для запуска детализации
+                        if (shortPass == 0) {
+                            mapJoinvar.put(elemJoin, joinvarRec.getInt(eJoinvar.id));
                         }
-                    }
-                    if (go == true) {
-                        //ФИЛЬТР вариантов  
-                        if (joiningVar.filter(elemJoin, joinvarRec) == true) {
 
-                            //Если в проверочных парам. успех,
-                            //выполним установочные параметры
-                            joiningVar.listenerFire();
+                        //Сохраним подхоящий вариант соединения из таблиц bd                           
+                        elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
+                        elemJoin.joiningRec = joiningRec1;
+                        elemJoin.joinvarRec = joinvarRec;
 
-                            //Накопление данных для запуска детализации
-                            if (shortPass == 0) {
-                                mapJoinvar.put(elemJoin, joinvarRec.getInt(eJoinvar.id));
-                            }
-
-                            //Сохраним подхоящий вариант соединения из таблиц bd                           
-                            elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
-                            elemJoin.joiningRec = joiningRec1;
-                            elemJoin.joinvarRec = joinvarRec;
-
-                            break; //если текущий вариант совпал
-                        }
+                        break; //если текущий вариант совпал
                     }
                 }
             }
