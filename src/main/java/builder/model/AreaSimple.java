@@ -99,7 +99,7 @@ public class AreaSimple extends Com5t {
 
             //Цикл по импостам
             for (ElemSimple imp : crosList) {
-                LineString impost = UGeo.newLineString(imp.x1(), imp.y1(), imp.x2(), imp.y2());
+                //LineString impost = UGeo.newLineString(imp.x1(), imp.y1(), imp.x2(), imp.y2());
                 Geometry p1 = UGeo.newPoint(imp.x1(), imp.y1()).buffer(.0001);
                 Geometry p2 = UGeo.newPoint(imp.x2(), imp.y2()).buffer(.0001);
 
