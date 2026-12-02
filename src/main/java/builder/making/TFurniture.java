@@ -36,12 +36,6 @@ public class TFurniture extends Cal5e {
     private final List LEVEL = List.of(9, 11, 12); //замок, ручка, петля 
     private boolean max_size_message = true;
 
-    public TFurniture(Wincalc winc) {
-        super(winc);
-        furnitureVar = new FurnitureVar(winc);
-        furnitureDet = new FurnitureDet(winc);
-    }
-
     public TFurniture(Wincalc winc, boolean shortPass) {
         super(winc);
         furnitureVar = new FurnitureVar(winc);
