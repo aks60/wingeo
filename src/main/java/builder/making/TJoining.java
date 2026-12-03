@@ -1,37 +1,53 @@
 package builder.making;
 
 import dataset.Record;
-import metadb.domain.eArtikl;
-import metadb.domain.eJoindet;
 import metadb.domain.eJoining;
-import metadb.domain.eJoinvar;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import builder.Wincalc;
 import builder.model.ElemJoining;
-import builder.param.ElementDet;
+import builder.model.ElemSimple;
 import builder.param.JoiningDet;
 import builder.param.JoiningVar;
-import builder.model.ElemSimple;
-import metadb.domain.eSetting;
-import metadb.enums.TypeJoin;
-import metadb.enums.Type;
+import common.UCom;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Map;
+import java.util.stream.Collectors;
+import metadb.domain.eArtikl;
+import metadb.domain.eJoindet;
+import metadb.domain.eJoinvar;
+import metadb.enums.Type;
+import metadb.enums.TypeJoin;
 
 //Соединения
 public class TJoining extends Cal5e {
 
+    private List<Record> joiningList = null;
+    private List<Record> joinvarList = null;
     private JoiningVar joiningVar = null;
     private JoiningDet joiningDet = null;
+    private HashMap<String, Object> mapProfile = new HashMap<String, Object>();
     private HashMap<ElemJoining, Integer> mapJoinvar = new HashMap<ElemJoining, Integer>();
-    
+
     public TJoining(Wincalc winc, int shortPass) {
         super(winc);
         joiningVar = new JoiningVar(winc);
         joiningDet = new JoiningDet(winc);
         this.shortPass = shortPass;
+    }
+
+    public void prepare() {
+        
+        final List<Integer> listNumb = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE,
+                Type.IMPOST, Type.SHTULP).stream().map(el -> el.artiklRec.getInt(eJoining.id)).toList();
+
+        joiningList = eJoining.data().stream().filter(rec -> listNumb.contains(rec.getInt(eJoining.artikl_id1))
+                && listNumb.contains(rec.getInt(eJoining.artikl_id2))).collect(Collectors.toList());
+        
+        final List<Integer> pkList = joiningList.stream().map(rec -> rec.getInt(eJoining.id)).toList();
+        joinvarList = eJoinvar.data().stream().filter(rec -> pkList.contains(rec.getInt(eJoinvar.joining_id))).collect(Collectors.toList());
+        
     }
 
     /**

@@ -251,8 +251,8 @@ public class Wincalc {
     //Кальк.коорд. элементов конструкции
     public void location() {
         try {
-            root.addJoining();  //L и T соединения
-            new TJoining(this, 1).join();//установим типы соединеий из параметров
+            //root.addJoining();  //L и T соединения
+            //new TJoining(this, 1).join();//установим типы соединеий из параметров
             
             root.setLocation();
 
@@ -279,8 +279,8 @@ public class Wincalc {
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.initArtikle());
             
             //Соединения створок
-            UCom.filter(listArea, Type.STVORKA).forEach(e -> e.addJoining()); //соед. створки
-            new TJoining(this, 2).join();//установим типы соединеий створки из параметров
+            //UCom.filter(listArea, Type.STVORKA).forEach(e -> e.addJoining()); //соед. створки
+            //new TJoining(this, 2).join();//установим типы соединеий створки из параметров
             
             //Location стврок
             UCom.filter(listArea, Type.STVORKA).forEach(e -> e.setLocation());

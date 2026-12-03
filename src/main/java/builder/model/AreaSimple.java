@@ -83,7 +83,7 @@ public class AreaSimple extends Com5t {
             Polygon geoInner = UGeo.bufferGeometry(geoShell, winc.listElem, 0, 0);
             Polygon geoFalz = UGeo.bufferGeometry(geoShell, winc.listElem, 0, 1);
             this.area = gf.createMultiPolygon(new Polygon[]{geoShell, geoInner, geoFalz});
-
+            
             //Test.init(this.area.getGeometryN(0), this.area.getGeometryN(1), this.area.getGeometryN(2));
         } catch (Exception e) {
             System.err.println("Error: AreaSimple.setLocation" + toString() + e);
