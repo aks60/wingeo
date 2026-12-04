@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import metadb.domain.eArtikl;
 import metadb.domain.eJoindet;
+import metadb.domain.eJoinpar1;
 import metadb.domain.eJoinvar;
 import metadb.enums.Type;
 import metadb.enums.TypeJoin;
@@ -25,6 +26,7 @@ public class TJoining extends Cal5e {
 
     private List<Record> joiningList = null;
     private List<Record> joinvarList = null;
+    private List<Record> joinparList = null;
     private JoiningVar joiningVar = null;
     private JoiningDet joiningDet = null;
     private HashMap<String, Object> mapProfile = new HashMap<String, Object>();
@@ -45,9 +47,12 @@ public class TJoining extends Cal5e {
         joiningList = eJoining.data().stream().filter(rec -> listNumb.contains(rec.getInt(eJoining.artikl_id1))
                 && listNumb.contains(rec.getInt(eJoining.artikl_id2))).collect(Collectors.toList());
         
-        final List<Integer> pkList = joiningList.stream().map(rec -> rec.getInt(eJoining.id)).toList();
-        joinvarList = eJoinvar.data().stream().filter(rec -> pkList.contains(rec.getInt(eJoinvar.joining_id))).collect(Collectors.toList());
+        final List<Integer> pkVar = joiningList.stream().map(rec -> rec.getInt(eJoining.id)).toList();
+        joinvarList = eJoinvar.data().stream().filter(rec -> pkVar.contains(rec.getInt(eJoinvar.joining_id))).collect(Collectors.toList());
         
+        final List<Integer> pkPar = joinvarList.stream().map(rec -> rec.getInt(eJoinvar.id)).toList();
+        joinparList = eJoinpar1.data().stream().filter(rec -> pkPar.contains(rec.getInt(eJoinpar1.joinvar_id))).collect(Collectors.toList());
+    
     }
 
     /**

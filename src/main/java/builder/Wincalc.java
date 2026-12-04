@@ -75,7 +75,8 @@ public class Wincalc {
     public Canvas canvas = null;
     public boolean sceleton = false;
     public GsonRoot gson = null; //объектная модель конструкции 1-го уровня
-    public AreaSimple root = null; //объектная модель конструкции 2-го уровня    
+    public AreaSimple root = null; //объектная модель конструкции 2-го уровня 
+    public TJoining join = null;
 
     public ListenerAction sizeEvent = () -> {
     };
@@ -231,6 +232,8 @@ public class Wincalc {
                 for (Map.Entry<AreaSimple, GsonElem> entry : hmDip.entrySet()) {
                     creator(entry.getKey(), entry.getValue());
                 }
+                
+                join = new TJoining(this, 1);
             }
         } catch (Exception e) {
             System.err.println("Error: Wincalc.creator(*) " + e);
@@ -251,6 +254,7 @@ public class Wincalc {
     //Кальк.коорд. элементов конструкции
     public void location() {
         try {
+            join.prepare();
             //root.addJoining();  //L и T соединения
             //new TJoining(this, 1).join();//установим типы соединеий из параметров
             
