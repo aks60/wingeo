@@ -24,7 +24,7 @@ import metadb.enums.TypeJoin;
 //Соединения
 public class TJoining extends Cal5e {
 
-    private List<Record> joiningList = null;
+    private List<Record> joiningList = new ArrayList<Record>();
     private List<Record> joinvarList = null;
     private List<Record> joinparList = null;
     private JoiningVar joiningVar = null;
@@ -40,19 +40,20 @@ public class TJoining extends Cal5e {
     }
 
     public void prepare() {
-        
+
         final List<Integer> listNumb = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE,
                 Type.IMPOST, Type.SHTULP).stream().map(el -> el.artiklRec.getInt(eJoining.id)).toList();
 
         joiningList = eJoining.data().stream().filter(rec -> listNumb.contains(rec.getInt(eJoining.artikl_id1))
                 && listNumb.contains(rec.getInt(eJoining.artikl_id2))).collect(Collectors.toList());
-        
+
         final List<Integer> pkVar = joiningList.stream().map(rec -> rec.getInt(eJoining.id)).toList();
         joinvarList = eJoinvar.data().stream().filter(rec -> pkVar.contains(rec.getInt(eJoinvar.joining_id))).collect(Collectors.toList());
-        
+        Collections.sort(joinvarList, (connvar1, connvar2) -> connvar1.getInt(eJoinvar.prio) - connvar2.getInt(eJoinvar.prio));
+
         final List<Integer> pkPar = joinvarList.stream().map(rec -> rec.getInt(eJoinvar.id)).toList();
         joinparList = eJoinpar1.data().stream().filter(rec -> pkPar.contains(rec.getInt(eJoinpar1.joinvar_id))).collect(Collectors.toList());
-    
+
     }
 
     /**
@@ -123,6 +124,35 @@ public class TJoining extends Cal5e {
         } catch (Exception e) {
             System.err.println("Error: Joining.join() " + e);
         }
+    }
+
+    public ElemJoining join(ElemSimple elem1, ElemSimple elem2) {
+        ElemJoining elemJoin = new ElemJoining(elem1, elem2);
+        try {
+            int ID1 = elem1.artiklRec.getInt(eArtikl.id);
+            int ID2 = elem2.artiklRec.getInt(eArtikl.id);
+            //Цыкл по соединениям
+            for (Record joiningRec : joiningList) {
+                if (ID1 == joiningRec.getInt(eJoining.artikl_id1) && ID2 == joiningRec.getInt(eJoining.artikl_id2)) {
+                    //Цыкл по вариантам
+                    for (Record joinvarRec : joinvarList) {
+                        if (joiningRec.getInt(eJoining.id) == joiningRec.getInt(eJoinvar.joining_id)) {
+                            //Цыкл по параметрам
+                            for (Record joinparRec : joinparList) {
+                                //Фильтр вариантов
+                                if (joiningVar.filter(elemJoin, joinvarRec) == false) {
+                                    break;
+                                }
+                            }
+                            elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error: Joining.join() " + e);
+        }
+        return elemJoin;
     }
 
     public void detal() {
