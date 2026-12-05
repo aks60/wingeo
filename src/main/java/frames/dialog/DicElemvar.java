@@ -160,7 +160,7 @@ public class DicElemvar extends javax.swing.JDialog {
 
             },
             new String [] {
-                "Название соединения"
+                "Название"
             }
         ) {
             boolean[] canEdit = new boolean [] {
