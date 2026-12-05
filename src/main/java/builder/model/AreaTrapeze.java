@@ -27,7 +27,8 @@ public class AreaTrapeze extends AreaSimple {
             Polygon geoShell = gf.createPolygon(coo.toArray(new Coordinate[0]));
             Polygon geoInner = UGeo.bufferGeometry(geoShell, winc.listElem, 0, 0);
             Polygon geoFalz = UGeo.bufferGeometry(geoShell, winc.listElem, 0, 1);
-            this.area = gf.createMultiPolygon(new Polygon[]{geoShell, geoInner, geoFalz});            
+            this.area = gf.createMultiPolygon(new Polygon[]{geoShell, geoInner, geoFalz});  
+            this.winc.join.fast(geoShell);
 
             //Test.init(this.area);
         } catch (Exception e) {

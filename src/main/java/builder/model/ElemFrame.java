@@ -81,20 +81,23 @@ public class ElemFrame extends ElemSimple {
     public void setLocation() {
         try {
             Geometry geoShell = owner.area.getGeometryN(0), geoInner = owner.area.getGeometryN(1); //внешн. и внутр. ареа
-            Coordinate coo[] = geoShell.getCoordinates(), cooInner[] = geoInner.getCoordinates();            
+            Coordinate coo[] = geoShell.getCoordinates(), cooInner[] = geoInner.getCoordinates();
 
             for (int i = 0; i < coo.length; i++) {
                 if (coo[i].z == this.id) {
+                    ElemJoining elemJoin = UCom.joinOb(winc.listJoin, coo[i + 1].x, coo[i + 1].y);
+                    
                     if (this.h() != null) { //полигон арки
-
                         this.area = UGeo.polyCurve(geoShell, geoInner, this.id);
-                    } else { //полигон рамы   
                         
-                        ElemJoining elemJoin = UCom.joinOb(winc.listJoin, coo[i].x, coo[i].y);
+                    } else { //полигон рамы                         
                         if (elemJoin != null && (elemJoin.type() == TypeJoin.ANG1 || elemJoin.type() == TypeJoin.ANG2)) {
                             LineSegment seg = new LineSegment(this.x1(), this.y1(), this.x2(), this.y2()).offset(-this.artiklRec.getDbl(eArtikl.height));
-                            //seg.normalize();
-                            this.area = UGeo.newPolygon(this.x1(), this.y1(), this.x2(), this.y2(), seg.p1.x,  seg.p1.y, seg.p0.x, seg.p0.y);
+                            if (seg.isVertical()) {
+                                this.area = UGeo.newPolygon(this.x1(), this.y1(), this.x2(), this.y2(), seg.p1.x, seg.p1.y, seg.p0.x, seg.p0.y);
+                            } else if (seg.isHorizontal()) {
+                                this.area = UGeo.newPolygon(this.x1(), this.y1(), this.x2(), this.y2(), seg.p1.x, seg.p1.y, seg.p0.x, seg.p0.y);
+                            }                                                
                         } else {
                             this.area = UGeo.newPolygon(this.x1(), this.y1(), this.x2(), this.y2(), cooInner[i + 1].x, cooInner[i + 1].y, cooInner[i].x, cooInner[i].y);
                         }

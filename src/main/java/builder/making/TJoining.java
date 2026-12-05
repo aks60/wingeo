@@ -174,15 +174,15 @@ public class TJoining extends Cal5e {
             for (int index = 1; index < coo.length; ++index) {
 
                 boolean b = true;
-                double ID1 = coo[index - 1].z;
-                double ID2 = coo[index].z;
-                ElemSimple elem1 = winc.listElem.stream().filter(el -> ID1 == el.id).findFirst().get();
-                ElemSimple elem2 = winc.listElem.stream().filter(el -> ID2 == el.id).findFirst().get();
+                double elemID1 = coo[index - 1].z;
+                double elemID2 = coo[index].z;
+                ElemSimple elem1 = winc.listElem.stream().filter(el -> elemID1 == el.id).findFirst().get();
+                ElemSimple elem2 = winc.listElem.stream().filter(el -> elemID2 == el.id).findFirst().get();
                 ElemJoining elemJoin = new ElemJoining(elem1, elem2);
 
                 //Цыкл по соединениям
                 for (Record joiningRec : joiningFast) {
-                    if (ID1 == joiningRec.getInt(eJoining.artikl_id1) && ID2 == joiningRec.getInt(eJoining.artikl_id2)) {
+                    if (elem1.artiklRec.getInt(eArtikl.id) == joiningRec.getInt(eJoining.artikl_id1) && elem2.artiklRec.getInt(eArtikl.id) == joiningRec.getInt(eJoining.artikl_id2)) {
                         //Цыкл по вариантам
                         for (Record joinvarRec : joinvarFast) {
                             if (joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id)) {
