@@ -515,11 +515,11 @@ public class UCom {
     /**
      * Получить элемент соединения профилей по координатам точки соединения
      */
-    public static ElemJoining joinOb(ArrayList<ElemJoining> listJoin, double[] xy) {
+    public static ElemJoining joinOb(ArrayList<ElemJoining> listJoin, double x, double y) {
         
         for (ElemJoining join : listJoin) {
             double p[] = join.getXY();
-            if (p[0] == xy[0] && p[1] == xy[1]) {
+            if (p[0] == x && p[1] == y) {
                 return join;
             }
         }

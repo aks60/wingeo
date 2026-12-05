@@ -78,16 +78,20 @@ public class AreaSimple extends Com5t {
     }
 
     public void setLocation() {
-        try {
-            Polygon geoShell = (Polygon) this.area.getGeometryN(0);
-            Polygon geoInner = UGeo.bufferGeometry(geoShell, winc.listElem, 0, 0);
-            Polygon geoFalz = UGeo.bufferGeometry(geoShell, winc.listElem, 0, 1);
-            this.area = gf.createMultiPolygon(new Polygon[]{geoShell, geoInner, geoFalz});
-            
-            //Test.init(this.area.getGeometryN(0), this.area.getGeometryN(1), this.area.getGeometryN(2));
-        } catch (Exception e) {
-            System.err.println("Error: AreaSimple.setLocation" + toString() + e);
-        }
+//        try {
+//            Polygon geoShell = (Polygon) this.area.getGeometryN(0);
+//            Polygon geoInner = UGeo.bufferGeometry(geoShell, winc.listElem, 0, 0);
+//            Polygon geoFalz = UGeo.bufferGeometry(geoShell, winc.listElem, 0, 1);
+//            this.area = gf.createMultiPolygon(new Polygon[]{geoShell, geoInner, geoFalz});
+//            
+//            if (geoShell.getCoordinates().length > Com5t.MAXSIDE) {
+//                this.winc.join.fast(geoShell);
+//            }
+//
+//            //Test.init(this.area.getGeometryN(0), this.area.getGeometryN(1), this.area.getGeometryN(2));
+//        } catch (Exception e) {
+//            System.err.println("Error: AreaSimple.setLocation" + toString() + e);
+//        }
     }
 
     //Т - соединения и прилегающее штульповое

@@ -10,7 +10,6 @@ import builder.model.ElemSimple;
 import builder.param.JoiningDet;
 import builder.param.JoiningVar;
 import common.UCom;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -20,6 +19,8 @@ import metadb.domain.eJoinpar1;
 import metadb.domain.eJoinvar;
 import metadb.enums.Type;
 import metadb.enums.TypeJoin;
+import org.locationtech.jts.geom.Coordinate;
+import org.locationtech.jts.geom.Geometry;
 
 //Соединения
 public class TJoining extends Cal5e {
@@ -164,6 +165,48 @@ public class TJoining extends Cal5e {
                     }
                 }
             }
+        }
+    }
+
+    public void fast(Geometry poly) {
+        try {
+            Coordinate[] coo = poly.getCoordinates();
+            for (int index = 1; index < coo.length; ++index) {
+
+                boolean b = true;
+                double ID1 = coo[index - 1].z;
+                double ID2 = coo[index].z;
+                ElemSimple elem1 = winc.listElem.stream().filter(el -> ID1 == el.id).findFirst().get();
+                ElemSimple elem2 = winc.listElem.stream().filter(el -> ID2 == el.id).findFirst().get();
+                ElemJoining elemJoin = new ElemJoining(elem1, elem2);
+
+                //Цыкл по соединениям
+                for (Record joiningRec : joiningFast) {
+                    if (ID1 == joiningRec.getInt(eJoining.artikl_id1) && ID2 == joiningRec.getInt(eJoining.artikl_id2)) {
+                        //Цыкл по вариантам
+                        for (Record joinvarRec : joinvarFast) {
+                            if (joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id)) {
+                                //Цыкл по параметрам
+                                for (Record joinparRec : joinparFast) {
+                                    //Фильтр вариантов
+                                    if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
+                                        b = joiningVar.filter(elemJoin, joinvarRec);
+                                        if (b == false) {
+                                            break;
+                                        }
+                                    }
+                                }
+                                if (b == true) {
+                                    elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
+                                    winc.listJoin.add(elemJoin);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error: Joining.fast() " + e);
         }
     }
 
