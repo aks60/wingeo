@@ -278,6 +278,7 @@ public class Wincalc {
             //Создание створок
             UCom.filter(listArea, Type.STVORKA).forEach(e -> ((AreaStvorka) e).initStvorka());
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.initArtikle());
+            
             //Location стврок
             UCom.filter(listArea, Type.STVORKA).forEach(e -> e.setLocation());
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.setLocation());
@@ -289,8 +290,8 @@ public class Wincalc {
                     elem.setLocation();
                 }
             }
-            //root.addJoining();  //L и T соединения
-            //UCom.filter(listArea, Type.STVORKA).forEach(e -> e.addJoining()); //соед. створки
+            root.addJoining();  //L и T соединения
+            UCom.filter(listArea, Type.STVORKA).forEach(e -> e.addJoining()); //соед. створки
             
         } catch (Exception e) {
             System.err.println("Error: Wincalc.location() " + e);

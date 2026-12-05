@@ -24,9 +24,10 @@ import metadb.enums.TypeJoin;
 //Соединения
 public class TJoining extends Cal5e {
 
-    private List<Record> joiningList = new ArrayList<Record>();
-    private List<Record> joinvarList = null;
-    private List<Record> joinparList = null;
+    private List<Record> joiningFast = null;
+    private List<Record> joinvarFast = null;
+    private List<Record> joinparFast = null;
+
     private JoiningVar joiningVar = null;
     private JoiningDet joiningDet = null;
     private HashMap<String, Object> mapProfile = new HashMap<String, Object>();
@@ -44,15 +45,15 @@ public class TJoining extends Cal5e {
         final List<Integer> listNumb = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE,
                 Type.IMPOST, Type.SHTULP).stream().map(el -> el.artiklRec.getInt(eJoining.id)).toList();
 
-        joiningList = eJoining.data().stream().filter(rec -> listNumb.contains(rec.getInt(eJoining.artikl_id1))
+        joiningFast = eJoining.data().stream().filter(rec -> listNumb.contains(rec.getInt(eJoining.artikl_id1))
                 && listNumb.contains(rec.getInt(eJoining.artikl_id2))).collect(Collectors.toList());
 
-        final List<Integer> pkVar = joiningList.stream().map(rec -> rec.getInt(eJoining.id)).toList();
-        joinvarList = eJoinvar.data().stream().filter(rec -> pkVar.contains(rec.getInt(eJoinvar.joining_id))).collect(Collectors.toList());
-        Collections.sort(joinvarList, (connvar1, connvar2) -> connvar1.getInt(eJoinvar.prio) - connvar2.getInt(eJoinvar.prio));
+        final List<Integer> pkVar = joiningFast.stream().map(rec -> rec.getInt(eJoining.id)).toList();
+        joinvarFast = eJoinvar.data().stream().filter(rec -> pkVar.contains(rec.getInt(eJoinvar.joining_id))).collect(Collectors.toList());
+        Collections.sort(joinvarFast, (connvar1, connvar2) -> connvar1.getInt(eJoinvar.prio) - connvar2.getInt(eJoinvar.prio));
 
-        final List<Integer> pkPar = joinvarList.stream().map(rec -> rec.getInt(eJoinvar.id)).toList();
-        joinparList = eJoinpar1.data().stream().filter(rec -> pkPar.contains(rec.getInt(eJoinpar1.joinvar_id))).collect(Collectors.toList());
+        final List<Integer> pkPar = joinvarFast.stream().map(rec -> rec.getInt(eJoinvar.id)).toList();
+        joinparFast = eJoinpar1.data().stream().filter(rec -> pkPar.contains(rec.getInt(eJoinpar1.joinvar_id))).collect(Collectors.toList());
 
     }
 
@@ -70,12 +71,15 @@ public class TJoining extends Cal5e {
                 if (shortPass == 2 && (joinElem1.type != Type.STV_SIDE && joinElem2.type != Type.STV_SIDE)) {
                     continue;
                 }
+
                 int id1 = joinElem1.artiklRecAn.getInt(eArtikl.id);
                 int id2 = joinElem2.artiklRecAn.getInt(eArtikl.id);
                 Record joiningRec1 = eJoining.find(id1, id2);
                 Record joiningRec2 = null;
 
-                //Список вариантов соединения для артикула1 или артикула2
+                //Список вариантов соединения для артикула1 и артикула2
+                final int ID = joiningRec1.getInt(eJoining.id);
+                //List<Record> joinvar2List = joinvarList.stream().filter(rec -> ID == rec.getInt(eJoining.id)).toList();
                 List<Record> joinvarList = eJoinvar.filter(joiningRec1.getInt(eJoining.id));
 
                 //Если неудача, ищем в аналоге соединения
@@ -92,26 +96,37 @@ public class TJoining extends Cal5e {
 
                 //Цикл по вариантам соединения
                 for (Record joinvarRec : joinvarList) {
-                    //int typeID = joinvarRec.getInt(eJoinvar.types);
+                    boolean go = false;
+                    int typeID = joinvarRec.getInt(eJoinvar.types);
 
-                    //ФИЛЬТР вариантов  
-                    if (joiningVar.filter(elemJoin, joinvarRec) == true) {
-
-                        //Если в проверочных парам. успех,
-                        //выполним установочные параметры
-                        joiningVar.listenerFire();
-
-                        //Накопление данных для запуска детализации
-                        if (shortPass == 0) {
-                            mapJoinvar.put(elemJoin, joinvarRec.getInt(eJoinvar.id));
+                    if (elemJoin.type().id == typeID) { //если варианты соединения совпали
+                        go = true;
+                    } else if (joinvarRec.getInt(eJoinvar.mirr) == 1) { //когда включена зеркальность
+                        if (winc.root.type == Type.DOOR && (typeID == 30 || typeID == 31)
+                                && (elemJoin.type().id == 30 || elemJoin.type().id == 31)) {
+                            go = true;
                         }
+                    }
+                    if (go == true) {
+                        //ФИЛЬТР вариантов  
+                        if (joiningVar.filter(elemJoin, joinvarRec) == true) {
 
-                        //Сохраним подхоящий вариант соединения из таблиц bd                           
-                        elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
-                        elemJoin.joiningRec = joiningRec1;
-                        elemJoin.joinvarRec = joinvarRec;
+                            //Если в проверочных парам. успех,
+                            //выполним установочные параметры
+                            joiningVar.listenerFire();
 
-                        break; //если текущий вариант совпал
+                            //Накопление данных для запуска детализации
+                            if (shortPass == 0) {
+                                mapJoinvar.put(elemJoin, joinvarRec.getInt(eJoinvar.id));
+                            }
+
+                            //Сохраним подхоящий вариант соединения из таблиц bd                           
+                            elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
+                            elemJoin.joiningRec = joiningRec1;
+                            elemJoin.joinvarRec = joinvarRec;
+
+                            break; //если текущий вариант совпал
+                        }
                     }
                 }
             }
@@ -124,35 +139,6 @@ public class TJoining extends Cal5e {
         } catch (Exception e) {
             System.err.println("Error: Joining.join() " + e);
         }
-    }
-
-    public ElemJoining join(ElemSimple elem1, ElemSimple elem2) {
-        ElemJoining elemJoin = new ElemJoining(elem1, elem2);
-        try {
-            int ID1 = elem1.artiklRec.getInt(eArtikl.id);
-            int ID2 = elem2.artiklRec.getInt(eArtikl.id);
-            //Цыкл по соединениям
-            for (Record joiningRec : joiningList) {
-                if (ID1 == joiningRec.getInt(eJoining.artikl_id1) && ID2 == joiningRec.getInt(eJoining.artikl_id2)) {
-                    //Цыкл по вариантам
-                    for (Record joinvarRec : joinvarList) {
-                        if (joiningRec.getInt(eJoining.id) == joiningRec.getInt(eJoinvar.joining_id)) {
-                            //Цыкл по параметрам
-                            for (Record joinparRec : joinparList) {
-                                //Фильтр вариантов
-                                if (joiningVar.filter(elemJoin, joinvarRec) == false) {
-                                    break;
-                                }
-                            }
-                            elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
-                        }
-                    }
-                }
-            }
-        } catch (Exception e) {
-            System.err.println("Error: Joining.join() " + e);
-        }
-        return elemJoin;
     }
 
     public void detal() {
@@ -181,7 +167,44 @@ public class TJoining extends Cal5e {
         }
     }
 
-    public List<Record> varList(ElemJoining elemJoin) {
+    public ElemJoining fast(ElemSimple elem1, ElemSimple elem2) {
+        ElemJoining elemJoin = new ElemJoining(elem1, elem2);
+        try {
+            boolean b = true;
+            int ID1 = elem1.artiklRec.getInt(eArtikl.id);
+            int ID2 = elem2.artiklRec.getInt(eArtikl.id);
+            //Цыкл по соединениям
+            for (Record joiningRec : joiningFast) {
+                if (ID1 == joiningRec.getInt(eJoining.artikl_id1) && ID2 == joiningRec.getInt(eJoining.artikl_id2)) {
+                    //Цыкл по вариантам
+                    for (Record joinvarRec : joinvarFast) {
+                        if (joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id)) {
+                            //Цыкл по параметрам
+                            for (Record joinparRec : joinparFast) {
+                                //Фильтр вариантов
+                                if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
+                                    b = joiningVar.filter(elemJoin, joinvarRec);
+                                    if (b == false) {
+                                        break;
+                                    }
+                                }
+                            }
+                            if (b == true) {
+                                elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
+                                return elemJoin;
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error: Joining.fast() " + e);
+        }
+        return null;
+    }
+}
+// <editor-fold defaultstate="collapsed" desc="XLAM"> 
+/*public List<Record> varList(ElemJoining elemJoin) {
         List<Record> list = new ArrayList<Record>();
 
         //Record joiningRec = eJoining.find(elemJoin.elem1.artiklRecAn, elemJoin.elem2.artiklRecAn);
@@ -209,5 +232,5 @@ public class TJoining extends Cal5e {
             }
         }
         return list;
-    }
-}
+    }*/
+    // </editor-fold>  
