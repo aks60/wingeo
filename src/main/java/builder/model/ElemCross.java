@@ -70,7 +70,7 @@ public class ElemCross extends ElemSimple {
             owner.childs.get(0).area = (Polygon) geoSplit.get(0);
             owner.childs.get(2).area = (Polygon) geoSplit.get(1);
 
-            //Если импост изменились координаты
+            //Если изменились координаты
             LineString lineImp = (LineString) geoSplit.get(2);
             if (segmImp.toGeometry(gf).equals(lineImp) == false) {
                 this.x1(lineImp.getCoordinateN(0).x);

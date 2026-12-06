@@ -63,6 +63,7 @@ public class AreaStvorka extends AreaSimple {
 
     public AreaStvorka(Wincalc winc, GsonElem gson, AreaSimple owner) {
         super(winc, gson, owner);
+        //initStvorka();
     }
 
     public void initStvorka() {
