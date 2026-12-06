@@ -85,7 +85,7 @@ public class ElemFrame extends ElemSimple {
 
             for (int i = 0; i < coo.length; i++) {
                 if (coo[i].z == this.id) {
-                    ElemJoining elemJoin = UCom.joinOb(winc.listJoin, coo[i + 1].x, coo[i + 1].y);
+                    ElemJoining elemJoin = UCom.joinObj(winc.listJoin, coo[i + 1].x, coo[i + 1].y);
                     
                     if (this.h() != null) { //полигон арки
                         this.area = UGeo.polyCurve(geoShell, geoInner, this.id);

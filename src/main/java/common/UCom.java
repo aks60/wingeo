@@ -515,7 +515,7 @@ public class UCom {
     /**
      * ѕолучить элемент соединени€ профилей по координатам точки соединени€
      */
-    public static ElemJoining joinOb(ArrayList<ElemJoining> listJoin, double x, double y) {
+    public static ElemJoining joinObj(ArrayList<ElemJoining> listJoin, double x, double y) {
         
         for (ElemJoining join : listJoin) {
             double p[] = join.getXY();
@@ -534,7 +534,7 @@ public class UCom {
      * 2-прилег.артикл
      * @return - класс описатель соединени€
      */
-    public static ElemJoining joinOb(ElemSimple elem, int side) {
+    public static ElemJoining joinObj(ElemSimple elem, int side) {
         try {
             boolean imp = Type.isCross(elem.type);
             for (ElemJoining join : elem.winc.listJoin) {
