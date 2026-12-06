@@ -181,7 +181,8 @@ public class TJoining extends Cal5e {
                 int artiklID1 = elem1.artiklRec.getInt(eArtikl.id);
                 int artiklID2 = elem2.artiklRec.getInt(eArtikl.id);                
                 int countJoin = winc.listJoin.size();
-                ElemJoining elemJoin = new ElemJoining(elem1, elem2);
+                ElemJoining elemJoin = new ElemJoining(TypeJoin.ANGL, elem1, elem2);
+                //winc.listJoin.add(elemJoin);
 
                 //Цыкл по соединениям
                 for (Record joiningRec : joiningLst) {
@@ -201,7 +202,6 @@ public class TJoining extends Cal5e {
                                 }
                                 if (b == true) {
                                     elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
-                                    winc.listJoin.add(elemJoin);
                                 }
                             }
                         }
@@ -227,13 +227,13 @@ public class TJoining extends Cal5e {
                                     }
                                     if (b == true) {
                                         elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
-                                        winc.listJoin.add(elemJoin);
                                     }
                                 }
                             }
                         }
                     }
-                }
+                }  
+                winc.listJoin.add(elemJoin);
             }
         } catch (Exception e) {
             System.err.println("Error: Joining.fast() " + e);

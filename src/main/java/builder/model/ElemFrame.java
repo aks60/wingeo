@@ -81,25 +81,47 @@ public class ElemFrame extends ElemSimple {
     public void setLocation() {
         try {
             Geometry geoShell = owner.area.getGeometryN(0), geoInner = owner.area.getGeometryN(1); //внешн. и внутр. ареа
-            Coordinate coo[] = geoShell.getCoordinates(), cooInner[] = geoInner.getCoordinates();
+            Coordinate cooSh[] = geoShell.getCoordinates(), cooIn[] = geoInner.getCoordinates();
 
-            for (int i = 0; i < coo.length; i++) {
-                if (coo[i].z == this.id) {
-                    ElemJoining elemJoin = UCom.joinObj(winc.listJoin, coo[i + 1].x, coo[i + 1].y);
+            for (int i = 0; i < cooSh.length; i++) {
+                if (cooSh[i].z == this.id) {
+                    ElemJoining elemJoin1 = UCom.joinObj(winc.listJoin, cooSh[i].x, cooSh[i].y);
+                    ElemJoining elemJoin2 = UCom.joinObj(winc.listJoin, cooSh[i + 1].x, cooSh[i + 1].y);
                     
                     if (this.h() != null) { //полигон арки
                         this.area = UGeo.polyCurve(geoShell, geoInner, this.id);
                         
-                    } else { //полигон рамы                         
-                        if (elemJoin != null && (elemJoin.type() == TypeJoin.ANG1 || elemJoin.type() == TypeJoin.ANG2)) {
+                    } else { //полигон рамы
+                        double[] xy0 = {0,0}, xy1 = {0,0}, xy2 = {0,0}, xy3 = {0,0};
+                        if (elemJoin2 != null && (elemJoin2.type() == TypeJoin.ANG1 || elemJoin2.type() == TypeJoin.ANG2)) {
                             LineSegment seg = new LineSegment(this.x1(), this.y1(), this.x2(), this.y2()).offset(-this.artiklRec.getDbl(eArtikl.height));
-                            if (seg.isVertical()) {
-                                this.area = UGeo.newPolygon(this.x1(), this.y1(), this.x2(), this.y2(), seg.p1.x, seg.p1.y, seg.p0.x, seg.p0.y);
+                            if (seg.isVertical()) {                                
+                                xy0[0] = cooSh[i].x;
+                                xy0[1] = (elemJoin1.type() == TypeJoin.ANGL) ? cooSh[i].y : cooIn[i].y;
+                                xy1[0] = cooSh[i + 1].x;
+                                xy1[1] = (elemJoin1.type() == TypeJoin.ANGL) ? cooSh[i + 1].y : cooIn[i + 1].y;
+                                xy2[0] = cooIn[i + 1].x;
+                                xy2[1] = cooIn[i + 1].y;                                
+                                xy3[0] = cooIn[i].x;
+                                xy3[1] = cooIn[i].y;                                
+
                             } else if (seg.isHorizontal()) {
-                                this.area = UGeo.newPolygon(this.x1(), this.y1(), this.x2(), this.y2(), seg.p1.x, seg.p1.y, seg.p0.x, seg.p0.y);
-                            }                                                
+                              xy0[0] = (elemJoin1.type() == TypeJoin.ANGL) ? cooSh[i].x : cooIn[i].x;
+                              xy0[1] = cooIn[i].y;  
+                              
+                              xy1[0] = cooSh[i].x;
+                              xy1[1] = cooSh[i].y; 
+                              
+                              xy2[0] = cooSh[i + 1].x;
+                              xy2[1] = cooSh[i + 1].y; 
+                              
+                              xy3[0] = cooSh[i + 1].x;
+                                
+                            } 
+                            this.area = UGeo.newPolygon(xy0[0], xy0[1], xy1[0], xy1[1], xy2[0], xy2[1], xy3[0], xy3[1]);
+                            
                         } else {
-                            this.area = UGeo.newPolygon(this.x1(), this.y1(), this.x2(), this.y2(), cooInner[i + 1].x, cooInner[i + 1].y, cooInner[i].x, cooInner[i].y);
+                            this.area = UGeo.newPolygon(this.x1(), this.y1(), this.x2(), this.y2(), cooIn[i + 1].x, cooIn[i + 1].y, cooIn[i].x, cooIn[i].y);
                         }
                     }
                     break;
