@@ -76,7 +76,7 @@ public class Wincalc {
     public boolean sceleton = false;
     public GsonRoot gson = null; //объектная модель конструкции 1-го уровня
     public AreaSimple root = null; //объектная модель конструкции 2-го уровня 
-    public TJoining join = null;
+    public TJoining connect = null;
 
     public ListenerAction sizeEvent = () -> {
     };
@@ -140,7 +140,7 @@ public class Wincalc {
             artikle(); //артиклы конструкции
 
             location(); //координаты конструкции 
-            
+
         } catch (JsonSyntaxException e) {
             System.err.println("Error: Wincalc.build()");
         }
@@ -232,8 +232,8 @@ public class Wincalc {
                 for (Map.Entry<AreaSimple, GsonElem> entry : hmDip.entrySet()) {
                     creator(entry.getKey(), entry.getValue());
                 }
-                
-                join = new TJoining(this, 1);
+
+                connect = new TJoining(this, 1);
             }
         } catch (Exception e) {
             System.err.println("Error: Wincalc.creator(*) " + e);
@@ -250,35 +250,24 @@ public class Wincalc {
             System.err.println("Error: Wincalc.artikle()");
         }
     }
-    
+
     //Кальк.коорд. элементов конструкции
     public void location() {
         try {
-            join.prepare();           
+            connect.prepare();
             root.setLocation();
 
             //Исключая импост створки т.к. ств. ещё не создана
             for (ElemSimple elem : listElem) {
-
-                if (elem instanceof ElemFrame) {
+                if (elem.owner instanceof AreaStvorka == false) {
                     elem.setLocation();
-                } else if (elem instanceof ElemCross && elem.owner instanceof AreaStvorka == false) {
-                    elem.setLocation();
-                }
-            }
-            //Исключая створку т.к. она не создана
-            for (AreaSimple area : listArea) {
-                if (area.id != 0.0) {
-                    if (area instanceof AreaStvorka == false && area.owner instanceof AreaStvorka == false) {
-                        area.setLocation();
-                    }
                 }
             }
 
             //Создание створок
             UCom.filter(listArea, Type.STVORKA).forEach(e -> ((AreaStvorka) e).initStvorka());
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.initArtikle());
-            
+
             //Location стврок
             UCom.filter(listArea, Type.STVORKA).forEach(e -> e.setLocation());
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.setLocation());
@@ -292,7 +281,7 @@ public class Wincalc {
             }
             root.addJoining();  //L и T соединения
             UCom.filter(listArea, Type.STVORKA).forEach(e -> e.addJoining()); //соед. створки
-            
+
         } catch (Exception e) {
             System.err.println("Error: Wincalc.location() " + e);
             throw e;

@@ -17,6 +17,7 @@ import metadb.domain.eArtikl;
 import metadb.domain.eJoindet;
 import metadb.domain.eJoinpar1;
 import metadb.domain.eJoinvar;
+import metadb.domain.eSysprof;
 import metadb.enums.Type;
 import metadb.enums.TypeJoin;
 import org.locationtech.jts.geom.Coordinate;
@@ -43,8 +44,8 @@ public class TJoining extends Cal5e {
 
     public void prepare() {
 
-        final List<Integer> artIdList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE,
-                Type.IMPOST, Type.SHTULP).stream().map(el -> el.artiklRec.getInt(eJoining.id)).toList();
+        final List<Integer> artIdList = eSysprof.data().stream().filter(rec -> 
+                rec.getInt(eSysprof.systree_id) == winc.nuni).toList().stream().map(rec -> rec.getInt(eSysprof.artikl_id)).toList();
 
         joiningLst = eJoining.data().stream().filter(rec -> artIdList.contains(rec.getInt(eJoining.artikl_id1))
                 && artIdList.contains(rec.getInt(eJoining.artikl_id2))).collect(Collectors.toList());
@@ -142,33 +143,8 @@ public class TJoining extends Cal5e {
         }
     }
 
-    public void detal() {
 
-        for (Map.Entry<ElemJoining, Integer> entry : mapJoinvar.entrySet()) {
-
-            ElemJoining elemJoin = entry.getKey();
-            Integer key = entry.getValue();
-            List<Record> joindetList = eJoindet.filter(key);
-
-            //Цикл по детализации соединений
-            for (Record joindetRec : joindetList) {
-                HashMap<Integer, String> mapParam = new HashMap<Integer, String>(); //тут накапливаются параметры
-
-                //ФИЛЬТР детализации 
-                if (joiningDet.filter(mapParam, elemJoin, joindetRec) == true) {
-                    Record artiklRec = eArtikl.find(joindetRec.getInt(eJoindet.artikl_id), false);
-                    TRecord spcAdd = new TRecord("СОЕД", joindetRec, artiklRec, elemJoin.elem1, mapParam);
-
-                    //Подбор текстуры
-                    if (UColor.choiceFromArtOrSeri(spcAdd)) {
-                        elemJoin.addSpecific(spcAdd);
-                    }
-                }
-            }
-        }
-    }
-
-    public void fast(Geometry geom) {
+    public void join(Geometry geom) {
         try {
             Coordinate[] coo = geom.getCoordinates();
             for (int index = 1; index < coo.length; ++index) {
@@ -239,41 +215,31 @@ public class TJoining extends Cal5e {
             System.err.println("Error: Joining.fast() " + e);
         }
     }
+    
+    public void detal() {
 
-    public ElemJoining fast(ElemSimple elem1, ElemSimple elem2) {
-        ElemJoining elemJoin = new ElemJoining(elem1, elem2);
-        try {
-            boolean b = true;
-            int ID1 = elem1.artiklRec.getInt(eArtikl.id);
-            int ID2 = elem2.artiklRec.getInt(eArtikl.id);
-            //Цыкл по соединениям
-            for (Record joiningRec : joiningLst) {
-                if (ID1 == joiningRec.getInt(eJoining.artikl_id1) && ID2 == joiningRec.getInt(eJoining.artikl_id2)) {
-                    //Цыкл по вариантам
-                    for (Record joinvarRec : joinvarLst) {
-                        if (joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id)) {
-                            //Цыкл по параметрам
-                            for (Record joinparRec : joinparLst) {
-                                //Фильтр вариантов
-                                if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
-                                    b = joiningVar.filter(elemJoin, joinvarRec);
-                                    if (b == false) {
-                                        break;
-                                    }
-                                }
-                            }
-                            if (b == true) {
-                                elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
-                                return elemJoin;
-                            }
-                        }
+        for (Map.Entry<ElemJoining, Integer> entry : mapJoinvar.entrySet()) {
+
+            ElemJoining elemJoin = entry.getKey();
+            Integer key = entry.getValue();
+            List<Record> joindetList = eJoindet.filter(key);
+
+            //Цикл по детализации соединений
+            for (Record joindetRec : joindetList) {
+                HashMap<Integer, String> mapParam = new HashMap<Integer, String>(); //тут накапливаются параметры
+
+                //ФИЛЬТР детализации 
+                if (joiningDet.filter(mapParam, elemJoin, joindetRec) == true) {
+                    Record artiklRec = eArtikl.find(joindetRec.getInt(eJoindet.artikl_id), false);
+                    TRecord spcAdd = new TRecord("СОЕД", joindetRec, artiklRec, elemJoin.elem1, mapParam);
+
+                    //Подбор текстуры
+                    if (UColor.choiceFromArtOrSeri(spcAdd)) {
+                        elemJoin.addSpecific(spcAdd);
                     }
                 }
             }
-        } catch (Exception e) {
-            System.err.println("Error: Joining.fast() " + e);
         }
-        return null;
     }
 }
 // <editor-fold defaultstate="collapsed" desc="XLAM"> 

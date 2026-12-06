@@ -77,7 +77,7 @@ public class ElemFrame extends ElemSimple {
     }
 
     //Рассчёт полигона стороны рамы
-    //@Override
+    @Override
     public void setLocation() {
         try {
             Geometry geoShell = owner.area.getGeometryN(0), geoInner = owner.area.getGeometryN(1); //внешн. и внутр. ареа
@@ -87,8 +87,10 @@ public class ElemFrame extends ElemSimple {
                 if (cooSh[i].z == this.id) {
                     ElemJoining elemJoin1 = UCom.joinObj(winc.listJoin, cooSh[i].x, cooSh[i].y);
                     ElemJoining elemJoin2 = UCom.joinObj(winc.listJoin, cooSh[i + 1].x, cooSh[i + 1].y);
+                    ElemJoining elemJoin2a = UCom.joinObj(winc.listJoin, this.x2(), this.y2());
                     TypeJoin typeJoin1 = elemJoin1.type();
                     TypeJoin typeJoin2 = elemJoin2.type();
+                    TypeJoin typeJoin2a = elemJoin2a.type();
 
                     if (this.h() != null) { //полигон арки
                         this.area = UGeo.polyCurve(geoShell, geoInner, this.id);
