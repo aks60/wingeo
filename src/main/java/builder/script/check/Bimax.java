@@ -429,7 +429,7 @@ public final class Bimax {
 // </editor-fold>
 // <editor-fold defaultstate="collapsed" desc="DOOR">
         } else if (prj == 489683) {  
-            rootGson = new GsonRoot(425012, prj, 1, 123, Type.RECTANGL, "KBE / KBE Эксперт / 6 ВХОДНЫЕ ДВЕРИ / Дверь внутрь", 1009, 1009, 1009);
+            rootGson = new GsonRoot(425012, prj, 1, 123, Type.DOOR, "KBE / KBE Эксперт / 6 ВХОДНЫЕ ДВЕРИ / Дверь внутрь", 1009, 1009, 1009);
             rootGson.addElem(new GsonElem(Type.BOX_SIDE, 0.0, 0.0))
                     .addElem(new GsonElem(Type.BOX_SIDE, 0.0, 2200.0))
                     .addElem(new GsonElem(Type.BOX_SIDE, 1880.0, 2200.0))
@@ -452,7 +452,7 @@ public final class Bimax {
             stv.addArea(new GsonElem(Type.AREA)).addElem(new GsonElem(Type.GLASS));
 
         } else if (prj == 509009) {
-            rootGson = new GsonRoot(427805, prj, 1, 62, Type.RECTANGL, "Rehau / Brilliant / 4 ДВЕРИ ВХОДНЫЕ / Дверь внутрь", 1009, 1009, 1009);
+            rootGson = new GsonRoot(427805, prj, 1, 62, Type.DOOR, "Rehau / Brilliant / 4 ДВЕРИ ВХОДНЫЕ / Дверь внутрь", 1009, 1009, 1009);
             rootGson.addElem(new GsonElem(Type.BOX_SIDE, 0.0, 0.0))
                     .addElem(new GsonElem(Type.BOX_SIDE, 0.0, 2000.0))
                     .addElem(new GsonElem(Type.BOX_SIDE, 1300.0, 2000.0))

@@ -83,9 +83,8 @@ public class ElemFrame extends ElemSimple {
             Geometry geoShell = owner.area.getGeometryN(0), geoInner = owner.area.getGeometryN(1); //внешн. и внутр. ареа
             Coordinate cooSh[] = geoShell.getCoordinates(), cooIn[] = geoInner.getCoordinates();
 
-            for (int i = 0; i < cooSh.length; i++) {
+            for (int i = 0; i < cooSh.length - 1; i++) {
                 if (cooSh[i].z == this.id) {
-                    int k = UGeo.getIndex(geoShell, i);
                     ElemJoining elemJoin1 = UCom.joinObj(winc.listJoin, cooSh[i].x, cooSh[i].y);
                     ElemJoining elemJoin2 = UCom.joinObj(winc.listJoin, cooSh[i + 1].x, cooSh[i + 1].y);
                     LineSegment seg = new LineSegment(this.x1(), this.y1(), this.x2(), this.y2());

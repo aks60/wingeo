@@ -281,8 +281,8 @@ public class Wincalc {
                     elem.setLocation();
                 }
             }
-            root.addJoining();  //L и T соединения
-            UCom.filter(listArea, Type.STVORKA).forEach(e -> e.addJoining()); //соед. створки
+//            root.addJoining();  //L и T соединения
+//            UCom.filter(listArea, Type.STVORKA).forEach(e -> e.addJoining()); //соед. створки
 
         } catch (Exception e) {
             System.err.println("Error: Wincalc.location() " + e);
