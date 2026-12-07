@@ -88,6 +88,7 @@ public class ElemFrame extends ElemSimple {
                     ElemJoining elemJoin1 = UCom.joinObj(winc.listJoin, cooSh[i].x, cooSh[i].y);
                     ElemJoining elemJoin2 = UCom.joinObj(winc.listJoin, cooSh[i + 1].x, cooSh[i + 1].y);
                     LineSegment seg = new LineSegment(this.x1(), this.y1(), this.x2(), this.y2());
+                    Coordinate cooT = cooSh[i];
 
                     if (this.h() != null) { //полигон арки
                         this.area = UGeo.polyCurve(geoShell, geoInner, this.id);

@@ -26,7 +26,7 @@ public class AreaArch extends AreaSimple {
     @Override
     public void setLocation() {
         Record artiklRec = (this.frames.get(0).artiklRecAn == null) ? eArtikl.virtualRec() : this.frames.get(0).artiklRecAn;
-        ArrayList<Coordinate> listShell = new ArrayList<Coordinate>();
+        ArrayList<Coordinate> cooShell = new ArrayList<Coordinate>();
         Geometry arcA = null, arcB = null;
         try {
             //Вершины арки
@@ -50,16 +50,16 @@ public class AreaArch extends AreaSimple {
                         arcB = aff.transform(arcA);
                     }
                     List.of(arcB.getCoordinates()).forEach(c -> c.setZ(frame.id));
-                    listShell.addAll(List.of(arcB.getCoordinates()));
+                    cooShell.addAll(List.of(arcB.getCoordinates()));
 
                 } else {
-                    listShell.add(new Coordinate(frame.x1(), frame.y1(), frame.id));
+                    cooShell.add(new Coordinate(frame.x1(), frame.y1(), frame.id));
                 }
             }
-            listShell.add(listShell.get(0));
+            cooShell.add(cooShell.get(0));
 
             //Аrea рамы 
-            Polygon geoShell = gf.createPolygon(listShell.toArray(new Coordinate[0]));
+            Polygon geoShell = gf.createPolygon(cooShell.toArray(new Coordinate[0]));
             Polygon geoInner = UGeo.bufferGeometry(geoShell, winc.listElem, 0, 0);
             Polygon geoFalz = UGeo.bufferGeometry(geoShell, winc.listElem, 0, 1);
             this.area = gf.createMultiPolygon(new Polygon[]{geoShell, geoInner, geoFalz});

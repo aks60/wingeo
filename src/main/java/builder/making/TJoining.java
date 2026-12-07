@@ -69,7 +69,7 @@ public class TJoining extends Cal5e {
             Coordinate[] coo = geom.getCoordinates();
 
             for (int index = 1; index < coo.length; ++index) {
-                if (hs.add(coo[index - 1].z)) {
+                if (hs.add(coo[index].z)) {
 
                     boolean b = true;
                     double elemID1 = coo[index - 1].z;
@@ -99,7 +99,7 @@ public class TJoining extends Cal5e {
                                     }
                                     if (b == true) {
                                         elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
-                                        elemJoin.setXY(coo[index].x, coo[index].y);
+                                        //elemJoin.setXY(coo[index].x, coo[index].y);
                                     }
                                 }
                             }
@@ -125,14 +125,14 @@ public class TJoining extends Cal5e {
                                         }
                                         if (b == true) {
                                             elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
-                                            elemJoin.setXY(coo[index].x, coo[index].y);
+                                            //elemJoin.setXY(coo[index].x, coo[index].y);
                                         }
                                     }
                                 }
                             }
                         }
                     }
-                    //elemJoin.setXY(coo[index].x, coo[index].y);
+                    elemJoin.setXY(coo[index].x, coo[index].y);
                     winc.listJoin.add(elemJoin);
                 }
             }
