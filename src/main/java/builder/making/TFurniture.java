@@ -64,18 +64,18 @@ public class TFurniture extends Cal5e {
                     Record furnitureRec = eFurniture.find(areaStv.sysfurnRec.getInt(eSysfurn.furniture_id));
 
                     //Проверка с предупреждением на max высоту, ширину, периметр
-                    Envelope env = areaStv.area.getEnvelopeInternal();
-                    double stv_width = env.getWidth();
-                    double stv_height = env.getHeight();
-                    boolean p2_max = (furnitureRec.getDbl(eFurniture.max_p2) < (stv_width * 2 + stv_height * 2) / 2);
-                    if (p2_max || furnitureRec.getDbl(eFurniture.max_height) < stv_height
-                            || furnitureRec.getDbl(eFurniture.max_width) < stv_width) {
-                        if (max_size_message == true) {
-                            JOptionPane.showMessageDialog(App.active, "Размер створки превышает максимальный размер фурнитуры.", "ВНИМАНИЕ!", 1);
-                            max_size_message = false;
-                            return;
-                        }
-                    }
+//                    Envelope env = areaStv.area.getEnvelopeInternal();
+//                    double stv_width = env.getWidth();
+//                    double stv_height = env.getHeight();
+//                    boolean p2_max = (furnitureRec.getDbl(eFurniture.max_p2) < (stv_width * 2 + stv_height * 2) / 2);
+//                    if (p2_max || furnitureRec.getDbl(eFurniture.max_height) < stv_height
+//                            || furnitureRec.getDbl(eFurniture.max_width) < stv_width) {
+//                        if (max_size_message == true) {
+//                            JOptionPane.showMessageDialog(App.active, "Размер створки превышает максимальный размер фурнитуры.", "ВНИМАНИЕ!", 1);
+//                            max_size_message = false;
+//                            return;
+//                        }
+//                    }
                     //Основная фурнитура
                     variant(areaStv, furnitureRec, 1);
                 }

@@ -254,13 +254,13 @@ public class Wincalc {
     //Кальк.коорд. элементов конструкции
     public void location() {
         try {
-            this.listJoin.clear(); //обнулим соединения
+            listJoin.clear(); //обнулим соединения
             connect.prepare(); //фильтр конструктива
             
             root.setLocation();
             connect.join(root.area.getGeometryN(0));
 
-            //Исключая импост створки т.к. ств. ещё не создана
+            //Исключая импосты в створке т.к. ств. ещё не создана
             for (ElemSimple elem : listElem) {
                 if (elem.owner instanceof AreaStvorka == false) {
                     elem.setLocation();
