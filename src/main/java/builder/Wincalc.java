@@ -258,6 +258,7 @@ public class Wincalc {
             connect.prepare(); //фильтр конструктива
             
             root.setLocation();
+            this.connect.join(root.area.getGeometryN(0));
 
             //Исключая импост створки т.к. ств. ещё не создана
             for (ElemSimple elem : listElem) {
@@ -272,6 +273,7 @@ public class Wincalc {
 
             //Location стврок
             UCom.filter(listArea, Type.STVORKA).forEach(e -> e.setLocation());
+            UCom.filter(listArea, Type.STVORKA).forEach(e -> this.connect.join(e.area.getGeometryN(0)));           
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.setLocation());
 
             for (ElemSimple elem : listElem) {

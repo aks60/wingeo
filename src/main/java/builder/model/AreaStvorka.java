@@ -207,7 +207,6 @@ public class AreaStvorka extends AreaSimple {
             Polygon stvInner = UGeo.bufferGeometry(stvShell, this.frames, 0, 0);
             Polygon stvFalz = UGeo.bufferGeometry(stvShell, this.frames, 0, 1);
             this.area = gf.createMultiPolygon(new Polygon[]{stvShell, stvInner, stvFalz, (Polygon) frameBox});
-            //this.winc.connect.join(stvShell);
               
             //Ручка
             if (handRec[0].get(1) != null) {
