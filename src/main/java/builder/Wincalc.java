@@ -271,11 +271,12 @@ public class Wincalc {
             UCom.filter(listArea, Type.STVORKA).forEach(e -> ((AreaStvorka) e).initStvorka());
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.initArtikle());
 
-            //Location и соединения стврок
+            //Location и соединения створок
             UCom.filter(listArea, Type.STVORKA).forEach(e -> e.setLocation());
             UCom.filter(listArea, Type.STVORKA).forEach(e -> connect.join(e.area.getGeometryN(0)));      
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.setLocation());
 
+            //Стеклопакеты и импосты в створках
             for (ElemSimple elem : listElem) {
                 if (elem instanceof ElemGlass) {
                     elem.setLocation();
@@ -296,6 +297,7 @@ public class Wincalc {
         specific(projectRec, norm_otx, false);
     }
 
+    //Спецификация и тарификация 
     public void specific(Record projectRec, boolean norm_otx, boolean manager) {
         this.weight = 0;
         this.cost1 = 0;
