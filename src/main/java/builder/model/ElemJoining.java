@@ -18,7 +18,7 @@ public class ElemJoining {
 
     public Record joiningRec = eJoining.up.newRecord(Query.SEL); //для рассчёта тарификации
     public Record joinvarRec = eJoinvar.up.newRecord(Query.SEL); //для рассчёта тарификации    
-
+    private double[] XY = {0, 0};
     private TypeJoin type = TypeJoin.NONE;      //тип соединения (то что пишет )
     public int vid = 0; //вид соединения ("0-Простое L-обр", "1-Крестовое †-обр") или ("0-Простое T-обр", "1-Крестовое †-обр", "2-Сложное Y-обр)
     public ElemSimple elem1 = null;  //элемент соединения 1
@@ -83,8 +83,14 @@ public class ElemJoining {
         return "";
     }
 
+    public void setXY(double x, double y) {
+        XY[0] = x;
+        XY[1] = y;
+    }
+
     public double[] getXY() {
-        return new double[]{elem1.x2(), elem1.y2()};
+        return XY;
+//        return new double[]{elem1.x2(), elem1.y2()};
     }
 
     //Тип соединения
