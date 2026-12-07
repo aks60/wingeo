@@ -80,63 +80,6 @@ public class AreaSimple extends Com5t {
     public void setLocation() {
     }
 
-    //Т - соединения и прилегающее штульповое
-    public void addJoining() {
-        try {
-            ArrayList<ElemSimple> crosList = UCom.filter(winc.listElem, Type.IMPOST);
-            ArrayList<ElemSimple> shtlpList = UCom.filter(winc.listElem, Type.SHTULP);
-            ArrayList<ElemSimple> elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.IMPOST);
-
-            //Цикл по импостам
-            for (ElemSimple imp : crosList) {
-                //LineString impost = UGeo.newLineString(imp.x1(), imp.y1(), imp.x2(), imp.y2());
-                Geometry p1 = UGeo.newPoint(imp.x1(), imp.y1()).buffer(.0001);
-                Geometry p2 = UGeo.newPoint(imp.x2(), imp.y2()).buffer(.0001);
-
-                //Цикл по импостам и рамам
-                for (ElemSimple frm : elemList) {
-                    if (imp.id != frm.id) {
-                        Geometry line = UGeo.newLineString(frm.x1(), frm.y1(), frm.x2(), frm.y2());
-
-                        if (frm.type == metadb.enums.Type.BOX_SIDE) {
-                            if (line.intersects(p1)) { //левая сторона
-                                winc.listJoin.add(new ElemJoining(TypeJoin.TIMP, frm, imp));
-                            }
-                            if (line.intersects(p2)) { //правая сторона
-                                winc.listJoin.add(new ElemJoining(TypeJoin.TIMP, imp, frm));;
-                            }
-
-                        } else if (frm.type == metadb.enums.Type.IMPOST && imp.owner.area.buffer(.0001).contains(line)) {
-                            if (line.intersects(p1)) { //левая сторона
-                                winc.listJoin.add(new ElemJoining(TypeJoin.TIMP, frm, imp));
-                            }
-                            if (line.intersects(p2)) { //правая сторона
-                                winc.listJoin.add(new ElemJoining(TypeJoin.TIMP, imp, frm));;
-                            }
-                        }
-                    }
-                }
-            }
-
-            //Цикл по штульпам
-            for (ElemSimple shtlp : shtlpList) {
-                for (ElemSimple elem : winc.listElem) {
-                    if (elem.type == Type.STV_SIDE) {
-
-                        Coordinate coo[] = elem.area.getGeometryN(0).getCoordinates();
-                        LineSegment segm = UGeo.getSegment(shtlp.area, 0);
-                        boolean b = PointLocation.isInRing(segm.midPoint(), coo);
-                        if (b) {
-                            winc.listJoin.add(new ElemJoining(TypeJoin.FLAT, shtlp, elem));
-                        }
-                    }
-                }
-            }
-        } catch (Exception e) {
-            System.err.println("Error: AreSimple.addJoining() " + e);
-        }
-    }
-
     //Прорисовка размерных линий и точек движения сегментов
     @Override
     public void paint() {

@@ -35,24 +35,6 @@ public class AreaRectangl extends AreaSimple {
         }
     }
 
-    //L - соединения
-    @Override
-    public void addJoining() {
-        try {
-            winc.listJoin.clear();
-
-            super.addJoining(); //T - соединения
-
-            //L - соединения
-            for (int i = 0; i < this.frames.size(); i++) { //цикл по сторонам рамы
-                ElemFrame nextFrame = (ElemFrame) this.frames.get((i == this.frames.size() - 1) ? 0 : i + 1);
-                winc.listJoin.add(new ElemJoining(TypeJoin.ANGL, this.frames.get(i), nextFrame));
-            }
-        } catch (Exception e) {
-            System.err.println("Error: AreaRectangl.addJoining() " + e);
-        }
-    }
-
     @Override
     public void paint() {
         super.paint();

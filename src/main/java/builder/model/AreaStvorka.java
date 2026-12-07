@@ -262,46 +262,6 @@ public class AreaStvorka extends AreaSimple {
         }
     }
 
-    //L - соединения, прил.соед.
-    @Override
-    public void addJoining() {
-        try {
-            ArrayList<ElemSimple> elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE, Type.IMPOST, Type.STOIKA, Type.SHTULP);
-            Geometry frameBox = this.area.getGeometryN(3);
-
-            //L - соединения
-            for (int i = 0; i < this.frames.size(); i++) { //цикл по сторонам створки
-                ElemFrame elem1 = (ElemFrame) this.frames.get(i);
-                ElemFrame elem2 = (ElemFrame) this.frames.get((i == this.frames.size() - 1) ? 0 : i + 1);
-                int lev1 = elem1.artiklRec.getInt(eArtikl.level1);
-                int lev2 = elem2.artiklRec.getInt(eArtikl.level2);
-
-                if ((lev1 == 1 && (lev2 == 1 || lev2 == 2)) == false) { //угловое левое/правое
-                    TypeJoin type = (i == 0 || i == 2) ? TypeJoin.ANG2 : TypeJoin.ANG1;
-                    winc.listJoin.add(new ElemJoining(type, elem1, elem2));
-                } else { //угловое на ус
-                    winc.listJoin.add(new ElemJoining(TypeJoin.ANGL, elem1, elem2));
-                }
-            }
-            //Прилегающее
-            LineSegment segm = new LineSegment();
-            Coordinate coo1[] = this.area.getGeometryN(0).getCoordinates(); //полигон векторов сторон створки
-            Coordinate coo2[] = frameBox.getGeometryN(0).getCoordinates(); //полигон векторов сторон рамы
-
-            for (int j = 0; j < coo1.length - 1; j++) {
-                final double id1 = coo1[j].z;
-                ElemSimple elemStv = elemList.stream().filter(e -> e.id == id1).findFirst().get();
-                final double id2 = coo2[j].z;
-                ElemSimple elemFrm = elemList.stream().filter(e -> e.id == id2).findFirst().get();
-                if (elemStv != null && elemFrm != null) {
-                    winc.listJoin.add(new ElemJoining(TypeJoin.FLAT, elemStv, elemFrm));
-                }
-            }
-        } catch (Exception e) {
-            System.err.println("Error: AreaStvorka.addJoining() " + e);
-        }
-    }
-
     public void paint() {
         try {
             if (winc.sceleton == false) {
