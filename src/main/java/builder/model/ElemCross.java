@@ -183,9 +183,6 @@ public class ElemCross extends ElemSimple {
         try {
             if (this.area != null && winc.sceleton == false) {
                 winc.gc2d.setColor(this.color());
-
-                super.paint();
-
                 Geometry geoInne = owner.area.getGeometryN(1);
                 Polygon geoPain = (Polygon) this.area.intersection(geoInne); //полигон для рисования
                 Shape shape = new ShapeWriter().toShape(geoPain);

@@ -85,84 +85,47 @@ public class ElemFrame extends ElemSimple {
 
             for (int i = 0; i < cooSh.length; i++) {
                 if (cooSh[i].z == this.id) {
+                    int k = UGeo.getIndex(geoShell, i);
                     ElemJoining elemJoin1 = UCom.joinObj(winc.listJoin, cooSh[i].x, cooSh[i].y);
                     ElemJoining elemJoin2 = UCom.joinObj(winc.listJoin, cooSh[i + 1].x, cooSh[i + 1].y);
-                    TypeJoin typeJoin1 = elemJoin1.type();
-                    TypeJoin typeJoin2 = elemJoin2.type();
+                    LineSegment seg = new LineSegment(this.x1(), this.y1(), this.x2(), this.y2());
 
                     if (this.h() != null) { //полигон арки
                         this.area = UGeo.polyCurve(geoShell, geoInner, this.id);
 
                     } else { //полигон рамы
                         double[] xy0 = {0, 0}, xy1 = {0, 0}, xy2 = {0, 0}, xy3 = {0, 0};
-                        if (elemJoin2 != null && (elemJoin2.type() == TypeJoin.ANG1 || elemJoin2.type() == TypeJoin.ANG2)) {
-                            LineSegment seg = new LineSegment(this.x1(), this.y1(), this.x2(), this.y2()).offset(-this.artiklRec.getDbl(eArtikl.height));
-                            if (i == 0) {
+                        if (elemJoin1 != null && elemJoin2 != null) {
+
+                            if (seg.isVertical()) {
                                 xy0[0] = cooSh[i].x;
                                 xy0[1] = (elemJoin1.type() == TypeJoin.ANGL) ? cooSh[i].y : cooIn[i].y;
-
                                 xy1[0] = cooSh[i + 1].x;
                                 xy1[1] = (elemJoin2.type() == TypeJoin.ANGL) ? cooSh[i + 1].y : cooIn[i + 1].y;
-
                                 xy2[0] = cooIn[i + 1].x;
                                 xy2[1] = cooIn[i + 1].y;
-
                                 xy3[0] = cooIn[i].x;
                                 xy3[1] = cooIn[i].y;
 
-                            } else if (i == 1) {
+                            } else if (seg.isHorizontal()) {
                                 xy0[0] = cooSh[i].x;
                                 xy0[1] = cooSh[i].y;
-
                                 xy1[0] = cooSh[i + 1].x;
                                 xy1[1] = cooSh[i + 1].y;
-
-                                xy2[0] = (elemJoin2.type() == TypeJoin.ANGL) ? cooSh[i + 1].x : cooIn[i + 1].x;
+                                xy2[0] = (elemJoin2.type() == TypeJoin.ANGL) ? cooIn[i + 1].x : cooSh[i + 1].x;
                                 xy2[1] = cooIn[i + 1].y;
-
-                                xy3[0] = (elemJoin1.type() == TypeJoin.ANGL) ? cooSh[i].x : cooIn[i].x;
-                                xy3[0] = cooSh[i].y;
-
-                            } else if (i == 2) {
-                                xy0[0] = cooSh[i].x;
-                                xy0[1] = (elemJoin1.type() == TypeJoin.ANGL) ? cooSh[i].y : cooIn[i].y;
-
-                                xy1[0] = cooSh[i + 1].x;
-                                xy1[1] = (elemJoin2.type() == TypeJoin.ANGL) ? cooSh[i + 1].y : cooIn[i + 1].y;
-
-                                xy2[0] = cooIn[i + 1].x;
-                                xy2[1] = cooIn[i + 1].y;
-
-                                xy3[0] = cooIn[i].x;
+                                xy3[0] = (elemJoin1.type() == TypeJoin.ANGL) ? cooIn[i].x : cooSh[i].x;
                                 xy3[1] = cooIn[i].y;
-
-                            } else if (i == 3) {
-                                xy0[0] = cooSh[i].x;
-                                xy0[1] = cooSh[i].y;
-
-                                xy1[0] = cooSh[i + 1].x;
-                                xy1[1] = cooSh[i + 1].y;
-
-                                xy2[0] = (elemJoin2.type() == TypeJoin.ANGL) ? cooSh[i + 1].x : cooIn[i + 1].x;
-                                xy2[1] = cooIn[i + 1].y;
-
-                                xy3[0] = (elemJoin1.type() == TypeJoin.ANGL) ? cooSh[i].x : cooIn[i].x;
-                                xy3[1] = cooIn[i].y;
-
-                            }
+                            } 
                             this.area = UGeo.newPolygon(xy0[0], xy0[1], xy1[0], xy1[1], xy2[0], xy2[1], xy3[0], xy3[1]);
-
-                        } else {
-                            this.area = UGeo.newPolygon(this.x1(), this.y1(), this.x2(), this.y2(), cooIn[i + 1].x, cooIn[i + 1].y, cooIn[i].x, cooIn[i].y);
                         }
                     }
-                    break;
                 }
             }
 
             //Test.init(owner.area.getGeometryN(0), owner.area.getGeometryN(1));
         } catch (Exception e) {
-            System.err.println("Error: ElemFrame.setLocation " + e);
+            System.err.println("Error: ElemFrame.setLocation- " + e);
         }
     }
 
@@ -340,8 +303,6 @@ public class ElemFrame extends ElemSimple {
     public void paint() {
         try {
             if (this.area != null && winc.sceleton == false) {
-
-                super.paint();
                 winc.gc2d.setColor(this.color());
                 Shape shape = new ShapeWriter().toShape(this.area.getGeometryN(0));
                 winc.gc2d.fill(shape);

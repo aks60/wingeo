@@ -158,7 +158,6 @@ public class TJoining extends Cal5e {
                 int artiklID2 = elem2.artiklRec.getInt(eArtikl.id);                
                 int countJoin = winc.listJoin.size();
                 ElemJoining elemJoin = new ElemJoining(TypeJoin.ANGL, elem1, elem2);
-                //winc.listJoin.add(elemJoin);
 
                 //Цыкл по соединениям
                 for (Record joiningRec : joiningLst) {

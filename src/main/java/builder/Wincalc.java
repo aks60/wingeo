@@ -254,7 +254,9 @@ public class Wincalc {
     //Кальк.коорд. элементов конструкции
     public void location() {
         try {
-            connect.prepare();
+            this.listJoin.clear(); //обнулим соединения
+            connect.prepare(); //фильтр конструктива
+            
             root.setLocation();
 
             //Исключая импост створки т.к. ств. ещё не создана
