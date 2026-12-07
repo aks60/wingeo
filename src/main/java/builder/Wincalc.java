@@ -258,7 +258,7 @@ public class Wincalc {
             connect.prepare(); //фильтр конструктива
             
             root.setLocation();
-            this.connect.join(root.area.getGeometryN(0));
+            connect.join(root.area.getGeometryN(0));
 
             //Исключая импост створки т.к. ств. ещё не создана
             for (ElemSimple elem : listElem) {
@@ -271,9 +271,9 @@ public class Wincalc {
             UCom.filter(listArea, Type.STVORKA).forEach(e -> ((AreaStvorka) e).initStvorka());
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.initArtikle());
 
-            //Location стврок
+            //Location и соединения стврок
             UCom.filter(listArea, Type.STVORKA).forEach(e -> e.setLocation());
-            UCom.filter(listArea, Type.STVORKA).forEach(e -> this.connect.join(e.area.getGeometryN(0)));           
+            UCom.filter(listArea, Type.STVORKA).forEach(e -> connect.join(e.area.getGeometryN(0)));      
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.setLocation());
 
             for (ElemSimple elem : listElem) {
@@ -283,9 +283,6 @@ public class Wincalc {
                     elem.setLocation();
                 }
             }
-//            root.addJoining();  //L и T соединения
-//            UCom.filter(listArea, Type.STVORKA).forEach(e -> e.addJoining()); //соед. створки
-
         } catch (Exception e) {
             System.err.println("Error: Wincalc.location() " + e);
             throw e;
