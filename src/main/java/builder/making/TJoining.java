@@ -69,8 +69,8 @@ public class TJoining extends Cal5e {
             Coordinate[] coo = geom.getCoordinates();
 
             for (int index = 1; index < coo.length; ++index) {
-                //if (hs.add(coo[index - 1].z)) {
-                    
+                if (hs.add(coo[index - 1].z)) {
+
                     boolean b = true;
                     double elemID1 = coo[index - 1].z;
                     double elemID2 = coo[index].z;
@@ -132,7 +132,7 @@ public class TJoining extends Cal5e {
                     }
                     winc.listJoin.add(elemJoin);
                 }
-            //}
+            }
         } catch (Exception e) {
             System.err.println("Error: Joining.fast() " + e);
         }

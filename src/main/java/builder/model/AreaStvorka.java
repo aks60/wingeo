@@ -67,12 +67,14 @@ public class AreaStvorka extends AreaSimple {
     }
 
     public void initStvorka() {
-        try {        
-            //Полигон створки с учётом нахлёста 
-            Geometry frameBox = this.area; //рама вокруг створки
+        try {
+            //Если створка в гл.окне то 'owner.area', иначе 'this.area'
+            Geometry frameBox = (owner.childs.size() == 1) ? owner.area.getGeometryN(0)  : this.area.getGeometryN(0);
+
+            //Полигон векторов сторон створки с учётом нахл.
             double amend = winc.syssizRec.getDbl(eSyssize.falz) + winc.syssizRec.getDbl(eSyssize.naxl);
-            Polygon stvShell = UGeo.bufferGeometry(frameBox, winc.listElem, -amend, 1); //полигон векторов сторон створки с учётом нахл.
-            
+            Polygon stvShell = UGeo.bufferGeometry(frameBox, winc.listElem, -amend, 1); 
+
             Coordinate[] coo = stvShell.getGeometryN(0).getCoordinates();
             for (int i = 0; i < coo.length - 1; i++) {
 
@@ -204,7 +206,7 @@ public class AreaStvorka extends AreaSimple {
             Polygon stvInner = UGeo.bufferGeometry(stvShell, this.frames, 0, 0);
             Polygon stvFalz = UGeo.bufferGeometry(stvShell, this.frames, 0, 1);
             this.area = gf.createMultiPolygon(new Polygon[]{stvShell, stvInner, stvFalz, (Polygon) frameBox});
-              
+
             //Ручка
             if (handRec[0].get(1) != null) {
                 //Высота ручки
