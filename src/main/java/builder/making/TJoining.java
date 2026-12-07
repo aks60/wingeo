@@ -5,13 +5,14 @@ import metadb.domain.eJoining;
 import java.util.HashMap;
 import java.util.List;
 import builder.Wincalc;
-import builder.model.Com5t;
 import builder.model.ElemJoining;
 import builder.model.ElemSimple;
 import builder.param.JoiningDet;
 import builder.param.JoiningVar;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import metadb.domain.eArtikl;
 import metadb.domain.eJoindet;
@@ -64,12 +65,12 @@ public class TJoining extends Cal5e {
      */
     public void join(Geometry geom) {
         try {
+            Set<Double> hs = new HashSet<Double>();
             Coordinate[] coo = geom.getCoordinates();
-            if (coo.length > Com5t.MAXPOINT) {
-                 System.out.println("TEST builder.making.TJoining.join()");
-            } else {
-                for (int index = 1; index < coo.length; ++index) {
 
+            for (int index = 1; index < coo.length; ++index) {
+                //if (hs.add(coo[index - 1].z)) {
+                    
                     boolean b = true;
                     double elemID1 = coo[index - 1].z;
                     double elemID2 = coo[index].z;
@@ -131,7 +132,7 @@ public class TJoining extends Cal5e {
                     }
                     winc.listJoin.add(elemJoin);
                 }
-            }
+            //}
         } catch (Exception e) {
             System.err.println("Error: Joining.fast() " + e);
         }
