@@ -266,7 +266,6 @@ public class Wincalc {
                     elem.setLocation();
                 }
             }
-
             //Создание створок
             UCom.filter(listArea, Type.STVORKA).forEach(e -> ((AreaStvorka) e).initStvorka());
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.initArtikle());
