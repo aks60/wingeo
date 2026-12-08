@@ -1655,7 +1655,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
         if (tab3.getColumnModel().getColumnCount() > 0) {
             tab3.getColumnModel().getColumn(0).setPreferredWidth(40);
             tab3.getColumnModel().getColumn(0).setMaxWidth(80);
-            tab3.getColumnModel().getColumn(1).setPreferredWidth(200);
+            tab3.getColumnModel().getColumn(1).setPreferredWidth(300);
             tab3.getColumnModel().getColumn(3).setPreferredWidth(40);
             tab3.getColumnModel().getColumn(3).setMaxWidth(80);
             tab3.getColumnModel().getColumn(7).setPreferredWidth(40);
