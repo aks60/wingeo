@@ -36,7 +36,7 @@ public class TFilling extends Cal5e {
         elementDet = new ElementDet(winc);
     }
 
-    public TFilling(Wincalc winc, int shortPass) {
+    public TFilling(Wincalc winc, boolean shortPass) {
         super(winc);
         fillingVar = new FillingVar(winc);
         fillingDet = new FillingDet(winc);
@@ -86,7 +86,7 @@ public class TFilling extends Cal5e {
                                         elemGlass.gzazo = glasgrpRec.getDbl(eGlasgrp.gap); //зазор между фальцем и стеклопакетом
                                         elemGlass.axisMap.put(indexSegm, glasprofRec.getDbl(eGlasprof.gsize)); //размер от оси до стеклопакета
 
-                                        if (shortPass == 0) {
+                                        if (shortPass == false) {
                                             List<Record> glasdetList = eGlasdet.filter(glasgrpRec.getInt(eGlasgrp.id), elemGlass.artiklRec.getDbl(eArtikl.depth));
                                             detail(elemGlass, glasgrpRec, glasdetList);
                                         }

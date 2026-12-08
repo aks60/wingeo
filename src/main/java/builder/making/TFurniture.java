@@ -36,7 +36,7 @@ public class TFurniture extends Cal5e {
     private final List LEVEL = List.of(9, 11, 12); //замок, ручка, петля 
     private boolean max_size_message = true;
 
-    public TFurniture(Wincalc winc, int shortPass) {
+    public TFurniture(Wincalc winc, boolean shortPass) {
         super(winc);
         furnitureVar = new FurnitureVar(winc);
         furnitureDet = new FurnitureDet(winc);
@@ -137,7 +137,7 @@ public class TFurniture extends Cal5e {
 
             //ФИЛЬТР сделано для убыстрения поиска ручки, 
             //подвеса, замка при конструировании окна
-            if (shortPass == 1) {
+            if (shortPass == true) {
                 if (furndetRec.getInt(eFurndet.furndet_id) == furndetRec.getInt(eFurndet.id) && furndetRec.get(eFurndet.furniture_id2) == null) {
                     if (artiklRec.getInt(eArtikl.level1) != 2
                             || (artiklRec.getInt(eArtikl.level1) == 2 && LEVEL.contains(artiklRec.getInt(eArtikl.level2)) == false)) {
@@ -199,7 +199,7 @@ public class TFurniture extends Cal5e {
                     //Ловим ручку, петлю, замок и присваиваем 
                     //артикул и цвет в spcAdd и в свойства створки
                     //если level2 = 13 идет только в тарификацию 
-                    if (shortPass == 1 && spcAdd.artiklRec.getInt(eArtikl.level1) == 2
+                    if (shortPass == true && spcAdd.artiklRec.getInt(eArtikl.level1) == 2
                             && LEVEL.contains(artiklRec.getInt(eArtikl.level2)) == true) {
                         settingStvAndSpc(areaStv, spcAdd);
 
@@ -207,7 +207,7 @@ public class TFurniture extends Cal5e {
                         UColor.choiceFromArtOrSeri(spcAdd);
                     }
                     //Добавим спецификацию в элемент
-                    if (shortPass == 0) {
+                    if (shortPass == false) {
                         spcAdd.count = UCom.getDbl(spcAdd.getParam(spcAdd.count, 24030));
                         spcAdd.count = spcAdd.count * countKit; //умножаю на количество комплектов
                         sideStv.addSpecific(spcAdd);

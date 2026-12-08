@@ -37,13 +37,14 @@ public class TJoining extends Cal5e {
     private HashMap<String, Object> mapProfile = new HashMap<String, Object>();
     private HashMap<ElemJoining, Integer> mapJoinvar = new HashMap<ElemJoining, Integer>();
 
-    public TJoining(Wincalc winc, int shortPass) {
+    public TJoining(Wincalc winc, boolean shortPass) {
         super(winc);
         joiningVar = new JoiningVar(winc);
         joiningDet = new JoiningDet(winc);
         this.shortPass = shortPass;
     }
 
+    //Только список профилей системы и аналогов
     public void prepare() {
 
         final List<Integer> pkKeys = eSysprof.data().stream().filter(rec
@@ -158,7 +159,7 @@ public class TJoining extends Cal5e {
     }
 
     /**
-     * 0-полный расчёт. 1-полный без детал. 2-только створки без детализ.
+     * false-полный расчёт., true-полный без детал.
      */
     public void join() {
         try {
@@ -168,9 +169,9 @@ public class TJoining extends Cal5e {
 
                 ElemSimple joinElem1 = elemJoin.elem1;
                 ElemSimple joinElem2 = elemJoin.elem2;
-                if (shortPass == 2 && (joinElem1.type != Type.STV_SIDE && joinElem2.type != Type.STV_SIDE)) {
-                    continue;
-                }
+                //if (shortPass == 2 && (joinElem1.type != Type.STV_SIDE && joinElem2.type != Type.STV_SIDE)) {
+                //    continue;
+                //}
 
                 int id1 = joinElem1.artiklRecAn.getInt(eArtikl.id);
                 int id2 = joinElem2.artiklRecAn.getInt(eArtikl.id);
@@ -216,7 +217,7 @@ public class TJoining extends Cal5e {
                             joiningVar.listenerFire();
 
                             //Накопление данных для запуска детализации
-                            if (shortPass == 0) {
+                            if (shortPass == false) {
                                 mapJoinvar.put(elemJoin, joinvarRec.getInt(eJoinvar.id));
                             }
 
@@ -232,7 +233,7 @@ public class TJoining extends Cal5e {
             }
 
             //Детализация
-            if (shortPass == 0) {
+            if (shortPass == false) {
                 detal();
             }
 

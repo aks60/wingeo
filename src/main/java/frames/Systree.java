@@ -650,7 +650,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
                 winc.build(script2);
 
                 //Пересчёт фурнитуры с учётом настроек                    
-                new TFurniture(winc, 1).furn();
+                new TFurniture(winc, true).furn();
 
                 //Установим курсор
                 selectionTree2();
