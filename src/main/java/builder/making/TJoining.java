@@ -9,6 +9,7 @@ import builder.model.ElemJoining;
 import builder.model.ElemSimple;
 import builder.param.JoiningDet;
 import builder.param.JoiningVar;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;
@@ -27,7 +28,7 @@ import org.locationtech.jts.geom.Geometry;
 //Соединения
 public class TJoining extends Cal5e {
 
-    private List<Record> joiningLst = null;
+    private List<Record> joiningLst = new ArrayList<Record>();
     private List<Record> joinvarLst = null;
     private List<Record> joinparLst = null;
 
@@ -45,19 +46,28 @@ public class TJoining extends Cal5e {
 
     public void prepare() {
 
-        final List<Integer> artIdList = eSysprof.data().stream().filter(rec
+        final List<Integer> pkKeys = eSysprof.data().stream().filter(rec
                 -> rec.getInt(eSysprof.systree_id) == winc.nuni).toList().stream().map(rec -> rec.getInt(eSysprof.artikl_id)).toList();
 
-        joiningLst = eJoining.data().stream().filter(rec -> artIdList.contains(rec.getInt(eJoining.artikl_id1))
-                && artIdList.contains(rec.getInt(eJoining.artikl_id2))).collect(Collectors.toList());
+        List<Record> joiningLst1 = eJoining.data().stream().filter(rec -> pkKeys.contains(rec.getInt(eJoining.artikl_id1))
+                && pkKeys.contains(rec.getInt(eJoining.artikl_id2))).collect(Collectors.toList());
 
-        final List<Integer> pkJoin = joiningLst.stream().map(rec -> rec.getInt(eJoining.id)).toList();
-        joinvarLst = eJoinvar.data().stream().filter(rec -> pkJoin.contains(rec.getInt(eJoinvar.joining_id))).collect(Collectors.toList());
+        List<String> stKeys = joiningLst.stream().filter(rec -> rec.get(eJoining.is_main) != null
+                && rec.get(eJoining.analog) != null && rec.getInt(eJoining.is_main) >>> 8 == 1)
+                .map(rec -> rec.getStr(eJoining.analog)).toList();
+
+        List<Record> joiningLst2 = eJoining.data().stream().filter(rec -> stKeys.contains(rec.getInt(eJoining.analog))).toList();
+
+        joiningLst.addAll(joiningLst1);
+        joiningLst.addAll(joiningLst2);
+
+        final List<Integer> fkKeys = joiningLst.stream().map(rec -> rec.getInt(eJoining.id)).collect(Collectors.toList());
+
+        joinvarLst = eJoinvar.data().stream().filter(rec -> fkKeys.contains(rec.getInt(eJoinvar.joining_id))).collect(Collectors.toList());
         Collections.sort(joinvarLst, (connvar1, connvar2) -> connvar1.getInt(eJoinvar.prio) - connvar2.getInt(eJoinvar.prio));
 
-        final List<Integer> pkVar = joinvarLst.stream().map(rec -> rec.getInt(eJoinvar.id)).toList();
+        final List<Integer> pkVar = joinvarLst.stream().map(rec -> rec.getInt(eJoinvar.id)).collect(Collectors.toList());
         joinparLst = eJoinpar1.data().stream().filter(rec -> pkVar.contains(rec.getInt(eJoinpar1.joinvar_id))).collect(Collectors.toList());
-
     }
 
     /**
@@ -162,7 +172,7 @@ public class TJoining extends Cal5e {
                 Record joiningRec2 = null;
 
                 //Список вариантов соединения для артикула1 и артикула2
-                final int ID = joiningRec1.getInt(eJoining.id);
+                //final int ID = joiningRec1.getInt(eJoining.id);
                 //List<Record> joinvar2List = joinvarList.stream().filter(rec -> ID == rec.getInt(eJoining.id)).toList();
                 List<Record> joinvarList = eJoinvar.filter(joiningRec1.getInt(eJoining.id));
 

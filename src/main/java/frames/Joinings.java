@@ -139,6 +139,8 @@ public class Joinings extends javax.swing.JFrame {
 
                 } else if (eJoining.artikl_id2 == field) {
                     return qArtikl.stream().filter(rec -> rec.get(eArtikl.id).equals(val)).findFirst().orElse(eArtikl.up.newRecord(Query.SEL)).get(eArtikl.code);
+                } else if (eJoining.is_main == field) {
+                    return (val == null) ? 0 : Integer.parseInt(val.toString()) >>> 8;
                 }
                 return val;
             }

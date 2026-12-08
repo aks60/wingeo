@@ -109,7 +109,6 @@ public class Test {
             //random();
             //geom();             
             //printJSO(eSyssize.up);
-
         } catch (Exception e) {
             System.err.println("TEST-MAIN: " + e);
         }

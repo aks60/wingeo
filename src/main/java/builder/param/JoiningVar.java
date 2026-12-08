@@ -368,6 +368,10 @@ public class JoiningVar extends Par5s {
                     message(rec.getInt(GRUP));
                     break;                    
                 case 4044:  //Размер от края пакета, мм 
+                    listenerList.add(() -> {
+                        elemJoin.elem1.spcRec.width -= rec.getDbl(TEXT);
+                    });
+                    //elem5e.spcRec.mapParam.put(grup, rec.getStr(TEXT));                    
                     break;
                 case 4046:  //Длина Артикула 1, мм 
                     listenerList.add(() -> {

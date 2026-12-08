@@ -3,6 +3,7 @@ package builder.model;
 import builder.Wincalc;
 import builder.making.TRecord;
 import builder.making.UColor;
+import builder.param.Par5s;
 import builder.script.GsonElem;
 import common.UCom;
 import metadb.domain.eArtikl;
@@ -20,9 +21,7 @@ import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
 import dataset.Record;
 import metadb.enums.TypeJoin;
-import org.locationtech.jts.geom.Envelope;
 import org.locationtech.jts.geom.LineSegment;
-import startup.Test;
 
 public class ElemFrame extends ElemSimple {
 
@@ -161,18 +160,17 @@ public class ElemFrame extends ElemSimple {
             Record syssizRec2 = eSyssize.find(artiklRec2);
             double prip1 = (syssizRec1.getDbl(eSyssize.prip) == 0) ? 0 : syssizRec1.getDbl(eSyssize.prip);
             double prip2 = (syssizRec2.getDbl(eSyssize.prip) == 0) ? 0 : syssizRec2.getDbl(eSyssize.prip);
-            Envelope env = this.area.getEnvelopeInternal();
-            Object o1 = env.getWidth();
-            Object o2 = env.getHeight();
+//            Envelope env = this.area.getEnvelopeInternal();
+//            Object o1 = env.getWidth();
+//            Object o2 = env.getHeight();
             spcRec.width = (winc.syssizRec == null) ? length() : length() + prip1 + prip2;
             spcRec.height = artiklRec.getDbl(eArtikl.height);
 
-            //ElemJoin elemJoin = winc.listJoin.stream().filter(join -> join.type() == TypeJoin.ANG1 && join.elem1)
+            //ElemJoin elemJoin = winc.listJoin.stream().filter(join -> join.type() == TypeJoin.ANG1 && join.elem1);
             //Object param = Par5s.joiningFind(rascRec.getInt(eArtikl.id), owner.artiklRec.getInt(eArtikl.id), 40, "4044");
             //double paramDw = (param != null && param instanceof Double) ? Double.parseDouble(param.toString()) : 0.0;
-            if (id == 1.0 || id == 3.0) {
-                Test.init(this.area);
-            }
+
+            //Test.init(this.area);
         } catch (Exception e) {
             System.err.println("Error: ElemFrame.setSpecific() " + e);
         }
