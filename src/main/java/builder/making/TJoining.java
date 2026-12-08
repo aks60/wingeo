@@ -47,27 +47,33 @@ public class TJoining extends Cal5e {
     public void prepare() {
 
         final List<Integer> pkKeys = eSysprof.data().stream().filter(rec
-                -> rec.getInt(eSysprof.systree_id) == winc.nuni).toList().stream().map(rec -> rec.getInt(eSysprof.artikl_id)).toList();
+                -> rec.getInt(eSysprof.systree_id) == winc.nuni).toList()
+                .stream().map(rec -> rec.getInt(eSysprof.artikl_id)).toList();       
+        if (pkKeys.isEmpty() == false) {
+            
+            
+            final List<Record> joiningLst1 = eJoining.data().stream().filter(rec
+                    -> pkKeys.contains(rec.getInt(eJoining.artikl_id1))
+                    && pkKeys.contains(rec.getInt(eJoining.artikl_id2))).toList();
+            joiningLst.addAll(joiningLst1);
 
-        List<Record> joiningLst1 = eJoining.data().stream().filter(rec -> pkKeys.contains(rec.getInt(eJoining.artikl_id1))
-                && pkKeys.contains(rec.getInt(eJoining.artikl_id2))).collect(Collectors.toList());
+            
+            final List<String> stKeys = joiningLst.stream().filter(rec -> rec.get(eJoining.is_main) != null
+                    && rec.get(eJoining.analog) != null && rec.getInt(eJoining.is_main) >>> 8 == 1)
+                    .map(rec -> rec.getStr(eJoining.analog)).toList();
+            if (stKeys.isEmpty() == false) {               
+                final List<Record> joiningLst2 = eJoining.data().stream().filter(rec
+                        -> stKeys.contains(rec.getInt(eJoining.analog))).toList();
+                joiningLst.addAll(joiningLst2);
+            }
+            
+            final List<Integer> fkKeys = joiningLst.stream().map(rec -> rec.getInt(eJoining.id)).toList();
+            joinvarLst = eJoinvar.data().stream().filter(rec -> fkKeys.contains(rec.getInt(eJoinvar.joining_id))).collect(Collectors.toList());
+            Collections.sort(joinvarLst, (connvar1, connvar2) -> connvar1.getInt(eJoinvar.prio) - connvar2.getInt(eJoinvar.prio));
 
-        List<String> stKeys = joiningLst.stream().filter(rec -> rec.get(eJoining.is_main) != null
-                && rec.get(eJoining.analog) != null && rec.getInt(eJoining.is_main) >>> 8 == 1)
-                .map(rec -> rec.getStr(eJoining.analog)).toList();
-
-        List<Record> joiningLst2 = eJoining.data().stream().filter(rec -> stKeys.contains(rec.getInt(eJoining.analog))).toList();
-
-        joiningLst.addAll(joiningLst1);
-        joiningLst.addAll(joiningLst2);
-
-        final List<Integer> fkKeys = joiningLst.stream().map(rec -> rec.getInt(eJoining.id)).collect(Collectors.toList());
-
-        joinvarLst = eJoinvar.data().stream().filter(rec -> fkKeys.contains(rec.getInt(eJoinvar.joining_id))).collect(Collectors.toList());
-        Collections.sort(joinvarLst, (connvar1, connvar2) -> connvar1.getInt(eJoinvar.prio) - connvar2.getInt(eJoinvar.prio));
-
-        final List<Integer> pkVar = joinvarLst.stream().map(rec -> rec.getInt(eJoinvar.id)).collect(Collectors.toList());
-        joinparLst = eJoinpar1.data().stream().filter(rec -> pkVar.contains(rec.getInt(eJoinpar1.joinvar_id))).collect(Collectors.toList());
+            final List<Integer> pkVar = joinvarLst.stream().map(rec -> rec.getInt(eJoinvar.id)).toList();
+            joinparLst = eJoinpar1.data().stream().filter(rec -> pkVar.contains(rec.getInt(eJoinpar1.joinvar_id))).collect(Collectors.toList());
+        }
     }
 
     /**
