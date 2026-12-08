@@ -83,11 +83,13 @@ public class ElemJoining {
         return "";
     }
 
+    //Точка соединения
     public void setXY(double x, double y) {
         XY[0] = x;
         XY[1] = y;
     }
 
+    //Точка соединения
     public double[] getXY() {
         return XY;
 //        return new double[]{elem1.x2(), elem1.y2()};
@@ -116,11 +118,12 @@ public class ElemJoining {
         return type;
     }
 
+     //Тип соединения
     public void type(TypeJoin v) {
         this.type = v;
     }
 
-    //Угол неориентированный неомежду профилями
+    //Угол неориентированный между профилями
     public Double angleBetween() {
         double c1 = angle(new Coordinate(elem1.x2(), elem1.y2()), new Coordinate(elem1.x1(), elem1.y1()));
         double c2 = angle(new Coordinate(elem2.x2(), elem2.y2()), new Coordinate(elem2.x1(), elem2.y1()));

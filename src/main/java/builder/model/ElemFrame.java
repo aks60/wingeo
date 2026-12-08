@@ -98,25 +98,25 @@ public class ElemFrame extends ElemSimple {
                         if (elemJoin1 != null && elemJoin2 != null) {
 
                             if (seg.isVertical()) {
-                                xy0[0] = cooSh[i].x;//1
+                                xy0[0] = cooSh[i].x;
                                 xy0[1] = (elemJoin1.type() == TypeJoin.ANGL) ? cooSh[i].y : cooIn[i].y;
-                                xy1[0] = cooSh[i + 1].x;//2
+                                xy1[0] = cooSh[i + 1].x;
                                 xy1[1] = (elemJoin2.type() == TypeJoin.ANGL) ? cooSh[i + 1].y : cooIn[i + 1].y;
                                 xy2[0] = cooIn[i + 1].x;
-                                xy2[1] = cooIn[i + 1].y;//3
+                                xy2[1] = cooIn[i + 1].y;
                                 xy3[0] = cooIn[i].x;
-                                xy3[1] = cooIn[i].y;//4
+                                xy3[1] = cooIn[i].y;
                                 this.area = UGeo.newPolygon(xy0[0], xy0[1], xy1[0], xy1[1], xy2[0], xy2[1], xy3[0], xy3[1]);
 
                             } else if (seg.isHorizontal()) {
-                                xy0[0] = cooSh[i].x;//1
+                                xy0[0] = cooSh[i].x;
                                 xy0[1] = cooSh[i].y;
-                                xy1[0] = cooSh[i + 1].x;//2
+                                xy1[0] = cooSh[i + 1].x;
                                 xy1[1] = cooSh[i + 1].y;
                                 xy2[0] = (elemJoin2.type() == TypeJoin.ANGL) ? cooIn[i + 1].x : cooSh[i + 1].x;
-                                xy2[1] = cooIn[i + 1].y;//3
+                                xy2[1] = cooIn[i + 1].y;
                                 xy3[0] = (elemJoin1.type() == TypeJoin.ANGL) ? cooIn[i].x : cooSh[i].x;
-                                xy3[1] = cooIn[i].y;//4
+                                xy3[1] = cooIn[i].y;
                                 this.area = UGeo.newPolygon(xy0[0], xy0[1], xy1[0], xy1[1], xy2[0], xy2[1], xy3[0], xy3[1]);
                                 
                             } else {
