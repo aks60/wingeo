@@ -78,7 +78,7 @@ public class TJoining extends Cal5e {
         }
     }
 
-    //false-полный расчёт., true-полный без детал.
+    //false -полный расчёт., true -без детализации
     public void join() {
         try {
 
@@ -159,14 +159,41 @@ public class TJoining extends Cal5e {
             System.err.println("Error: Joining.join(geom) " + e);
         }
     }
+    
+    public void detal() {
 
-    //Соединения геометрии
-    public void join(Geometry geom) {
+        for (Map.Entry<ElemJoining, Integer> entry : mapJoinvar.entrySet()) {
+
+            ElemJoining elemJoin = entry.getKey();
+            Integer key = entry.getValue();
+            List<Record> joindetList = eJoindet.filter(key);
+
+            //Цикл по детализации соединений
+            for (Record joindetRec : joindetList) {
+                HashMap<Integer, String> mapParam = new HashMap<Integer, String>(); //тут накапливаются параметры
+
+                //ФИЛЬТР детализации 
+                if (joiningDet.filter(mapParam, elemJoin, joindetRec) == true) {
+                    Record artiklRec = eArtikl.find(joindetRec.getInt(eJoindet.artikl_id), false);
+                    TRecord spcAdd = new TRecord("СОЕД", joindetRec, artiklRec, elemJoin.elem1, mapParam);
+
+                    //Подбор текстуры
+                    if (UColor.choiceFromArtOrSeri(spcAdd)) {
+                        elemJoin.addSpecific(spcAdd);
+                    }
+                }
+            }
+        }
+    }
+
+    //L - угловое
+    public void joinL(Geometry geom) {
         try {
             {
                 Set<Double> hs = new HashSet<Double>();
                 Coordinate[] coo = geom.getCoordinates();
-
+                
+                //Цыкл по точкам вершин геометрии
                 for (int index = 1; index < coo.length; ++index) {
                     if (hs.add(coo[index].z)) {
 
@@ -244,16 +271,14 @@ public class TJoining extends Cal5e {
         }
     }
 
-    //Соединения геометрии
+    //T - т.образное
     public void joinT() {
         try {
-            //T - соединения
             ArrayList<ElemSimple> crosList = UCom.filter(winc.listElem, Type.IMPOST, Type.STOIKA);
             ArrayList<ElemSimple> elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.IMPOST);
 
             //Цикл по импостам
             for (ElemSimple imp : crosList) {
-                LineString impost = UGeo.newLineString(imp.x1(), imp.y1(), imp.x2(), imp.y2());
                 Geometry p1 = UGeo.newPoint(imp.x1(), imp.y1()).buffer(.0001);
                 Geometry p2 = UGeo.newPoint(imp.x2(), imp.y2()).buffer(.0001);
 
@@ -286,31 +311,10 @@ public class TJoining extends Cal5e {
         }
     }
 
-    public void detal() {
-
-        for (Map.Entry<ElemJoining, Integer> entry : mapJoinvar.entrySet()) {
-
-            ElemJoining elemJoin = entry.getKey();
-            Integer key = entry.getValue();
-            List<Record> joindetList = eJoindet.filter(key);
-
-            //Цикл по детализации соединений
-            for (Record joindetRec : joindetList) {
-                HashMap<Integer, String> mapParam = new HashMap<Integer, String>(); //тут накапливаются параметры
-
-                //ФИЛЬТР детализации 
-                if (joiningDet.filter(mapParam, elemJoin, joindetRec) == true) {
-                    Record artiklRec = eArtikl.find(joindetRec.getInt(eJoindet.artikl_id), false);
-                    TRecord spcAdd = new TRecord("СОЕД", joindetRec, artiklRec, elemJoin.elem1, mapParam);
-
-                    //Подбор текстуры
-                    if (UColor.choiceFromArtOrSeri(spcAdd)) {
-                        elemJoin.addSpecific(spcAdd);
-                    }
-                }
-            }
-        }
-    }
+    //F - прилегащее
+    public void joinF() {
+        
+    }    
 }
 // <editor-fold defaultstate="collapsed" desc="XLAM"> 
 /*public List<Record> varList(ElemJoining elemJoin) {
