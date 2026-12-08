@@ -99,7 +99,6 @@ public class TJoining extends Cal5e {
                                     }
                                     if (b == true) {
                                         elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
-                                        //elemJoin.setXY(coo[index].x, coo[index].y);
                                     }
                                 }
                             }
@@ -125,7 +124,6 @@ public class TJoining extends Cal5e {
                                         }
                                         if (b == true) {
                                             elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
-                                            //elemJoin.setXY(coo[index].x, coo[index].y);
                                         }
                                     }
                                 }
