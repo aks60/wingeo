@@ -1,5 +1,6 @@
 package builder;
 
+import builder.making.TJoining;
 import builder.model.AreaRectangl;
 import builder.model.AreaSimple;
 import builder.model.AreaStvorka;
@@ -16,6 +17,9 @@ import builder.model.ElemBlinds;
 import builder.model.ElemJoining;
 import builder.model.ElemMosquit;
 import builder.model.UPar;
+import builder.param.ElementDet;
+import builder.param.JoiningDet;
+import builder.param.JoiningVar;
 import builder.script.GsonElem;
 import builder.script.GsonRoot;
 import com.google.gson.GsonBuilder;
@@ -50,6 +54,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import javax.swing.ImageIcon;
+import metadb.domain.eJoining;
+import metadb.domain.eJoinvar;
+import metadb.enums.TypeJoin;
 
 // см. алгоритм git -> 804d27409d
 //TODO сделать выбор цветов на всё окно с учётом 'первый артикул из сист. профилей'
@@ -68,7 +75,8 @@ public class Wincalc {
     public Canvas canvas = null;
     public boolean sceleton = false;
     public GsonRoot gson = null; //объектная модель конструкции 1-го уровня
-    public AreaSimple root = null; //объектная модель конструкции 2-го уровня    
+    public AreaSimple root = null; //объектная модель конструкции 2-го уровня 
+    public TJoining connect = null;
 
     public ListenerAction sizeEvent = () -> {
     };
@@ -131,7 +139,7 @@ public class Wincalc {
 
             artikle(); //артиклы конструкции
 
-            location(); //координаты конструкции
+            location(); //координаты конструкции 
 
         } catch (JsonSyntaxException e) {
             System.err.println("Error: Wincalc.build()");
@@ -224,6 +232,8 @@ public class Wincalc {
                 for (Map.Entry<AreaSimple, GsonElem> entry : hmDip.entrySet()) {
                     creator(entry.getKey(), entry.getValue());
                 }
+
+                connect = new TJoining(this, 1);
             }
         } catch (Exception e) {
             System.err.println("Error: Wincalc.creator(*) " + e);
@@ -244,32 +254,28 @@ public class Wincalc {
     //Кальк.коорд. элементов конструкции
     public void location() {
         try {
+            listJoin.clear(); //обнулим соединения
+            connect.prepare(); //фильтр конструктива
+            
             root.setLocation();
+            connect.join(root.area.getGeometryN(0));
 
-            //Исключая импост створки т.к. ств. ещё не создана
+            //Исключая импосты в створке т.к. ств. ещё не создана
             for (ElemSimple elem : listElem) {
-
-                if (elem instanceof ElemFrame) {
-                    elem.setLocation();
-                } else if (elem instanceof ElemCross && elem.owner instanceof AreaStvorka == false) {
+                if (elem.owner instanceof AreaStvorka == false) {
                     elem.setLocation();
                 }
             }
-            //Исключая створку т.к. она не создана
-            for (AreaSimple area : listArea) {
-                if (area.id != 0.0) {
-                    if (area instanceof AreaStvorka == false && area.owner instanceof AreaStvorka == false) {
-                        area.setLocation();
-                    }
-                }
-            }
-
-            //Создание створки
+            //Инициализация створок
             UCom.filter(listArea, Type.STVORKA).forEach(e -> ((AreaStvorka) e).initStvorka());
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.initArtikle());
+
+            //Location и соединения створок
             UCom.filter(listArea, Type.STVORKA).forEach(e -> e.setLocation());
+            UCom.filter(listArea, Type.STVORKA).forEach(e -> connect.join(e.area.getGeometryN(0)));      
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.setLocation());
 
+            //Стеклопакеты и импосты в створках
             for (ElemSimple elem : listElem) {
                 if (elem instanceof ElemGlass) {
                     elem.setLocation();
@@ -277,9 +283,6 @@ public class Wincalc {
                     elem.setLocation();
                 }
             }
-            root.addJoining();  //L и T соединения
-            UCom.filter(listArea, Type.STVORKA).forEach(e -> e.addJoining()); //прил. соед.
-
         } catch (Exception e) {
             System.err.println("Error: Wincalc.location() " + e);
             throw e;
@@ -293,6 +296,7 @@ public class Wincalc {
         specific(projectRec, norm_otx, false);
     }
 
+    //Спецификация и тарификация 
     public void specific(Record projectRec, boolean norm_otx, boolean manager) {
         this.weight = 0;
         this.cost1 = 0;
@@ -303,10 +307,10 @@ public class Wincalc {
             listElem.forEach(elem -> elem.setSpecific());
 
             //Детали элемента через конструктив попадают в спецификацию через функцию addSpecific();
-            new builder.making.TJoining(this).join(); //соединения
+            new builder.making.TJoining(this, 0).join(); //соединения
             new builder.making.TElement(this).elem(); //составы
             new builder.making.TFilling(this).fill(); //заполнения
-            new builder.making.TFurniture(this).furn(); //фурнитура 
+            new builder.making.TFurniture(this, 0).furn(); //фурнитура 
             new builder.making.TTariffic(this, norm_otx).calculate(); //тарификация
 
             //Заполним список спецификации
@@ -374,23 +378,6 @@ public class Wincalc {
             if (this.scale > .1) {
                 this.root.paint();
             }
-// <editor-fold defaultstate="collapsed" desc="Раскладка"> 
-/*            
-            //Прорисовка раскладок
-            winc.listElem.filter(Type.GLASS).stream().forEach(el -> el.rascladkaPaint());
-            Прорисовка москиток
-            this.listElem.filter(Type.MOSKITKA).stream().forEach(el -> el.paint());
-            Рисунок в память
-            if (winc.bufferImg != null) {
-                ByteArrayOutputStream byteArrOutStream = new ByteArrayOutputStream();
-                ImageIO.write(winc.bufferImg, "png", byteArrOutStream);
-                if (eProp.dev == true) {
-                    File outputfile = new File("CanvasImage.png");
-                    ImageIO.write(winc.bufferImg, "png", outputfile);
-                }
-            }
-             */
-// </editor-fold> 
         } catch (Exception s) {
             System.err.println("Error: Wincalc.draw() " + s);
         }

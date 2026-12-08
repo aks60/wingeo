@@ -63,14 +63,14 @@ public class ElemCross extends ElemSimple {
             Geometry geoShell = owner.area.getGeometryN(0);
             Geometry geoFalz = owner.area.getGeometryN(2);
 
-            //Пилим полигон импостом
+            //Пилим полигон импостом или штульпом
             LineSegment segmImp = new LineSegment(new Coordinate(this.x1(), this.y1(), this.id), new Coordinate(this.x2(), this.y2(), this.id));
             List<Geometry> geoSplit = UGeo.splitPolygon((Polygon) geoShell.copy(), segmImp);
 
             owner.childs.get(0).area = (Polygon) geoSplit.get(0);
             owner.childs.get(2).area = (Polygon) geoSplit.get(1);
 
-            //Если импост изменились координаты
+            //Если изменились координаты
             LineString lineImp = (LineString) geoSplit.get(2);
             if (segmImp.toGeometry(gf).equals(lineImp) == false) {
                 this.x1(lineImp.getCoordinateN(0).x);
@@ -177,31 +177,12 @@ public class ElemCross extends ElemSimple {
         }
     }
 
-    public void joining() {
-
-        if (this.type == Type.SHTULP) {
-            for (ElemSimple elem : winc.listElem) {
-                if (elem.type == Type.STV_SIDE) {
-                    Coordinate coo[] = elem.area.getGeometryN(0).getCoordinates();
-                    LineSegment segm = UGeo.getSegment(area, 0);
-                    boolean b = PointLocation.isInRing(segm.midPoint(), coo);
-                    if (b) {
-                        winc.listJoin.add(new ElemJoining(this.winc, TypeJoin.FLAT, this, elem));
-                    }
-                }
-            }
-        }
-    }
-
     //Линии размерности
     @Override
     public void paint() {
         try {
             if (this.area != null && winc.sceleton == false) {
                 winc.gc2d.setColor(this.color());
-
-                super.paint();
-
                 Geometry geoInne = owner.area.getGeometryN(1);
                 Polygon geoPain = (Polygon) this.area.intersection(geoInne); //полигон для рисования
                 Shape shape = new ShapeWriter().toShape(geoPain);

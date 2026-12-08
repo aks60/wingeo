@@ -33,7 +33,6 @@ import javax.swing.JToggleButton;
  */
 public class Tex extends javax.swing.JFrame {
 
-    private Wincalc winc = new Wincalc();
     private javax.swing.Timer timer = null;
     private ListenerFrame listenerMenu;
     private HashMap<String, JCheckBoxMenuItem> hmLookAndFill = new HashMap<String, JCheckBoxMenuItem>();
@@ -42,19 +41,6 @@ public class Tex extends javax.swing.JFrame {
 
         initComponents();
         initElements();
-    }
-
-    private void winc_build() {
-        int sysprodID = Integer.valueOf(eProp.sysprodID.getProp());
-        Record sysprodRec = eSysprod.find(sysprodID);
-        if (sysprodRec != null) {
-            String script = sysprodRec.getStr(eSysprod.script);
-            if (script != null && script.isEmpty() == false) {
-                JsonElement script2 = new Gson().fromJson(script, JsonElement.class);
-                script2.getAsJsonObject().addProperty("nuni", sysprodRec.getInt(eSysprod.systree_id)); //запишем nuni в script
-                winc.build(script2.toString()); //калькул€ци€ издели€                
-            }
-        }
     }
 
     private void mnLookAndFeel(java.awt.event.ActionEvent evt) {

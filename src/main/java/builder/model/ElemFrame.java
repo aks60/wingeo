@@ -20,6 +20,7 @@ import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
 import dataset.Record;
 import metadb.enums.TypeJoin;
+import org.locationtech.jts.geom.LineSegment;
 
 public class ElemFrame extends ElemSimple {
 
@@ -76,27 +77,59 @@ public class ElemFrame extends ElemSimple {
     }
 
     //Рассчёт полигона стороны рамы
-    //@Override
+    @Override
     public void setLocation() {
         try {
-            Geometry geoShell = owner.area.getGeometryN(0), geoInner = owner.area.getGeometryN(1); //внешн. и внутр. ареа арки.
-            Coordinate cooShell[] = geoShell.getCoordinates(), cooInner[] = geoInner.getCoordinates();
+            Geometry geoShell = owner.area.getGeometryN(0), geoInner = owner.area.getGeometryN(1); //внешн. и внутр. ареа
+            Coordinate cooSh[] = geoShell.getCoordinates(), cooIn[] = geoInner.getCoordinates();
 
-            for (int i = 0; i < cooShell.length; i++) {
-                if (cooShell[i].z == this.id) {
+            for (int i = 0; i < cooSh.length - 1; i++) {
+                if (cooSh[i].z == this.id) {
+                    ElemJoining elemJoin1 = UCom.joinObj(winc.listJoin, cooSh[i].x, cooSh[i].y);
+                    ElemJoining elemJoin2 = UCom.joinObj(winc.listJoin, cooSh[i + 1].x, cooSh[i + 1].y);
+                    LineSegment seg = new LineSegment(this.x1(), this.y1(), this.x2(), this.y2());
+                    Coordinate cooT = cooSh[i];
+
                     if (this.h() != null) { //полигон арки
-
                         this.area = UGeo.polyCurve(geoShell, geoInner, this.id);
-                    } else { //полигон рамы   
-                        this.area = UGeo.newPolygon(this.x1(), this.y1(), this.x2(), this.y2(), cooInner[i + 1].x, cooInner[i + 1].y, cooInner[i].x, cooInner[i].y);
+
+                    } else { //полигон рамы
+                        double[] xy0 = {0, 0}, xy1 = {0, 0}, xy2 = {0, 0}, xy3 = {0, 0};
+                        if (elemJoin1 != null && elemJoin2 != null) {
+
+                            if (seg.isVertical()) {
+                                xy0[0] = cooSh[i].x;
+                                xy0[1] = (elemJoin1.type() == TypeJoin.ANGL) ? cooSh[i].y : cooIn[i].y;
+                                xy1[0] = cooSh[i + 1].x;
+                                xy1[1] = (elemJoin2.type() == TypeJoin.ANGL) ? cooSh[i + 1].y : cooIn[i + 1].y;
+                                xy2[0] = cooIn[i + 1].x;
+                                xy2[1] = cooIn[i + 1].y;
+                                xy3[0] = cooIn[i].x;
+                                xy3[1] = cooIn[i].y;
+                                this.area = UGeo.newPolygon(xy0[0], xy0[1], xy1[0], xy1[1], xy2[0], xy2[1], xy3[0], xy3[1]);
+
+                            } else if (seg.isHorizontal()) {
+                                xy0[0] = cooSh[i].x;
+                                xy0[1] = cooSh[i].y;
+                                xy1[0] = cooSh[i + 1].x;
+                                xy1[1] = cooSh[i + 1].y;
+                                xy2[0] = (elemJoin2.type() == TypeJoin.ANGL) ? cooIn[i + 1].x : cooSh[i + 1].x;
+                                xy2[1] = cooIn[i + 1].y;
+                                xy3[0] = (elemJoin1.type() == TypeJoin.ANGL) ? cooIn[i].x : cooSh[i].x;
+                                xy3[1] = cooIn[i].y;
+                                this.area = UGeo.newPolygon(xy0[0], xy0[1], xy1[0], xy1[1], xy2[0], xy2[1], xy3[0], xy3[1]);
+                                
+                            } else {
+                                 this.area = UGeo.newPolygon(this.x1(), this.y1(), this.x2(), this.y2(), cooIn[i + 1].x, cooIn[i + 1].y, cooIn[i].x, cooIn[i].y);
+                            }
+                        }
                     }
-                    break;
                 }
             }
 
             //Test.init(owner.area.getGeometryN(0), owner.area.getGeometryN(1));
         } catch (Exception e) {
-            System.err.println("Error: ElemFrame.setLocation " + e);
+            System.err.println("Error: ElemFrame.setLocation- " + e);
         }
     }
 
@@ -128,11 +161,10 @@ public class ElemFrame extends ElemSimple {
             double prip2 = (syssizRec2.getDbl(eSyssize.prip) == 0) ? 0 : syssizRec2.getDbl(eSyssize.prip);
             spcRec.width = (winc.syssizRec == null) ? length() : length() + prip1 + prip2;
             spcRec.height = artiklRec.getDbl(eArtikl.height);
-            
+
             //ElemJoin elemJoin = winc.listJoin.stream().filter(join -> join.type() == TypeJoin.ANG1 && join.elem1)
             //Object param = Par5s.joiningFind(rascRec.getInt(eArtikl.id), owner.artiklRec.getInt(eArtikl.id), 40, "4044");
             //double paramDw = (param != null && param instanceof Double) ? Double.parseDouble(param.toString()) : 0.0;
-
             //Test.init(this.area);
         } catch (Exception e) {
             System.err.println("Error: ElemFrame.setSpecific() " + e);
@@ -275,8 +307,6 @@ public class ElemFrame extends ElemSimple {
     public void paint() {
         try {
             if (this.area != null && winc.sceleton == false) {
-
-                super.paint();
                 winc.gc2d.setColor(this.color());
                 Shape shape = new ShapeWriter().toShape(this.area.getGeometryN(0));
                 winc.gc2d.fill(shape);

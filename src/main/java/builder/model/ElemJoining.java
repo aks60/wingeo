@@ -18,7 +18,7 @@ public class ElemJoining {
 
     public Record joiningRec = eJoining.up.newRecord(Query.SEL); //для рассчёта тарификации
     public Record joinvarRec = eJoinvar.up.newRecord(Query.SEL); //для рассчёта тарификации    
-
+    private double[] XY = {0, 0};
     private TypeJoin type = TypeJoin.NONE;      //тип соединения (то что пишет )
     public int vid = 0; //вид соединения ("0-Простое L-обр", "1-Крестовое †-обр") или ("0-Простое T-обр", "1-Крестовое †-обр", "2-Сложное Y-обр)
     public ElemSimple elem1 = null;  //элемент соединения 1
@@ -28,8 +28,8 @@ public class ElemJoining {
         this.elem1 = elem1;
         this.elem2 = elem2;
     }
-    
-    public ElemJoining(Wincalc winc, TypeJoin type, ElemSimple elem1, ElemSimple elem2) {
+
+    public ElemJoining(TypeJoin type, ElemSimple elem1, ElemSimple elem2) {
         this.type = type; //угол варианта вычисл. динамически см. type();
         this.elem1 = elem1;
         this.elem2 = elem2;
@@ -37,9 +37,9 @@ public class ElemJoining {
 
     public void addSpecific(TRecord spcAdd) { //добавление спесификаций зависимых элементов
         try {
-            if(spcAdd.artiklRec.getStr(eArtikl.code).substring(0, 1).equals("@")) {
+            if (spcAdd.artiklRec.getStr(eArtikl.code).substring(0, 1).equals("@")) {
                 return;
-            }            
+            }
             TRecord spcRec = elem1.spcRec;
             String sideCalc = spcAdd.getParam("null", 11072, 12072);
             if (sideCalc != null && "большей".equals(sideCalc)) {
@@ -83,6 +83,18 @@ public class ElemJoining {
         return "";
     }
 
+    //Точка соединения
+    public void setXY(double x, double y) {
+        XY[0] = x;
+        XY[1] = y;
+    }
+
+    //Точка соединения
+    public double[] getXY() {
+        return XY;
+//        return new double[]{elem1.x2(), elem1.y2()};
+    }
+
     //Тип соединения
     public TypeJoin type() {
         if (type == TypeJoin.ANGL) {
@@ -106,19 +118,20 @@ public class ElemJoining {
         return type;
     }
 
+     //Тип соединения
     public void type(TypeJoin v) {
         this.type = v;
     }
 
-    //Угол неориентированный неомежду профилями
+    //Угол неориентированный между профилями
     public Double angleBetween() {
         double c1 = angle(new Coordinate(elem1.x2(), elem1.y2()), new Coordinate(elem1.x1(), elem1.y1()));
         double c2 = angle(new Coordinate(elem2.x2(), elem2.y2()), new Coordinate(elem2.x1(), elem2.y1()));
-        return Math.toDegrees(diff(c1, c2));        
+        return Math.toDegrees(diff(c1, c2));
     }
 
     public String toString() {
-        return "type=" + this.type  +  " name=" + type.name
+        return "type=" + this.type + " name=" + type.name
                 + ",  elem1=(" + elem1.id + " " + elem1.type + " " + elem1.layout() + ")"
                 + ",  elem2=(" + elem2.id + " " + elem2.type + " " + elem2.layout() + ")";
     }

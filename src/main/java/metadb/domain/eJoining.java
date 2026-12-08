@@ -4,6 +4,7 @@ import dataset.Field;
 import dataset.MetaField;
 import dataset.Query;
 import dataset.Record;
+import java.util.stream.Collectors;
 
 public enum eJoining implements Field {
     up("0", "0", "0", "Соединения", "CONNLST"), //или CONNECT"),
@@ -41,7 +42,7 @@ public enum eJoining implements Field {
 
     public Query query() {
         return query;
-    }
+    }    
     
     public static Record find(int ID1, int ID2) {
 

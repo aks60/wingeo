@@ -39,9 +39,9 @@
               <EmptySpace min="-2" pref="0" max="-2" attributes="0"/>
               <Component id="txtFilter" max="32767" attributes="0"/>
               <EmptySpace max="-2" attributes="0"/>
-              <Component id="btn3" min="-2" max="-2" attributes="0"/>
-              <EmptySpace max="-2" attributes="0"/>
               <Component id="btn2" min="-2" max="-2" attributes="0"/>
+              <EmptySpace max="-2" attributes="0"/>
+              <Component id="btn3" min="-2" max="-2" attributes="0"/>
               <EmptySpace max="-2" attributes="0"/>
               <Component id="checkFilter" min="-2" pref="114" max="-2" attributes="0"/>
               <EmptySpace max="-2" attributes="0"/>
@@ -55,15 +55,10 @@
                   <Component id="btn1" min="-2" max="-2" attributes="0"/>
                   <Component id="labFilter" min="-2" max="-2" attributes="0"/>
                   <Component id="checkFilter" min="-2" max="-2" attributes="0"/>
-                  <Group type="103" alignment="0" groupAlignment="1" attributes="0">
-                      <Component id="btn3" min="-2" max="-2" attributes="0"/>
-                      <Component id="txtFilter" min="-2" max="-2" attributes="0"/>
-                  </Group>
+                  <Component id="txtFilter" alignment="0" min="-2" max="-2" attributes="0"/>
+                  <Component id="btn2" min="-2" max="-2" attributes="0"/>
+                  <Component id="btn3" alignment="0" min="-2" max="-2" attributes="0"/>
               </Group>
-              <EmptySpace max="32767" attributes="0"/>
-          </Group>
-          <Group type="102" attributes="0">
-              <Component id="btn2" min="-2" max="-2" attributes="0"/>
               <EmptySpace max="32767" attributes="0"/>
           </Group>
       </Group>

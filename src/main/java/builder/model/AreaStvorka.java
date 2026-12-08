@@ -63,17 +63,18 @@ public class AreaStvorka extends AreaSimple {
 
     public AreaStvorka(Wincalc winc, GsonElem gson, AreaSimple owner) {
         super(winc, gson, owner);
+        //initStvorka();
     }
 
     public void initStvorka() {
         try {
-            //Если нет полигона створки в гл.окне то 'owner.area', иначе 'this.area', получается при распиле owner.area импостом
-            Geometry frameBox = (UCom.filter(winc.listElem, Type.IMPOST, Type.SHTULP).isEmpty())
-                    || (root.type == Type.DOOR) ? owner.area.getGeometryN(0) : this.area.getGeometryN(0);
+            //Если створка в гл.окне то 'owner.area', иначе 'this.area'
+            Geometry frameBox = (owner.childs.size() == 1) ? owner.area.getGeometryN(0)  : this.area.getGeometryN(0);
 
-            //Полигон створки с учётом нахлёста 
+            //Полигон векторов сторон створки с учётом нахл.
             double amend = winc.syssizRec.getDbl(eSyssize.falz) + winc.syssizRec.getDbl(eSyssize.naxl);
-            Polygon stvShell = UGeo.bufferGeometry(frameBox, winc.listElem, -amend, 1); //полигон векторов сторон створки с учётом нахл. 
+            Polygon stvShell = UGeo.bufferGeometry(frameBox, winc.listElem, -amend, 1); 
+
             Coordinate[] coo = stvShell.getGeometryN(0).getCoordinates();
             for (int i = 0; i < coo.length - 1; i++) {
 
@@ -98,6 +99,7 @@ public class AreaStvorka extends AreaSimple {
                 }
             }
             coo[coo.length - 1].z = coo[0].z;  //т.к в цикле нет последней точки  
+            this.area = gf.createMultiPolygon(new Polygon[]{stvShell, stvShell, stvShell, (Polygon) frameBox});
 
         } catch (Exception e) {
             System.err.println("Error: AreaStvorka.initStvorka() " + e);
@@ -184,10 +186,9 @@ public class AreaStvorka extends AreaSimple {
 
     //Создание и коррекция сторон створки
     public void setLocation() {
-        Geometry frameBox = (UCom.filter(winc.listElem, Type.IMPOST, Type.SHTULP).isEmpty())
-                || (root.type == Type.DOOR) ? owner.area.getGeometryN(0) : this.area.getGeometryN(0);
         try {
             //Полигон створки с учётом нахлёста 
+            Geometry frameBox = this.area.getGeometryN(3);
             double amend = winc.syssizRec.getDbl(eSyssize.naxl);
             Polygon stvShell = UGeo.bufferGeometry(frameBox, winc.listElem, -amend, 1); //полигон векторов сторон створки с учётом нахл.
             Coordinate[] coo = stvShell.getGeometryN(0).getCoordinates();
@@ -257,46 +258,6 @@ public class AreaStvorka extends AreaSimple {
             }
         } catch (Exception e) {
             System.err.println("Error: AreaStvorka.setLocation " + e);
-        }
-    }
-
-    //L - соединения, прил.соед.
-    @Override
-    public void addJoining() {
-        ArrayList<ElemSimple> elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE, Type.IMPOST, Type.STOIKA, Type.SHTULP);
-        //Geometry frameBox = (UCom.filter(winc.listElem, Type.IMPOST).isEmpty()) || (root.type == Type.DOOR) ? owner.area.getGeometryN(0) : this.area.getGeometryN(0);
-        Geometry frameBox = this.area.getGeometryN(3);
-        try {
-            //L - соединения
-            for (int i = 0; i < this.frames.size(); i++) { //цикл по сторонам створки
-                ElemFrame elem1 = (ElemFrame) this.frames.get(i);
-                ElemFrame elem2 = (ElemFrame) this.frames.get((i == this.frames.size() - 1) ? 0 : i + 1);
-                int lev1 = elem1.artiklRec.getInt(eArtikl.level1);
-                int lev2 = elem2.artiklRec.getInt(eArtikl.level2);
-
-                if ((lev1 == 1 && (lev2 == 1 || lev2 == 2)) == false) { //угловое левое/правое
-                    TypeJoin type = (i == 0 || i == 2) ? TypeJoin.ANG2 : TypeJoin.ANG1;
-                    winc.listJoin.add(new ElemJoining(this.winc, type, elem1, elem2));
-                } else { //угловое на ус
-                    winc.listJoin.add(new ElemJoining(this.winc, TypeJoin.ANGL, elem1, elem2));
-                }
-            }
-            //Прилегающее
-            LineSegment segm = new LineSegment();
-            Coordinate coo1[] = this.area.getGeometryN(0).getCoordinates(); //полигон векторов сторон створки
-            Coordinate coo2[] = frameBox.getGeometryN(0).getCoordinates(); //полигон векторов сторон рамы
-
-            for (int j = 0; j < coo1.length - 1; j++) {
-                final double id1 = coo1[j].z;
-                ElemSimple elemStv = elemList.stream().filter(e -> e.id == id1).findFirst().get();
-                final double id2 = coo2[j].z;
-                ElemSimple elemFrm = elemList.stream().filter(e -> e.id == id2).findFirst().get();
-                if (elemStv != null && elemFrm != null) {
-                    winc.listJoin.add(new ElemJoining(this.winc, TypeJoin.FLAT, elemStv, elemFrm));
-                }
-            }
-        } catch (Exception e) {
-            System.err.println("Error: AreaStvorka.joining() " + e);
         }
     }
 

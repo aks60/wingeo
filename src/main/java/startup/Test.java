@@ -16,7 +16,6 @@ import dataset.Query;
 import dataset.Record;
 import metadb.domain.eColor;
 import metadb.enums.Type;
-import frames.PSConvert;
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -455,6 +454,7 @@ public class Test {
                 statement.executeUpdate("delete from joining a where not exists (select * from joinvar b where a.id = b.joining_id)");
                 statement.executeUpdate("delete from joining a where not exists (select * from artikl b where a.artikl_id1 = b.id) or "
                         + "not exists (select * from artikl b where a.artikl_id2 = b.id)");
+
                 connection.commit();
                 connection.close();
             }

@@ -209,7 +209,7 @@ class UPar {
     }
 
     //Код системы содержит строку 
-    static boolean is_13017_14017_24017_25017_31017_33017_34017_37017_38017(String txt, Wincalc winc) {
+    static boolean is_13017_14017_24017_25017_31017_33017_34017_37017_38017_40017(String txt, Wincalc winc) {
         Record systreeRec = eSystree.find(winc.nuni);
         String[] s = txt.split("/");
         String s2 = (s.length == 1) ? s[0] : s[1];

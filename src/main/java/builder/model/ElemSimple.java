@@ -50,6 +50,8 @@ public abstract class ElemSimple extends Com5t {
 
     public abstract void setLocation();
 
+    //public abstract void setPolygonize();
+        
     public abstract void setSpecific();
 
     public abstract void addSpecific(TRecord spcAdd);

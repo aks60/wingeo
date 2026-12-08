@@ -21,6 +21,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import static java.util.stream.Collectors.toList;
+import org.locationtech.jts.algorithm.PointLocation;
 import org.locationtech.jts.awt.ShapeWriter;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Envelope;
@@ -77,54 +78,6 @@ public class AreaSimple extends Com5t {
     }
 
     public void setLocation() {
-        try {
-            Polygon geoShell = (Polygon) this.area.getGeometryN(0);
-            Polygon geoInner = UGeo.bufferGeometry(geoShell, winc.listElem, 0, 0);
-            Polygon geoFalz = UGeo.bufferGeometry(geoShell, winc.listElem, 0, 1);
-            this.area = gf.createMultiPolygon(new Polygon[]{geoShell, geoInner, geoFalz});
-
-            //Test.init(this.area.getGeometryN(0), this.area.getGeometryN(1), this.area.getGeometryN(2));
-        } catch (Exception e) {
-            System.err.println("Error: AreaSimple.setLocation" + toString() + e);
-        }
-    }
-
-    //Т - соединения
-    public void addJoining() {
-        //T - соединения
-        ArrayList<ElemSimple> crosList = UCom.filter(winc.listElem, Type.IMPOST, Type.STOIKA);
-        ArrayList<ElemSimple> elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.IMPOST);
-
-        //Цикл по импостам
-        for (ElemSimple imp : crosList) {
-            LineString impost = UGeo.newLineString(imp.x1(), imp.y1(), imp.x2(), imp.y2());
-            Geometry p1 = UGeo.newPoint(imp.x1(), imp.y1()).buffer(.0001);
-            Geometry p2 = UGeo.newPoint(imp.x2(), imp.y2()).buffer(.0001);
-
-            //Цикл по импостам и рамам
-            for (ElemSimple frm : elemList) {
-                if (imp.id != frm.id) {
-                    Geometry line = UGeo.newLineString(frm.x1(), frm.y1(), frm.x2(), frm.y2());
-
-                    if (frm.type == metadb.enums.Type.BOX_SIDE) {
-                        if (line.intersects(p1)) { //левая сторона
-                            winc.listJoin.add(new ElemJoining(this.winc, TypeJoin.TIMP, frm, imp));
-                        }
-                        if (line.intersects(p2)) { //правая сторона
-                            winc.listJoin.add(new ElemJoining(this.winc, TypeJoin.TIMP, imp, frm));;
-                        }
-
-                    } else if (frm.type == metadb.enums.Type.IMPOST && imp.owner.area.buffer(.0001).contains(line)) {
-                        if (line.intersects(p1)) { //левая сторона
-                            winc.listJoin.add(new ElemJoining(this.winc, TypeJoin.TIMP, frm, imp));
-                        }
-                        if (line.intersects(p2)) { //правая сторона
-                            winc.listJoin.add(new ElemJoining(this.winc, TypeJoin.TIMP, imp, frm));;
-                        }
-                    }
-                }
-            }
-        }
     }
 
     //Прорисовка размерных линий и точек движения сегментов

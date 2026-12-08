@@ -93,7 +93,7 @@ public class CardPanels extends javax.swing.JPanel {
         try {
             //Пересчёт фурнитуры с учётом настроек 
             //конструктива ручки, петли, замка см. форму "Фурнитура"                    
-            new TFurniture(wincalc(), true).furn();
+            new TFurniture(wincalc(), 1).furn();
 
             //Выделенный элемент
             Object selectNode = winTree.getLastSelectedPathComponent();
@@ -240,10 +240,10 @@ public class CardPanels extends javax.swing.JPanel {
                     ((CardLayout) panCont.getLayout()).show(panCont, "card17");
                     DefMutableTreeNode nodeParent = (DefMutableTreeNode) winNode.getParent();
                     ElemSimple elem5e = (ElemSimple) nodeParent.com5t();
-                    new TJoining(winc, true).join();//заполним соединения из конструктива                                        
-                    ElemJoining ej1 = UCom.joinOb(elem5e, 0);
-                    ElemJoining ej2 = UCom.joinOb(elem5e, 1);
-                    ElemJoining ej3 = UCom.joinOb(elem5e, 2);
+                    new TJoining(winc, 1).join();//заполним соединения из конструктива                                        
+                    ElemJoining ej1 = UCom.joinObj(elem5e, 0);
+                    ElemJoining ej2 = UCom.joinObj(elem5e, 1);
+                    ElemJoining ej3 = UCom.joinObj(elem5e, 2);
                     List.of(lab55, lab56, lab57).forEach(it -> it.setIcon(null));
                     List.of(txt36, txt37, txt38, txt39, txt40, txt41, txt42, txt43, txt44).forEach(it -> it.setText(""));
                     if (ej1 != null) {
@@ -3125,7 +3125,7 @@ public class CardPanels extends javax.swing.JPanel {
                 ElemSimple elem5e = (ElemSimple) nodeParent.com5t();
                 JButton btn = (JButton) evt.getSource();
                 int point = (btn.getName().equals("btn26")) ? 0 : (btn.getName().equals("btn27")) ? 1 : 2;
-                ElemJoining elemJoin = UCom.joinOb(elem5e, point);
+                ElemJoining elemJoin = UCom.joinObj(elem5e, point);
                 App.Joining.createFrame(thiz, elemJoin);
             }
         } catch (Exception e) {

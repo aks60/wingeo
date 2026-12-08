@@ -511,7 +511,21 @@ public class UCom {
         }
         return false;
     }
-    
+
+    /**
+     * Получить элемент соединения профилей по координатам точки соединения
+     */
+    public static ElemJoining joinObj(ArrayList<ElemJoining> listJoin, double x, double y) {
+        
+        for (ElemJoining join : listJoin) {
+            double p[] = join.getXY();
+            if (p[0] == x && p[1] == y) {
+                return join;
+            }
+        }
+        return null;
+    }
+
     /**
      * Получить элемент соединения профилей.
      *
@@ -520,7 +534,7 @@ public class UCom {
      * 2-прилег.артикл
      * @return - класс описатель соединения
      */
-    public static ElemJoining joinOb(ElemSimple elem, int side) {
+    public static ElemJoining joinObj(ElemSimple elem, int side) {
         try {
             boolean imp = Type.isCross(elem.type);
             for (ElemJoining join : elem.winc.listJoin) {
@@ -619,7 +633,7 @@ public class UCom {
         }
         return null;
     }
-    
+
     /**
      * Габариты мм.
      */

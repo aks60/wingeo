@@ -1,49 +1,149 @@
 package builder.making;
 
 import dataset.Record;
-import metadb.domain.eArtikl;
-import metadb.domain.eJoindet;
 import metadb.domain.eJoining;
-import metadb.domain.eJoinvar;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import builder.Wincalc;
 import builder.model.ElemJoining;
-import builder.param.ElementDet;
+import builder.model.ElemSimple;
 import builder.param.JoiningDet;
 import builder.param.JoiningVar;
-import builder.model.ElemSimple;
-import metadb.domain.eSetting;
-import metadb.enums.TypeJoin;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import metadb.domain.eArtikl;
+import metadb.domain.eJoindet;
+import metadb.domain.eJoinpar1;
+import metadb.domain.eJoinvar;
+import metadb.domain.eSysprof;
 import metadb.enums.Type;
-import java.util.ArrayList;
+import metadb.enums.TypeJoin;
+import org.locationtech.jts.geom.Coordinate;
+import org.locationtech.jts.geom.Geometry;
 
 //Соединения
 public class TJoining extends Cal5e {
 
+    private List<Record> joiningLst = null;
+    private List<Record> joinvarLst = null;
+    private List<Record> joinparLst = null;
+
     private JoiningVar joiningVar = null;
     private JoiningDet joiningDet = null;
-    private ElementDet elementDet = null;
+    private HashMap<String, Object> mapProfile = new HashMap<String, Object>();
     private HashMap<ElemJoining, Integer> mapJoinvar = new HashMap<ElemJoining, Integer>();
-    private boolean ps3 = "ps3".equals(eSetting.find(2));
 
-    public TJoining(Wincalc winc) {
+    public TJoining(Wincalc winc, int shortPass) {
         super(winc);
         joiningVar = new JoiningVar(winc);
         joiningDet = new JoiningDet(winc);
-        elementDet = new ElementDet(winc);
-    }
-
-    public TJoining(Wincalc winc, boolean shortPass) {
-        super(winc);
-        joiningVar = new JoiningVar(winc);
-        joiningDet = new JoiningDet(winc);
-        elementDet = new ElementDet(winc);
         this.shortPass = shortPass;
     }
 
+    public void prepare() {
+
+        final List<Integer> artIdList = eSysprof.data().stream().filter(rec
+                -> rec.getInt(eSysprof.systree_id) == winc.nuni).toList().stream().map(rec -> rec.getInt(eSysprof.artikl_id)).toList();
+
+        joiningLst = eJoining.data().stream().filter(rec -> artIdList.contains(rec.getInt(eJoining.artikl_id1))
+                && artIdList.contains(rec.getInt(eJoining.artikl_id2))).collect(Collectors.toList());
+
+        final List<Integer> pkJoin = joiningLst.stream().map(rec -> rec.getInt(eJoining.id)).toList();
+        joinvarLst = eJoinvar.data().stream().filter(rec -> pkJoin.contains(rec.getInt(eJoinvar.joining_id))).collect(Collectors.toList());
+        Collections.sort(joinvarLst, (connvar1, connvar2) -> connvar1.getInt(eJoinvar.prio) - connvar2.getInt(eJoinvar.prio));
+
+        final List<Integer> pkVar = joinvarLst.stream().map(rec -> rec.getInt(eJoinvar.id)).toList();
+        joinparLst = eJoinpar1.data().stream().filter(rec -> pkVar.contains(rec.getInt(eJoinpar1.joinvar_id))).collect(Collectors.toList());
+
+    }
+
+    /**
+     * Соединения геометрии
+     */
+    public void join(Geometry geom) {
+        try {
+            Set<Double> hs = new HashSet<Double>();
+            Coordinate[] coo = geom.getCoordinates();
+
+            for (int index = 1; index < coo.length; ++index) {
+                if (hs.add(coo[index].z)) {
+
+                    boolean b = true;
+                    double elemID1 = coo[index - 1].z;
+                    double elemID2 = coo[index].z;
+                    ElemSimple elem1 = winc.listElem.stream().filter(el -> elemID1 == el.id).findFirst().get();
+                    ElemSimple elem2 = winc.listElem.stream().filter(el -> elemID2 == el.id).findFirst().get();
+                    int artiklID1 = elem1.artiklRec.getInt(eArtikl.id);
+                    int artiklID2 = elem2.artiklRec.getInt(eArtikl.id);
+                    int countJoin = winc.listJoin.size();
+                    ElemJoining elemJoin = new ElemJoining(TypeJoin.ANGL, elem1, elem2);
+
+                    //Цыкл по соединениям
+                    for (Record joiningRec : joiningLst) {
+                        if (artiklID1 == joiningRec.getInt(eJoining.artikl_id1) && artiklID2 == joiningRec.getInt(eJoining.artikl_id2)) {
+                            //Цыкл по вариантам
+                            for (Record joinvarRec : joinvarLst) {
+                                if (countJoin == winc.listJoin.size() && joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id)) {
+                                    //Цыкл по параметрам
+                                    for (Record joinparRec : joinparLst) {
+                                        //Фильтр вариантов
+                                        if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
+                                            b = joiningVar.filter(elemJoin, joinvarRec);
+                                            if (b == false) {
+                                                break;
+                                            }
+                                        }
+                                    }
+                                    if (b == true) {
+                                        elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
+                                        //elemJoin.setXY(coo[index].x, coo[index].y);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    //Если неудача ищем зеркальное использование
+                    if (countJoin == winc.listJoin.size()) {
+                        //Цыкл по соединениям
+                        for (Record joiningRec : joiningLst) {
+                            if (artiklID2 == joiningRec.getInt(eJoining.artikl_id1) && artiklID1 == joiningRec.getInt(eJoining.artikl_id2)) {
+                                //Цыкл по вариантам
+                                for (Record joinvarRec : joinvarLst) {
+                                    if (countJoin == winc.listJoin.size() && joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id) && joinvarRec.getInt(eJoinvar.mirr) == 1) {
+                                        //Цыкл по параметрам
+                                        for (Record joinparRec : joinparLst) {
+                                            //Фильтр вариантов
+                                            if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
+                                                b = joiningVar.filter(elemJoin, joinvarRec);
+                                                if (b == false) {
+                                                    break;
+                                                }
+                                            }
+                                        }
+                                        if (b == true) {
+                                            elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
+                                            //elemJoin.setXY(coo[index].x, coo[index].y);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    elemJoin.setXY(coo[index].x, coo[index].y);
+                    winc.listJoin.add(elemJoin);
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error: Joining.fast() " + e);
+        }
+    }
+
+    /**
+     * 0-полный расчёт. 1-полный без детал. 2-только створки без детализ.
+     */
     public void join() {
         try {
 
@@ -52,6 +152,9 @@ public class TJoining extends Cal5e {
 
                 ElemSimple joinElem1 = elemJoin.elem1;
                 ElemSimple joinElem2 = elemJoin.elem2;
+                if (shortPass == 2 && (joinElem1.type != Type.STV_SIDE && joinElem2.type != Type.STV_SIDE)) {
+                    continue;
+                }
 
                 int id1 = joinElem1.artiklRecAn.getInt(eArtikl.id);
                 int id2 = joinElem2.artiklRecAn.getInt(eArtikl.id);
@@ -59,6 +162,8 @@ public class TJoining extends Cal5e {
                 Record joiningRec2 = null;
 
                 //Список вариантов соединения для артикула1 и артикула2
+                final int ID = joiningRec1.getInt(eJoining.id);
+                //List<Record> joinvar2List = joinvarList.stream().filter(rec -> ID == rec.getInt(eJoining.id)).toList();
                 List<Record> joinvarList = eJoinvar.filter(joiningRec1.getInt(eJoining.id));
 
                 //Если неудача, ищем в аналоге соединения
@@ -95,7 +200,9 @@ public class TJoining extends Cal5e {
                             joiningVar.listenerFire();
 
                             //Накопление данных для запуска детализации
-                            mapJoinvar.put(elemJoin, joinvarRec.getInt(eJoinvar.id));
+                            if (shortPass == 0) {
+                                mapJoinvar.put(elemJoin, joinvarRec.getInt(eJoinvar.id));
+                            }
 
                             //Сохраним подхоящий вариант соединения из таблиц bd                           
                             elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
@@ -109,13 +216,13 @@ public class TJoining extends Cal5e {
             }
 
             //Детализация
-            if (shortPass == false) {
+            if (shortPass == 0) {
                 detal();
             }
 
         } catch (Exception e) {
             System.err.println("Error: Joining.join() " + e);
-        } 
+        }
     }
 
     public void detal() {
@@ -143,8 +250,9 @@ public class TJoining extends Cal5e {
             }
         }
     }
-
-    public List<Record> varList(ElemJoining elemJoin) {
+}
+// <editor-fold defaultstate="collapsed" desc="XLAM"> 
+/*public List<Record> varList(ElemJoining elemJoin) {
         List<Record> list = new ArrayList<Record>();
 
         //Record joiningRec = eJoining.find(elemJoin.elem1.artiklRecAn, elemJoin.elem2.artiklRecAn);
@@ -172,5 +280,5 @@ public class TJoining extends Cal5e {
             }
         }
         return list;
-    }
-}
+    }*/
+    // </editor-fold>  

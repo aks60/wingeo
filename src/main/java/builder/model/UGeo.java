@@ -608,6 +608,30 @@ public class UGeo {
         }
     }
 
+    public static LineSegment segmentOffset(LineSegment segShell, double dxy) {
+        LineSegment segInner = segShell.offset(dxy);
+        segInner.p0.z = segShell.p0.z;
+        segInner.p1.z = segShell.p1.z;
+        return segInner;
+    }
+
+    public static void drawVector(Graphics2D g2d, int x1, int y1, int x2, int y2) {
+        g2d.drawLine(x1, y1, x2, y2); // Линия вектора
+
+        // Расчет наконечника стрелки
+        double angle = Math.atan2(y2 - y1, x2 - x1);
+        int arrowLen = 15; // Длина наконечника
+        int arrowWidth = 10; // Угол раствора наконечника
+
+        g2d.drawLine(x2, y2,
+                (int) (x2 - arrowLen * Math.cos(angle - Math.toRadians(30))),
+                (int) (y2 - arrowLen * Math.sin(angle - Math.toRadians(30))));
+        g2d.drawLine(x2, y2,
+                (int) (x2 - arrowLen * Math.cos(angle + Math.toRadians(30))),
+                (int) (y2 - arrowLen * Math.sin(angle + Math.toRadians(30))));
+    }
+// <editor-fold defaultstate="collapsed" desc="PRINT">    
+    
     public static void PRINT(Geometry g) {
         Coordinate coo[] = g.getCoordinates();
         List<String> list = new ArrayList<String>();
@@ -631,31 +655,6 @@ public class UGeo {
             list.add("{" + UCom.format(coo.getValue().x, 2) + " " + UCom.format(coo.getValue().y, 2) + " " + UCom.format(coo.getValue().z, 2) + "}");
         }
         System.out.println(list);
-    }
-
-    public static LineSegment segmentOffset(LineSegment segShell, double dxy) {
-        LineSegment segInner = segShell.offset(dxy);
-        segInner.p0.z = segShell.p0.z;
-        segInner.p1.z = segShell.p1.z;
-        return segInner;
-    }
-
-    public static void drawVector(Graphics2D g2d, int x1, int y1, int x2, int y2) {
-        g2d.drawLine(x1, y1, x2, y2); // Линия вектора
-
-        // Расчет наконечника стрелки
-        double angle = Math.atan2(y2 - y1, x2 - x1);
-        int arrowLen = 15; // Длина наконечника
-        int arrowWidth = 10; // Угол раствора наконечника
-
-        g2d.drawLine(x2, y2,
-                (int) (x2 - arrowLen * Math.cos(angle - Math.toRadians(30))),
-                (int) (y2 - arrowLen * Math.sin(angle - Math.toRadians(30))));
-        g2d.drawLine(x2, y2,
-                (int) (x2 - arrowLen * Math.cos(angle + Math.toRadians(30))),
-                (int) (y2 - arrowLen * Math.sin(angle + Math.toRadians(30))));
-    }
-// <editor-fold defaultstate="collapsed" desc="TEMP">    
-
+    }    
 // </editor-fold>   
 }

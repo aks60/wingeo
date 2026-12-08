@@ -866,7 +866,7 @@ public class Joinings extends javax.swing.JFrame {
             tab1.getColumnModel().getColumn(1).setPreferredWidth(120);
             tab1.getColumnModel().getColumn(2).setMinWidth(100);
             tab1.getColumnModel().getColumn(2).setPreferredWidth(360);
-            tab1.getColumnModel().getColumn(3).setPreferredWidth(68);
+            tab1.getColumnModel().getColumn(3).setPreferredWidth(60);
             tab1.getColumnModel().getColumn(4).setPreferredWidth(80);
             tab1.getColumnModel().getColumn(5).setPreferredWidth(40);
             tab1.getColumnModel().getColumn(5).setMaxWidth(60);

@@ -166,7 +166,7 @@ public class ElemGlass extends ElemSimple {
             spcRec.color(colorID1, colorID2, colorID3);
 
             //Фича определения gzazo и gaxis на раннем этапе построения. 
-            new TFilling(winc, true).fill(this);
+            new TFilling(winc, 1).fill(this);
 
             //Полигон стеклопакета
             this.area = UGeo.bufferGeometry(owner.area.getGeometryN(0), winc.listElem, gzazo, 1);
