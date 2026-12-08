@@ -24,6 +24,7 @@ import metadb.enums.Type;
 import metadb.enums.TypeJoin;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.LineString;
 
 //Соединения
 public class TJoining extends Cal5e {
@@ -77,9 +78,7 @@ public class TJoining extends Cal5e {
         }
     }
 
-    /**
-     * Соединения геометрии
-     */
+    //Соединения геометрии
     public void join(Geometry geom) {
         try {
             Set<Double> hs = new HashSet<Double>();
@@ -158,6 +157,15 @@ public class TJoining extends Cal5e {
         }
     }
 
+    //Соединения геометрии
+    public void join(Geometry geom, LineString cross) {
+        try {
+            
+        } catch (Exception e) {
+            System.err.println("Error: Joining.join(geom, cross) " + e);
+        }
+    }
+    
     /**
      * false-полный расчёт., true-полный без детал.
      */
@@ -238,7 +246,7 @@ public class TJoining extends Cal5e {
             }
 
         } catch (Exception e) {
-            System.err.println("Error: Joining.join() " + e);
+            System.err.println("Error: Joining.join(geom) " + e);
         }
     }
 
