@@ -7,8 +7,10 @@ import java.util.List;
 import builder.Wincalc;
 import builder.model.ElemJoining;
 import builder.model.ElemSimple;
+import builder.model.UGeo;
 import builder.param.JoiningDet;
 import builder.param.JoiningVar;
+import common.UCom;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -50,25 +52,23 @@ public class TJoining extends Cal5e {
 
         final List<Integer> pkKeys = eSysprof.data().stream().filter(rec
                 -> rec.getInt(eSysprof.systree_id) == winc.nuni).toList()
-                .stream().map(rec -> rec.getInt(eSysprof.artikl_id)).toList();       
+                .stream().map(rec -> rec.getInt(eSysprof.artikl_id)).toList();
         if (pkKeys.isEmpty() == false) {
-            
-            
+
             final List<Record> joiningLst1 = eJoining.data().stream().filter(rec
                     -> pkKeys.contains(rec.getInt(eJoining.artikl_id1))
                     && pkKeys.contains(rec.getInt(eJoining.artikl_id2))).toList();
             joiningLst.addAll(joiningLst1);
 
-            
             final List<String> stKeys = joiningLst.stream().filter(rec -> rec.get(eJoining.is_main) != null
                     && rec.get(eJoining.analog) != null && rec.getInt(eJoining.is_main) >>> 8 == 1)
                     .map(rec -> rec.getStr(eJoining.analog)).toList();
-            if (stKeys.isEmpty() == false) {               
+            if (stKeys.isEmpty() == false) {
                 final List<Record> joiningLst2 = eJoining.data().stream().filter(rec
                         -> stKeys.contains(rec.getInt(eJoining.analog))).toList();
                 joiningLst.addAll(joiningLst2);
             }
-            
+
             final List<Integer> fkKeys = joiningLst.stream().map(rec -> rec.getInt(eJoining.id)).toList();
             joinvarLst = eJoinvar.data().stream().filter(rec -> fkKeys.contains(rec.getInt(eJoinvar.joining_id))).collect(Collectors.toList());
             Collections.sort(joinvarLst, (connvar1, connvar2) -> connvar1.getInt(eJoinvar.prio) - connvar2.getInt(eJoinvar.prio));
@@ -78,7 +78,6 @@ public class TJoining extends Cal5e {
         }
     }
 
-    
     //false-полный расчёт., true-полный без детал.
     public void join() {
         try {
@@ -160,58 +159,33 @@ public class TJoining extends Cal5e {
             System.err.println("Error: Joining.join(geom) " + e);
         }
     }
-    
+
     //Соединения геометрии
     public void join(Geometry geom) {
         try {
-            Set<Double> hs = new HashSet<Double>();
-            Coordinate[] coo = geom.getCoordinates();
+            {
+                Set<Double> hs = new HashSet<Double>();
+                Coordinate[] coo = geom.getCoordinates();
 
-            for (int index = 1; index < coo.length; ++index) {
-                if (hs.add(coo[index].z)) {
+                for (int index = 1; index < coo.length; ++index) {
+                    if (hs.add(coo[index].z)) {
 
-                    boolean b = true;
-                    double elemID1 = coo[index - 1].z;
-                    double elemID2 = coo[index].z;
-                    ElemSimple elem1 = winc.listElem.stream().filter(el -> elemID1 == el.id).findFirst().get();
-                    ElemSimple elem2 = winc.listElem.stream().filter(el -> elemID2 == el.id).findFirst().get();
-                    int artiklID1 = elem1.artiklRec.getInt(eArtikl.id);
-                    int artiklID2 = elem2.artiklRec.getInt(eArtikl.id);
-                    int countJoin = winc.listJoin.size();
-                    ElemJoining elemJoin = new ElemJoining(TypeJoin.ANGL, elem1, elem2);
+                        boolean b = true;
+                        double elemID1 = coo[index - 1].z;
+                        double elemID2 = coo[index].z;
+                        ElemSimple elem1 = winc.listElem.stream().filter(el -> elemID1 == el.id).findFirst().get();
+                        ElemSimple elem2 = winc.listElem.stream().filter(el -> elemID2 == el.id).findFirst().get();
+                        int artiklID1 = elem1.artiklRec.getInt(eArtikl.id);
+                        int artiklID2 = elem2.artiklRec.getInt(eArtikl.id);
+                        int countJoin = winc.listJoin.size();
+                        ElemJoining elemJoin = new ElemJoining(TypeJoin.ANGL, elem1, elem2);
 
-                    //Цыкл по соединениям
-                    for (Record joiningRec : joiningLst) {
-                        if (artiklID1 == joiningRec.getInt(eJoining.artikl_id1) && artiklID2 == joiningRec.getInt(eJoining.artikl_id2)) {
-                            //Цыкл по вариантам
-                            for (Record joinvarRec : joinvarLst) {
-                                if (countJoin == winc.listJoin.size() && joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id)) {
-                                    //Цыкл по параметрам
-                                    for (Record joinparRec : joinparLst) {
-                                        //Фильтр вариантов
-                                        if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
-                                            b = joiningVar.filter(elemJoin, joinvarRec);
-                                            if (b == false) {
-                                                break;
-                                            }
-                                        }
-                                    }
-                                    if (b == true) {
-                                        elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
-                                        //elemJoin.setXY(coo[index].x, coo[index].y);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    //Если неудача ищем зеркальное использование
-                    if (countJoin == winc.listJoin.size()) {
                         //Цыкл по соединениям
                         for (Record joiningRec : joiningLst) {
-                            if (artiklID2 == joiningRec.getInt(eJoining.artikl_id1) && artiklID1 == joiningRec.getInt(eJoining.artikl_id2)) {
+                            if (artiklID1 == joiningRec.getInt(eJoining.artikl_id1) && artiklID2 == joiningRec.getInt(eJoining.artikl_id2)) {
                                 //Цыкл по вариантам
                                 for (Record joinvarRec : joinvarLst) {
-                                    if (countJoin == winc.listJoin.size() && joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id) && joinvarRec.getInt(eJoinvar.mirr) == 1) {
+                                    if (countJoin == winc.listJoin.size() && joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id)) {
                                         //Цыкл по параметрам
                                         for (Record joinparRec : joinparLst) {
                                             //Фильтр вариантов
@@ -230,10 +204,40 @@ public class TJoining extends Cal5e {
                                 }
                             }
                         }
+                        //Если неудача ищем зеркальное использование
+                        if (countJoin == winc.listJoin.size()) {
+                            //Цыкл по соединениям
+                            for (Record joiningRec : joiningLst) {
+                                if (artiklID2 == joiningRec.getInt(eJoining.artikl_id1) && artiklID1 == joiningRec.getInt(eJoining.artikl_id2)) {
+                                    //Цыкл по вариантам
+                                    for (Record joinvarRec : joinvarLst) {
+                                        if (countJoin == winc.listJoin.size() && joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id) && joinvarRec.getInt(eJoinvar.mirr) == 1) {
+                                            //Цыкл по параметрам
+                                            for (Record joinparRec : joinparLst) {
+                                                //Фильтр вариантов
+                                                if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
+                                                    b = joiningVar.filter(elemJoin, joinvarRec);
+                                                    if (b == false) {
+                                                        break;
+                                                    }
+                                                }
+                                            }
+                                            if (b == true) {
+                                                elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
+                                                //elemJoin.setXY(coo[index].x, coo[index].y);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        elemJoin.setXY(coo[index].x, coo[index].y);
+                        winc.listJoin.add(elemJoin);
                     }
-                    elemJoin.setXY(coo[index].x, coo[index].y);
-                    winc.listJoin.add(elemJoin);
                 }
+            }
+            {
+                  
             }
         } catch (Exception e) {
             System.err.println("Error: Joining.fast() " + e);
@@ -241,9 +245,42 @@ public class TJoining extends Cal5e {
     }
 
     //Соединения геометрии
-    public void join(Geometry geom, LineString cross) {
+    public void joinT() {
         try {
-            
+            //T - соединения
+            ArrayList<ElemSimple> crosList = UCom.filter(winc.listElem, Type.IMPOST, Type.STOIKA);
+            ArrayList<ElemSimple> elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.IMPOST);
+
+            //Цикл по импостам
+            for (ElemSimple imp : crosList) {
+                LineString impost = UGeo.newLineString(imp.x1(), imp.y1(), imp.x2(), imp.y2());
+                Geometry p1 = UGeo.newPoint(imp.x1(), imp.y1()).buffer(.0001);
+                Geometry p2 = UGeo.newPoint(imp.x2(), imp.y2()).buffer(.0001);
+
+                //Цикл по импостам и рамам
+                for (ElemSimple frm : elemList) {
+                    if (imp.id != frm.id) {
+                        Geometry line = UGeo.newLineString(frm.x1(), frm.y1(), frm.x2(), frm.y2());
+
+                        if (frm.type == metadb.enums.Type.BOX_SIDE) {
+                            if (line.intersects(p1)) { //левая сторона
+                                winc.listJoin.add(new ElemJoining(TypeJoin.TIMP, frm, imp));
+                            }
+                            if (line.intersects(p2)) { //правая сторона
+                                winc.listJoin.add(new ElemJoining(TypeJoin.TIMP, imp, frm));;
+                            }
+
+                        } else if (frm.type == metadb.enums.Type.IMPOST && imp.owner.area.buffer(.0001).contains(line)) {
+                            if (line.intersects(p1)) { //левая сторона
+                                winc.listJoin.add(new ElemJoining(TypeJoin.TIMP, frm, imp));
+                            }
+                            if (line.intersects(p2)) { //правая сторона
+                                winc.listJoin.add(new ElemJoining(TypeJoin.TIMP, imp, frm));;
+                            }
+                        }
+                    }
+                }
+            }
         } catch (Exception e) {
             System.err.println("Error: Joining.join(geom, cross) " + e);
         }
