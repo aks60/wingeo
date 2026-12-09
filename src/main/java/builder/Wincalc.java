@@ -252,7 +252,7 @@ public class Wincalc {
             connect.prepare(); //фильтр конструктива
             
             root.setLocation();
-            connect.joinL(root.area.getGeometryN(0));
+            root.setJoining(); //L-соединение
 
             //Исключая импосты в створке т.к. ств. ещё не создана
             for (ElemSimple elem : listElem) {

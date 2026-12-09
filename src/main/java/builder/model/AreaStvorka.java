@@ -266,6 +266,7 @@ public class AreaStvorka extends AreaSimple {
     public void setJoining() {
         try {
             super.setJoining();
+            
             ArrayList<ElemSimple> elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE, Type.IMPOST, Type.STOIKA, Type.SHTULP);
             Geometry frameBox = this.area.getGeometryN(3);
             LineSegment segm = new LineSegment();
