@@ -261,6 +261,11 @@ public class AreaStvorka extends AreaSimple {
         }
     }
 
+    @Override
+    public void setJoining() {
+        
+    }
+    
     public void paint() {
         try {
             if (winc.sceleton == false) {

@@ -31,12 +31,12 @@ import org.locationtech.jts.geom.LineString;
 //Соединения
 public class TJoining extends Cal5e {
 
-    private List<Record> joiningLst = new ArrayList<Record>();
-    private List<Record> joinvarLst = null;
-    private List<Record> joinparLst = null;
+    public List<Record> joiningLst = new ArrayList<Record>();
+    public List<Record> joinvarLst = null;
+    public List<Record> joinparLst = null;
 
-    private JoiningVar joiningVar = null;
-    private JoiningDet joiningDet = null;
+    public JoiningVar joiningVar = null;
+    public JoiningDet joiningDet = null;
     private HashMap<String, Object> mapProfile = new HashMap<String, Object>();
     private HashMap<ElemJoining, Integer> mapJoinvar = new HashMap<ElemJoining, Integer>();
 

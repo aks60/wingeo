@@ -108,12 +108,13 @@ public class AreaSimple extends Com5t {
                     int countJoin = winc.listJoin.size();
                     ElemJoining elemJoin = new ElemJoining(TypeJoin.ANGL, elem1, elem2);
 
+                    out1:
                     //Цыкл по соединениям
                     for (dataset.Record joiningRec : winc.connect.joiningLst) {
                         if (artiklID1 == joiningRec.getInt(eJoining.artikl_id1) && artiklID2 == joiningRec.getInt(eJoining.artikl_id2)) {
                             //Цыкл по вариантам
                             for (dataset.Record joinvarRec : winc.connect.joinvarLst) {
-                                if (countJoin == winc.listJoin.size() && joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id)) {
+                                if (joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id)) {
                                     //Цыкл по параметрам
                                     for (dataset.Record joinparRec : winc.connect.joinparLst) {
                                         //Фильтр вариантов
@@ -126,11 +127,13 @@ public class AreaSimple extends Com5t {
                                     }
                                     if (b == true) {
                                         elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
+                                        break out1;
                                     }
                                 }
                             }
                         }
                     }
+                    out2:
                     //Если неудача ищем зеркальное использование
                     if (countJoin == winc.listJoin.size()) {
                         //Цыкл по соединениям
@@ -138,7 +141,7 @@ public class AreaSimple extends Com5t {
                             if (artiklID2 == joiningRec.getInt(eJoining.artikl_id1) && artiklID1 == joiningRec.getInt(eJoining.artikl_id2)) {
                                 //Цыкл по вариантам
                                 for (dataset.Record joinvarRec : winc.connect.joinvarLst) {
-                                    if (countJoin == winc.listJoin.size() && joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id) && joinvarRec.getInt(eJoinvar.mirr) == 1) {
+                                    if (joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id) && joinvarRec.getInt(eJoinvar.mirr) == 1) {
                                         //Цыкл по параметрам
                                         for (dataset.Record joinparRec : winc.connect.joinparLst) {
                                             //Фильтр вариантов
@@ -151,13 +154,14 @@ public class AreaSimple extends Com5t {
                                         }
                                         if (b == true) {
                                             elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
+                                            break out2;
                                         }
                                     }
                                 }
                             }
                         }
                     }
-                    //winc.listJoin.add(elemJoin);
+                    winc.listJoin.add(elemJoin);
                 }
             }
         } catch (Exception e) {
