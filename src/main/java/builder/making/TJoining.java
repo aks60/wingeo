@@ -225,7 +225,6 @@ public class TJoining extends Cal5e {
                                         }
                                         if (b == true) {
                                             elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
-                                            //elemJoin.setXY(coo[index].x, coo[index].y);
                                         }
                                     }
                                 }
@@ -251,14 +250,12 @@ public class TJoining extends Cal5e {
                                             }
                                             if (b == true) {
                                                 elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
-                                                //elemJoin.setXY(coo[index].x, coo[index].y);
                                             }
                                         }
                                     }
                                 }
                             }
                         }
-                        elemJoin.setXY(coo[index].x, coo[index].y);
                         winc.listJoin.add(elemJoin);
                     }
                 }
@@ -274,6 +271,7 @@ public class TJoining extends Cal5e {
     //T - т.образное
     public void joinT() {
         try {
+            ArrayList<ElemJoining> listTJoin = new ArrayList<ElemJoining>(); //список соед.
             ArrayList<ElemSimple> crosList = UCom.filter(winc.listElem, Type.IMPOST, Type.STOIKA);
             ArrayList<ElemSimple> elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.IMPOST);
 

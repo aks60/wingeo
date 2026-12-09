@@ -18,7 +18,7 @@ public class ElemJoining {
 
     public Record joiningRec = eJoining.up.newRecord(Query.SEL); //для рассчёта тарификации
     public Record joinvarRec = eJoinvar.up.newRecord(Query.SEL); //для рассчёта тарификации    
-    private double[] XY = {0, 0};
+    private double[] XY = {0, 0}; //точка соединения
     private TypeJoin type = TypeJoin.NONE;      //тип соединения (то что пишет )
     public int vid = 0; //вид соединения ("0-Простое L-обр", "1-Крестовое †-обр") или ("0-Простое T-обр", "1-Крестовое †-обр", "2-Сложное Y-обр)
     public ElemSimple elem1 = null;  //элемент соединения 1
@@ -27,12 +27,19 @@ public class ElemJoining {
     public ElemJoining(ElemSimple elem1, ElemSimple elem2) {
         this.elem1 = elem1;
         this.elem2 = elem2;
+        this.XY[0] = elem1.x2();
+        this.XY[1] = elem1.y2();         
     }
 
     public ElemJoining(TypeJoin type, ElemSimple elem1, ElemSimple elem2) {
-        this.type = type; //угол варианта вычисл. динамически см. type();
-        this.elem1 = elem1;
-        this.elem2 = elem2;
+        this(elem1, elem2); 
+        this.type = type; //угол варианта вычисл. динамически см. type();         
+    }
+
+    public ElemJoining(TypeJoin type, ElemSimple elem1, ElemSimple elem2, double x, double y) {
+        this(type, elem1, elem2); 
+        this.XY[0] = x;
+        this.XY[1] = y; 
     }
 
     public void addSpecific(TRecord spcAdd) { //добавление спесификаций зависимых элементов
