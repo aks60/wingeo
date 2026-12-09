@@ -1,9 +1,9 @@
 package builder.model;
 
 import builder.Wincalc;
+import builder.making.TJoining;
 import builder.making.TRecord;
 import builder.making.UColor;
-import builder.param.Par5s;
 import builder.script.GsonElem;
 import common.UCom;
 import metadb.domain.eArtikl;
@@ -86,8 +86,8 @@ public class ElemFrame extends ElemSimple {
 
             for (int i = 0; i < cooSh.length - 1; i++) {
                 if (cooSh[i].z == this.id) {
-                    ElemJoining elemJoin1 = UCom.joinObj(winc.listJoin, cooSh[i].x, cooSh[i].y);
-                    ElemJoining elemJoin2 = UCom.joinObj(winc.listJoin, cooSh[i + 1].x, cooSh[i + 1].y);
+                    ElemJoining elemJoin1 = TJoining.joinObj(winc.listJoin, cooSh[i].x, cooSh[i].y);
+                    ElemJoining elemJoin2 = TJoining.joinObj(winc.listJoin, cooSh[i + 1].x, cooSh[i + 1].y);
                     LineSegment seg = new LineSegment(this.x1(), this.y1(), this.x2(), this.y2());
                     Coordinate cooT = cooSh[i];
 
@@ -154,8 +154,8 @@ public class ElemFrame extends ElemSimple {
                 spcRec.anglCut0 = UGeo.anglCut(coo[coo.length - 2], coo[0], coo[1]);
                 spcRec.anglCut1 = UGeo.anglCut(coo[coo.length - 5], coo[coo.length - 4], coo[coo.length - 3]);
             }
-            Record artiklRec1 = UCom.joinEl(this, 0).artiklRec;
-            Record artiklRec2 = UCom.joinEl(this, 1).artiklRec;
+            Record artiklRec1 = TJoining.joinEl(this, 0).artiklRec;
+            Record artiklRec2 = TJoining.joinEl(this, 1).artiklRec;
             Record syssizRec1 = eSyssize.find(artiklRec1);
             Record syssizRec2 = eSyssize.find(artiklRec2);
             double prip1 = (syssizRec1.getDbl(eSyssize.prip) == 0) ? 0 : syssizRec1.getDbl(eSyssize.prip);

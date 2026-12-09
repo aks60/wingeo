@@ -13,8 +13,8 @@ import metadb.enums.TypeArt;
 import metadb.enums.TypeJoin;
 import metadb.enums.UseSide;
 import java.awt.Shape;
+import java.util.ArrayList;
 import java.util.List;
-import org.locationtech.jts.algorithm.PointLocation;
 import org.locationtech.jts.awt.ShapeWriter;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
@@ -127,7 +127,7 @@ public class ElemCross extends ElemSimple {
             } else if (type == Type.SHTULP || type == Type.STOIKA) {
                 //Geometry geoShell = owner.area.getGeometryN(0);
                 //Coordinate coo[] = this.area.getGeometryN(0).getCoordinates();
-                
+
                 spcRec.width = length();
             }
 

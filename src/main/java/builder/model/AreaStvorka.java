@@ -261,31 +261,6 @@ public class AreaStvorka extends AreaSimple {
         }
     }
 
-    //Прилегающее
-    @Override
-    public void setJoining() {
-        try {
-            super.setJoining();
-            
-            ArrayList<ElemSimple> elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE, Type.IMPOST, Type.STOIKA, Type.SHTULP);
-            Geometry frameBox = this.area.getGeometryN(3);
-            LineSegment segm = new LineSegment();
-            Coordinate coo1[] = this.area.getGeometryN(0).getCoordinates(); //полигон векторов сторон створки
-            Coordinate coo2[] = frameBox.getGeometryN(0).getCoordinates(); //полигон векторов сторон рамы
-
-            for (int j = 0; j < coo1.length - 1; j++) {
-                final double id1 = coo1[j].z;
-                ElemSimple elemStv = elemList.stream().filter(e -> e.id == id1).findFirst().get();
-                final double id2 = coo2[j].z;
-                ElemSimple elemFrm = elemList.stream().filter(e -> e.id == id2).findFirst().get();
-                if (elemStv != null && elemFrm != null) {
-                    winc.listJoin.add(new ElemJoining(TypeJoin.FLAT, elemStv, elemFrm));
-                }
-            }
-        } catch (Exception e) {
-            System.err.println("Error: AreaStvorka.setJoining() " + e);
-        }
-    }
 
     public void paint() {
         try {

@@ -5,6 +5,8 @@ import metadb.domain.eJoining;
 import java.util.HashMap;
 import java.util.List;
 import builder.Wincalc;
+import builder.model.AreaStvorka;
+import builder.model.ElemCross;
 import builder.model.ElemJoining;
 import builder.model.ElemSimple;
 import builder.model.UGeo;
@@ -24,8 +26,10 @@ import metadb.domain.eJoinvar;
 import metadb.domain.eSysprof;
 import metadb.enums.Type;
 import metadb.enums.TypeJoin;
+import org.locationtech.jts.algorithm.PointLocation;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.LineSegment;
 import org.locationtech.jts.geom.LineString;
 
 //Соединения
@@ -159,7 +163,7 @@ public class TJoining extends Cal5e {
             System.err.println("Error: Joining.join(geom) " + e);
         }
     }
-    
+
     public void detal() {
 
         for (Map.Entry<ElemJoining, Integer> entry : mapJoinvar.entrySet()) {
@@ -192,7 +196,7 @@ public class TJoining extends Cal5e {
             {
                 Set<Double> hs = new HashSet<Double>();
                 Coordinate[] coo = geom.getCoordinates();
-                
+
                 //Цыкл по точкам вершин геометрии
                 for (int index = 1; index < coo.length; ++index) {
                     if (hs.add(coo[index].z)) {
@@ -261,19 +265,29 @@ public class TJoining extends Cal5e {
                 }
             }
             {
-                  
+
             }
         } catch (Exception e) {
-            System.err.println("Error: Joining.fast() " + e);
+            System.err.println("Error: TJoining.joinL() " + e);
         }
     }
 
     //T - т.образное
-    public void joinT() {
+    public void joinT(boolean stv) {
         try {
+            List<ElemSimple> crosList = null;
+            ArrayList<ElemSimple> elemList = null;
+
+            if (stv == false) { //импосты вне створке
+                elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.IMPOST);
+                crosList = winc.listElem.stream().filter(el
+                        -> el instanceof ElemCross && el.owner instanceof AreaStvorka == false).toList();
+            } else { //импосты в створке
+                elemList = UCom.filter(winc.listElem, Type.STV_SIDE, Type.IMPOST);
+                crosList = winc.listElem.stream().filter(el
+                        -> el instanceof ElemCross && el.owner instanceof AreaStvorka).toList();
+            }
             ArrayList<ElemJoining> listTJoin = new ArrayList<ElemJoining>(); //список соед.
-            ArrayList<ElemSimple> crosList = UCom.filter(winc.listElem, Type.IMPOST, Type.STOIKA);
-            ArrayList<ElemSimple> elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.IMPOST);
 
             //Цикл по импостам
             for (ElemSimple imp : crosList) {
@@ -305,14 +319,156 @@ public class TJoining extends Cal5e {
                 }
             }
         } catch (Exception e) {
-            System.err.println("Error: Joining.join(geom, cross) " + e);
+            System.err.println("Error: TJoining.joinT() " + e);
         }
     }
 
     //F - прилегащее
-    public void joinF() {
+    public void joinF(Geometry frameBox) {
+        try {
+            ArrayList<ElemSimple> elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE, Type.IMPOST, Type.STOIKA, Type.SHTULP);
+            LineSegment segm = new LineSegment();
+            Coordinate coo1[] = frameBox.getGeometryN(0).getCoordinates(); //полигон векторов сторон створки
+            Coordinate coo2[] = frameBox.getGeometryN(0).getCoordinates(); //полигон векторов сторон рамы
+
+            for (int j = 0; j < coo1.length - 1; j++) {
+                final double id1 = coo1[j].z;
+                ElemSimple elemStv = elemList.stream().filter(e -> e.id == id1).findFirst().get();
+                final double id2 = coo2[j].z;
+                ElemSimple elemFrm = elemList.stream().filter(e -> e.id == id2).findFirst().get();
+                if (elemStv != null && elemFrm != null) {
+                    winc.listJoin.add(new ElemJoining(TypeJoin.FLAT, elemStv, elemFrm));
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error: TJoining.joinF() " + e);
+        }
+    }
+
+
+    /**
+     * Получить элемент соединения профилей по координатам точки соединения
+     */
+    public static ElemJoining joinObj(ArrayList<ElemJoining> listJoin, double x, double y) {
         
-    }    
+        for (ElemJoining join : listJoin) {
+            double p[] = join.getXY();
+            if (p[0] == x && p[1] == y) {
+                return join;
+            }
+        }
+        return null;
+    }
+    
+    /**
+     * Получить элемент соединения профилей.
+     *
+     * @param elem - элемент соединения,
+     * @param side - сторона соединения 0-пред.артикул, 1-след.артикл,
+     * 2-прилег.артикл
+     * @return - элемент соединения
+     */
+    public static ElemSimple joinEl(ElemSimple elem, int side) {
+        try {
+            boolean imp = Type.isCross(elem.type);
+            for (ElemJoining join : elem.winc.listJoin) {
+                //Угл.соединение
+                if (imp == false && (side == 0 || side == 1)) {
+                    if (side == 0 && elem.x1() == join.elem1.x2() && elem.y1() == join.elem1.y2()) { //0-пред.артикул
+                        return join.elem1;
+
+                    } else if (side == 1 && elem.x2() == join.elem2.x1() && elem.y2() == join.elem2.y1()) { //1-след.артикл
+                        return join.elem2;
+                    }
+                    //T- соединение левое
+                } else if (imp == true && side == 0 && elem.id == join.elem2.id) {
+                    Coordinate[] line = UGeo.arrCoord(join.elem1.x1(), join.elem1.y1(), join.elem1.x2(), join.elem1.y2());
+                    Coordinate point = new Coordinate(elem.x1(), elem.y1());
+                    if (PointLocation.isOnLine(point, line)) {
+                        return join.elem1;
+                    }
+                    //T- соединение правое
+                } else if (imp == true && side == 1 && elem.id == join.elem1.id) {
+                    Coordinate[] line = UGeo.arrCoord(join.elem2.x1(), join.elem2.y1(), join.elem2.x2(), join.elem2.y2());
+                    Coordinate point = new Coordinate(elem.x2(), elem.y2());
+                    if (PointLocation.isOnLine(point, line)) {
+                        return join.elem2;
+                    }
+                    //Прил.соединение
+                } else if (side == 2 && join.type() == TypeJoin.FLAT) {
+                    if (elem.type == Type.STV_SIDE && elem.equals(join.elem1)) {
+                        return join.elem2;
+                    } else if (elem.equals(join.elem2)) {
+                        return join.elem1;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            String message = "Соединение не найдено для elem.id=" + elem.id + ", side=" + side;
+            System.err.println("Error: ArrayJoin.elem() " + message + " " + e);
+        }
+        if (side != 2) {
+            String message = "Соединение не найдено для elem.id=" + elem.id + ", side=" + side;
+            System.err.println("Неудача:ArrayJoin.elem() " + message);
+        }
+        return null;
+    }
+    
+
+    /**
+     * Получить элемент соединения профилей.
+     *
+     * @param elem - элемент соединения,
+     * @param side - сторона соединения 0-пред.артикул, 1-след.артикл,
+     * 2-прилег.артикл
+     * @return - класс описатель соединения
+     */
+    public static ElemJoining joinObj(ElemSimple elem, int side) {
+        try {
+            boolean imp = Type.isCross(elem.type);
+            for (ElemJoining join : elem.winc.listJoin) {
+                //Угл.соединение
+                if (imp == false && (side == 0 || side == 1)) {
+                    if (side == 0 && elem.x1() == join.elem1.x2() && elem.y1() == join.elem1.y2()) { //0-пред.артикул
+                        return join;
+
+                    } else if (side == 1 && elem.x2() == join.elem2.x1() && elem.y2() == join.elem2.y1()) { //1-след.артикл
+                        return join;
+                    }
+                    //T- соединение левое
+                } else if (imp == true && side == 0 && elem.id == join.elem2.id) {
+                    Coordinate[] line = UGeo.arrCoord(join.elem1.x1(), join.elem1.y1(), join.elem1.x2(), join.elem1.y2());
+                    Coordinate point = new Coordinate(elem.x1(), elem.y1());
+                    if (PointLocation.isOnLine(point, line)) {
+                        return join;
+                    }
+                    //T- соединение правое
+                } else if (imp == true && side == 1 && elem.id == join.elem1.id) {
+                    Coordinate[] line = UGeo.arrCoord(join.elem2.x1(), join.elem2.y1(), join.elem2.x2(), join.elem2.y2());
+                    Coordinate point = new Coordinate(elem.x2(), elem.y2());
+                    if (PointLocation.isOnLine(point, line)) {
+                        return join;
+                    }
+                    //Прил.соединение
+                } else if (side == 2 && join.type() == TypeJoin.FLAT) {
+                    if (elem.type == Type.STV_SIDE && elem.equals(join.elem1)) {
+                        return join;
+                    } else if (elem.equals(join.elem2)) {
+                        return join;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            String message = "Соединение не найдено для elem.id=" + elem.id + ", side=" + side;
+            System.err.println("Error: UCom.join() " + message + " " + e);
+        }
+        if (side != 2) {
+            String message = "Соединение не найдено для elem.id=" + elem.id + ", side=" + side;
+            System.err.println("Неудача:ArrayJoin.join() " + message);
+        }
+        return null;
+    }
+    
 }
 // <editor-fold defaultstate="collapsed" desc="XLAM"> 
 /*public List<Record> varList(ElemJoining elemJoin) {

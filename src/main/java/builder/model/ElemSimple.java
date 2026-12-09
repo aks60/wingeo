@@ -9,9 +9,17 @@ import metadb.enums.Layout;
 import metadb.enums.Type;
 import frames.swing.element.Canvas;
 import java.awt.event.KeyEvent;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import javax.swing.Timer;
+import metadb.domain.eArtikl;
+import metadb.domain.eJoining;
+import metadb.domain.eJoinpar1;
+import metadb.domain.eJoinvar;
+import metadb.enums.TypeJoin;
 import org.locationtech.jts.geom.Coordinate;
+import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.LineSegment;
 
 public abstract class ElemSimple extends Com5t {
@@ -50,8 +58,6 @@ public abstract class ElemSimple extends Com5t {
 
     public abstract void setLocation();
 
-    //public abstract void setPolygonize();
-        
     public abstract void setSpecific();
 
     public abstract void addSpecific(TRecord spcAdd);
@@ -95,7 +101,7 @@ public abstract class ElemSimple extends Com5t {
                 winc.canvas.repaint();
             }
         });
-        
+
         //ÏÅÐÅÌÅÑÒÈËÈ ìûøêîé
         this.winc.mouseDragged.add((evt) -> {
             //Ôèëüòð äâèæóõè îòêë. êîãäà passMask[1] > 1 
@@ -139,7 +145,7 @@ public abstract class ElemSimple extends Com5t {
                 //if (X < 0 || Y < 0) { UGeo.moveGson(winc.gson, Math.abs(dX), Math.abs(dY), winc.scale); }
             }
         });
-        
+
         //ÏÅÐÅÌÅÑÒÈËÈ êëàâîé
         this.winc.keyboardPressed.add((evt) -> {
 
