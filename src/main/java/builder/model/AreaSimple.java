@@ -87,11 +87,7 @@ public class AreaSimple extends Com5t {
     //L - угловое
     public void setJoining() {
         try {
-            if (owner == root) {
-
-            }
             Set<Double> hs = new HashSet<Double>();
-            Coordinate[] cooOwn = this.owner.area.getGeometryN(0).getCoordinates();
             Coordinate[] coo = this.area.getGeometryN(0).getCoordinates();
 
             //÷ыкл по точкам вершин геометрии
