@@ -20,7 +20,11 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import static java.util.stream.Collectors.toList;
+import metadb.domain.eJoining;
+import metadb.domain.eJoinpar1;
+import metadb.domain.eJoinvar;
 import org.locationtech.jts.algorithm.PointLocation;
 import org.locationtech.jts.awt.ShapeWriter;
 import org.locationtech.jts.geom.Coordinate;
@@ -78,6 +82,87 @@ public class AreaSimple extends Com5t {
     }
 
     public void setLocation() {
+    }
+
+    //L - угловое
+    public void setJoining() {
+        try {
+            if (owner == root) {
+
+            }
+            Set<Double> hs = new HashSet<Double>();
+            Coordinate[] cooOwn = this.owner.area.getGeometryN(0).getCoordinates();
+            Coordinate[] coo = this.area.getGeometryN(0).getCoordinates();
+
+            //Цыкл по точкам вершин геометрии
+            for (int index = 1; index < coo.length; ++index) {
+                if (hs.add(coo[index].z)) {
+
+                    boolean b = true;
+                    double elemID1 = coo[index - 1].z;
+                    double elemID2 = coo[index].z;
+                    ElemSimple elem1 = winc.listElem.stream().filter(el -> elemID1 == el.id).findFirst().get();
+                    ElemSimple elem2 = winc.listElem.stream().filter(el -> elemID2 == el.id).findFirst().get();
+                    int artiklID1 = elem1.artiklRec.getInt(eArtikl.id);
+                    int artiklID2 = elem2.artiklRec.getInt(eArtikl.id);
+                    int countJoin = winc.listJoin.size();
+                    ElemJoining elemJoin = new ElemJoining(TypeJoin.ANGL, elem1, elem2);
+
+                    //Цыкл по соединениям
+                    for (dataset.Record joiningRec : winc.connect.joiningLst) {
+                        if (artiklID1 == joiningRec.getInt(eJoining.artikl_id1) && artiklID2 == joiningRec.getInt(eJoining.artikl_id2)) {
+                            //Цыкл по вариантам
+                            for (dataset.Record joinvarRec : winc.connect.joinvarLst) {
+                                if (countJoin == winc.listJoin.size() && joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id)) {
+                                    //Цыкл по параметрам
+                                    for (dataset.Record joinparRec : winc.connect.joinparLst) {
+                                        //Фильтр вариантов
+                                        if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
+                                            b = winc.connect.joiningVar.filter(elemJoin, joinvarRec);
+                                            if (b == false) {
+                                                break;
+                                            }
+                                        }
+                                    }
+                                    if (b == true) {
+                                        elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    //Если неудача ищем зеркальное использование
+                    if (countJoin == winc.listJoin.size()) {
+                        //Цыкл по соединениям
+                        for (dataset.Record joiningRec : winc.connect.joiningLst) {
+                            if (artiklID2 == joiningRec.getInt(eJoining.artikl_id1) && artiklID1 == joiningRec.getInt(eJoining.artikl_id2)) {
+                                //Цыкл по вариантам
+                                for (dataset.Record joinvarRec : winc.connect.joinvarLst) {
+                                    if (countJoin == winc.listJoin.size() && joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id) && joinvarRec.getInt(eJoinvar.mirr) == 1) {
+                                        //Цыкл по параметрам
+                                        for (dataset.Record joinparRec : winc.connect.joinparLst) {
+                                            //Фильтр вариантов
+                                            if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
+                                                b = winc.connect.joiningVar.filter(elemJoin, joinvarRec);
+                                                if (b == false) {
+                                                    break;
+                                                }
+                                            }
+                                        }
+                                        if (b == true) {
+                                            elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    //winc.listJoin.add(elemJoin);
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error: Joining.fast() " + e);
+        }
     }
 
     //Прорисовка размерных линий и точек движения сегментов
