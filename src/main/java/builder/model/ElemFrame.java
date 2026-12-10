@@ -87,17 +87,19 @@ public class ElemFrame extends ElemSimple {
             for (int i = 0; i < cooSh.length - 1; i++) {
                 if (cooSh[i].z == this.id) {
                     ElemJoining elemJoin1 = TJoining.joinObj(winc.listJoin, cooSh[i].x, cooSh[i].y);
-                    ElemJoining elemJoin2 = TJoining.joinObj(winc.listJoin, cooSh[i + 1].x, cooSh[i + 1].y);
-                    LineSegment seg = new LineSegment(this.x1(), this.y1(), this.x2(), this.y2());
+                    ElemJoining elemJoin2 = TJoining.joinObj(winc.listJoin, cooSh[i + 1].x, cooSh[i + 1].y);                 
 
                     if (this.h() != null) { //полигон арки
                         this.area = UGeo.polyCurve(geoShell, geoInner, this.id);
 
                     } else { //полигон рамы
                         double[] xy0 = {0, 0}, xy1 = {0, 0}, xy2 = {0, 0}, xy3 = {0, 0};
+                        LineSegment seg1 = new LineSegment(this.x1(), this.y1(), this.x2(), this.y2());
+                        LineSegment seg2 = seg1.offset(+delta);
+                        
                         if (elemJoin1 != null && elemJoin2 != null) {
 
-                            if (seg.isVertical()) {
+                            if (seg2.isVertical()) {
                                 xy0[0] = cooSh[i].x;
                                 xy0[1] = (elemJoin1.type() == TypeJoin.ANGL) ? cooSh[i].y : cooIn[i].y;
                                 xy1[0] = cooSh[i + 1].x;
@@ -108,7 +110,7 @@ public class ElemFrame extends ElemSimple {
                                 xy3[1] = cooIn[i].y;
                                 this.area = UGeo.newPolygon(xy0[0], xy0[1], xy1[0], xy1[1], xy2[0], xy2[1], xy3[0], xy3[1]);
 
-                            } else if (seg.isHorizontal()) {
+                            } else if (seg2.isHorizontal()) {
                                 xy0[0] = cooSh[i].x;
                                 xy0[1] = cooSh[i].y;
                                 xy1[0] = cooSh[i + 1].x;

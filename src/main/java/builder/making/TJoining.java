@@ -453,36 +453,7 @@ public class TJoining extends Cal5e {
         }
         return null;
     }
-
+//<editor-fold defaultstate="collapsed" desc="XLAM"> 
+    
+//</editor-fold>  
 }
-// <editor-fold defaultstate="collapsed" desc="XLAM"> 
-/*public List<Record> varList(ElemJoining elemJoin) {
-        List<Record> list = new ArrayList<Record>();
-
-        //Record joiningRec = eJoining.find(elemJoin.elem1.artiklRecAn, elemJoin.elem2.artiklRecAn);
-        int id1 = elemJoin.elem1.artiklRecAn.getInt(eArtikl.id);
-        int id2 = elemJoin.elem2.artiklRecAn.getInt(eArtikl.id);
-        Record joiningRec = eJoining.find(id1, id2);
-        //Список вариантов соединения для артикула1 и артикула2
-        List<Record> joinvarList = eJoinvar.filter(joiningRec.getInt(eJoining.id));
-        //Если неудача, ищем в аналоге соединения
-        if (joinvarList.isEmpty() == true && joiningRec.getStr(eJoining.analog).isEmpty() == false) {
-            joiningRec = eJoining.find2(joiningRec.getStr(eJoining.analog));
-            joinvarList = eJoinvar.filter(joiningRec.getInt(eJoining.id));
-        }
-        Collections.sort(joinvarList, (connvar1, connvar2) -> connvar1.getInt(eJoinvar.prio) - connvar2.getInt(eJoinvar.prio));
-
-        //Цикл по вариантам соединения
-        for (Record joinvarRec : joinvarList) {
-            //Если варианты соединения совпали
-            if (elemJoin.type().id == joinvarRec.getInt(eJoinvar.types)) {
-                //ФИЛЬТР вариантов  
-                if (joiningVar.filter(elemJoin, joinvarRec) == true) {
-                    joinvarRec.setNo(eJoinvar.name, joinvarRec.getStr(eJoinvar.name) + " (" + joiningRec.getStr(eJoining.name) + ")");
-                    list.add(joinvarRec);
-                }
-            }
-        }
-        return list;
-    }*/
-    // </editor-fold>  
