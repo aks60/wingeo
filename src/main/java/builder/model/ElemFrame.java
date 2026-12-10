@@ -21,6 +21,7 @@ import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
 import dataset.Record;
 import metadb.enums.TypeJoin;
+import org.locationtech.jts.algorithm.Intersection;
 import org.locationtech.jts.geom.LineSegment;
 
 public class ElemFrame extends ElemSimple {
@@ -87,44 +88,30 @@ public class ElemFrame extends ElemSimple {
             for (int i = 0; i < cooSh.length - 1; i++) {
                 if (cooSh[i].z == this.id) {
                     ElemJoining elemJoin1 = TJoining.joinObj(winc.listJoin, cooSh[i].x, cooSh[i].y);
-                    ElemJoining elemJoin2 = TJoining.joinObj(winc.listJoin, cooSh[i + 1].x, cooSh[i + 1].y);                 
+                    ElemJoining elemJoin2 = TJoining.joinObj(winc.listJoin, cooSh[i + 1].x, cooSh[i + 1].y);
 
                     if (this.h() != null) { //полигон арки
                         this.area = UGeo.polyCurve(geoShell, geoInner, this.id);
 
                     } else { //полигон рамы
-                        double[] xy0 = {0, 0}, xy1 = {0, 0}, xy2 = {0, 0}, xy3 = {0, 0};
-                        LineSegment seg1 = new LineSegment(this.x1(), this.y1(), this.x2(), this.y2());
-                        LineSegment seg2 = seg1.offset(+delta);
-                        
-                        if (elemJoin1 != null && elemJoin2 != null) {
+                        double[] xy0 = {cooSh[i].x, cooSh[i].y}, xy1 = {cooSh[i + 1].x, cooSh[i + 1].y}, xy2 = {cooIn[i + 1].x, cooIn[i + 1].y}, xy3 = {cooIn[i].x, cooIn[i].y};
+                        if (elemJoin1.type() == TypeJoin.ANG1) {
+                            Coordinate c = Intersection.intersection(cooSh[i], cooSh[i + 1], cooIn[i], cooIn[UGeo.getIndex(cooSh.length, i - 1)]);
+                            xy0 = new double[]{c.x, c.y};
 
-                            if (seg2.isVertical()) {
-                                xy0[0] = cooSh[i].x;
-                                xy0[1] = (elemJoin1.type() == TypeJoin.ANGL) ? cooSh[i].y : cooIn[i].y;
-                                xy1[0] = cooSh[i + 1].x;
-                                xy1[1] = (elemJoin2.type() == TypeJoin.ANGL) ? cooSh[i + 1].y : cooIn[i + 1].y;
-                                xy2[0] = cooIn[i + 1].x;
-                                xy2[1] = cooIn[i + 1].y;
-                                xy3[0] = cooIn[i].x;
-                                xy3[1] = cooIn[i].y;
-                                this.area = UGeo.newPolygon(xy0[0], xy0[1], xy1[0], xy1[1], xy2[0], xy2[1], xy3[0], xy3[1]);
-
-                            } else if (seg2.isHorizontal()) {
-                                xy0[0] = cooSh[i].x;
-                                xy0[1] = cooSh[i].y;
-                                xy1[0] = cooSh[i + 1].x;
-                                xy1[1] = cooSh[i + 1].y;
-                                xy2[0] = (elemJoin2.type() == TypeJoin.ANGL) ? cooIn[i + 1].x : cooSh[i + 1].x;
-                                xy2[1] = cooIn[i + 1].y;
-                                xy3[0] = (elemJoin1.type() == TypeJoin.ANGL) ? cooIn[i].x : cooSh[i].x;
-                                xy3[1] = cooIn[i].y;
-                                this.area = UGeo.newPolygon(xy0[0], xy0[1], xy1[0], xy1[1], xy2[0], xy2[1], xy3[0], xy3[1]);
-
-                            } else {
-                                this.area = UGeo.newPolygon(this.x1(), this.y1(), this.x2(), this.y2(), cooIn[i + 1].x, cooIn[i + 1].y, cooIn[i].x, cooIn[i].y);
-                            }
+                        } else if (elemJoin1.type() == TypeJoin.ANG2) {
+                            Coordinate c = Intersection.intersection(cooIn[i], cooIn[i + 1], cooIn[i], cooIn[UGeo.getIndex(cooSh.length, i - 1)]);
+                            xy3 = new double[]{c.x, c.y};
                         }
+                        if (elemJoin2.type() == TypeJoin.ANG1) {
+                            Coordinate c = Intersection.intersection(cooIn[i], cooIn[i + 1], cooSh[i + 1], cooSh[UGeo.getIndex(cooSh.length, i + 2)]);
+                            xy2 = new double[]{c.x, c.y};
+
+                        } else if (elemJoin2.type() == TypeJoin.ANG2) {
+                            Coordinate c = Intersection.intersection(cooSh[i], cooSh[i + 1], cooIn[i + 1], cooIn[UGeo.getIndex(cooIn.length, i + 2)]);
+                            xy1 = new double[]{c.x, c.y};
+                        }
+                        this.area = UGeo.newPolygon(xy0[0], xy0[1], xy1[0], xy1[1], xy2[0], xy2[1], xy3[0], xy3[1]);
                     }
                 }
             }
@@ -170,7 +157,6 @@ public class ElemFrame extends ElemSimple {
             //ElemJoin elemJoin = winc.listJoin.stream().filter(join -> join.type() == TypeJoin.ANG1 && join.elem1);
             //Object param = Par5s.joiningFind(rascRec.getInt(eArtikl.id), owner.artiklRec.getInt(eArtikl.id), 40, "4044");
             //double paramDw = (param != null && param instanceof Double) ? Double.parseDouble(param.toString()) : 0.0;
-
             //Test.init(this.area);
         } catch (Exception e) {
             System.err.println("Error: ElemFrame.setSpecific() " + e);
