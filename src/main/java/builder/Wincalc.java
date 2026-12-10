@@ -269,7 +269,7 @@ public class Wincalc {
             //Location и соединения створок
             UCom.filter(listArea, Type.STVORKA).forEach(e -> e.setLocation());
             UCom.filter(listArea, Type.STVORKA).forEach(e -> connect.joinL(e.area.getGeometryN(0))); //соединения       
-            UCom.filter(listArea, Type.STVORKA).forEach(e -> connect.joinF(e.area.getGeometryN(0))); //соединения       
+            UCom.filter(listArea, Type.STVORKA).forEach(e -> connect.joinF(e)); //соединения       
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.setLocation());
             
             //connect.joinT(true); //соединения 

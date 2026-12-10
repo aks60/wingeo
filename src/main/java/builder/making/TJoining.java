@@ -5,8 +5,8 @@ import metadb.domain.eJoining;
 import java.util.HashMap;
 import java.util.List;
 import builder.Wincalc;
+import builder.model.AreaSimple;
 import builder.model.AreaStvorka;
-import builder.model.Com5t;
 import builder.model.ElemCross;
 import builder.model.ElemJoining;
 import builder.model.ElemSimple;
@@ -230,7 +230,7 @@ public class TJoining extends Cal5e {
                 for (ElemSimple frm : elemList) {
                     if (imp.id != frm.id) {
                         Geometry line = UGeo.newLineString(frm.x1(), frm.y1(), frm.x2(), frm.y2());
-                        
+
                         if (line.intersects(p1)) { //левая сторона
                             joinDb(new ElemJoining(TypeJoin.TIMP, imp, frm, imp.x1(), imp.y1()));
                         }
@@ -246,28 +246,28 @@ public class TJoining extends Cal5e {
     }
 
     //F - прилегащее
-    public void joinF(Geometry frameBox) {
+    public void joinF(AreaSimple areaStv) {
         try {
             ArrayList<ElemSimple> elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE, Type.IMPOST, Type.STOIKA, Type.SHTULP);
-            LineSegment segm = new LineSegment();
-            Coordinate coo1[] = frameBox.getGeometryN(0).getCoordinates(); //полигон векторов сторон створки
-            Coordinate coo2[] = frameBox.getGeometryN(0).getCoordinates(); //полигон векторов сторон рамы
+            Coordinate coo1[] = areaStv.area.getGeometryN(0).getCoordinates(); //полигон векторов сторон створки
+            Coordinate coo2[] = areaStv.area.getGeometryN(3).getCoordinates(); //полигон векторов сторон рамы
 
             for (int j = 0; j < coo1.length - 1; j++) {
                 final double id1 = coo1[j].z;
                 ElemSimple elemStv = elemList.stream().filter(e -> e.id == id1).findFirst().get();
                 final double id2 = coo2[j].z;
                 ElemSimple elemFrm = elemList.stream().filter(e -> e.id == id2).findFirst().get();
-                if (elemStv != null && elemFrm != null) {
-                    joinDb(new ElemJoining(TypeJoin.FLAT, elemStv, elemFrm));
-                }
+                //if (elemStv != null && elemFrm != null) {                    
+                Coordinate c = new LineSegment(elemStv.x1(), elemStv.y1(), elemStv.x2(), elemStv.y2()).pointAlong(0.5);
+                joinDb(new ElemJoining(TypeJoin.FLAT, elemStv, elemFrm, c.x, c.y));
+                //}
             }
         } catch (Exception e) {
             System.err.println("Error: TJoining.joinF() " + e);
         }
     }
 
-    //Назначение типа из базы данных
+    //Назначение типа из конструктива DB
     public void joinDb(ElemJoining elemJoin) {
         try {
             boolean b = true;
