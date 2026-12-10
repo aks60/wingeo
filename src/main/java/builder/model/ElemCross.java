@@ -92,17 +92,20 @@ public class ElemCross extends ElemSimple {
             ElemJoining elemJoin1 = TJoining.joinObj(winc.listJoin, lineImp.getCoordinateN(0).x, lineImp.getCoordinateN(0).y);
             ElemJoining elemJoin2 = TJoining.joinObj(winc.listJoin, lineImp.getCoordinateN(1).x, lineImp.getCoordinateN(1).y);
 
-            //Т-образное
-            if (elemJoin1.type() == TypeJoin.TIMP && elemJoin2.type() == TypeJoin.TIMP) {
-                Polygon areaEnvelope = UGeo.newPolygon(C2[0].x, C2[0].y, C1[0].x, C1[0].y, C1[1].x, C1[1].y, C2[1].x, C2[1].y);
-                this.area = (Polygon) areaEnvelope.intersection(geoFalz); //полигон элемента конструкции
-              //Т-на конус  
+            //TODO Прописать рисунок Т-на конус. Сделать как ElemFrame 
+            if (this.type == Type.IMPOST) {               
+                if (elemJoin1.type() == TypeJoin.TIMP && elemJoin2.type() == TypeJoin.TIMP) {//Т-образное
+                    Polygon areaEnvelope = UGeo.newPolygon(C2[0].x, C2[0].y, C1[0].x, C1[0].y, C1[1].x, C1[1].y, C2[1].x, C2[1].y);
+                    this.area = (Polygon) areaEnvelope.intersection(geoFalz); //полигон элемента конструкции
+                    
+                } else {  //Т-на конус  
+                    Polygon areaEnvelope = UGeo.newPolygon(C2[0].x, C2[0].y, C1[0].x, C1[0].y, C1[1].x, C1[1].y, C2[1].x, C2[1].y);
+                    this.area = (Polygon) areaEnvelope.intersection(geoFalz); //полигон элемента конструкции                
+                }
             } else {
-                //TODO Прописать рисунок Т-на конус  
                 Polygon areaEnvelope = UGeo.newPolygon(C2[0].x, C2[0].y, C1[0].x, C1[0].y, C1[1].x, C1[1].y, C2[1].x, C2[1].y);
-                this.area = (Polygon) areaEnvelope.intersection(geoFalz); //полигон элемента конструкции                
+                this.area = (Polygon) areaEnvelope.intersection(geoFalz); //полигон элемента конструкции 
             }
-
             //Test.init(geoShell, Com5t.gf.createLineString(coo));
         } catch (Exception e) {
             System.err.println("Error: ElemCross.setLocation " + e);
