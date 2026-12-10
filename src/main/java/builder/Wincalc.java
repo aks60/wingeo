@@ -17,9 +17,6 @@ import builder.model.ElemBlinds;
 import builder.model.ElemJoining;
 import builder.model.ElemMosquit;
 import builder.model.UPar;
-import builder.param.ElementDet;
-import builder.param.JoiningDet;
-import builder.param.JoiningVar;
 import builder.script.GsonElem;
 import builder.script.GsonRoot;
 import com.google.gson.GsonBuilder;
@@ -54,9 +51,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import javax.swing.ImageIcon;
-import metadb.domain.eJoining;
-import metadb.domain.eJoinvar;
-import metadb.enums.TypeJoin;
 
 // см. алгоритм git -> 804d27409d
 //TODO сделать выбор цветов на всё окно с учётом 'первый артикул из сист. профилей'
@@ -233,7 +227,7 @@ public class Wincalc {
                     creator(entry.getKey(), entry.getValue());
                 }
 
-                connect = new TJoining(this, 1);
+                connect = new TJoining(this, true);
             }
         } catch (Exception e) {
             System.err.println("Error: Wincalc.creator(*) " + e);
@@ -258,9 +252,11 @@ public class Wincalc {
             connect.prepare(); //фильтр конструктива
             
             root.setLocation();
-            connect.join(root.area.getGeometryN(0));
+            connect.joinL(root.area.getGeometryN(0)); //соединения
+            
+            connect.joinT(false); //соединения 
 
-            //Исключая импосты в створке т.к. ств. ещё не создана
+            //Исключая импосты в створке т.к. ств. ещё не создана         
             for (ElemSimple elem : listElem) {
                 if (elem.owner instanceof AreaStvorka == false) {
                     elem.setLocation();
@@ -272,8 +268,11 @@ public class Wincalc {
 
             //Location и соединения створок
             UCom.filter(listArea, Type.STVORKA).forEach(e -> e.setLocation());
-            UCom.filter(listArea, Type.STVORKA).forEach(e -> connect.join(e.area.getGeometryN(0)));      
+            UCom.filter(listArea, Type.STVORKA).forEach(e -> connect.joinL(e.area.getGeometryN(0))); //соединения       
+            UCom.filter(listArea, Type.STVORKA).forEach(e -> connect.joinF(e)); //соединения       
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.setLocation());
+            
+            //connect.joinT(true); //соединения 
 
             //Стеклопакеты и импосты в створках
             for (ElemSimple elem : listElem) {
@@ -307,10 +306,10 @@ public class Wincalc {
             listElem.forEach(elem -> elem.setSpecific());
 
             //Детали элемента через конструктив попадают в спецификацию через функцию addSpecific();
-            new builder.making.TJoining(this, 0).join(); //соединения
+            new builder.making.TJoining(this, false).join(); //соединения
             new builder.making.TElement(this).elem(); //составы
             new builder.making.TFilling(this).fill(); //заполнения
-            new builder.making.TFurniture(this, 0).furn(); //фурнитура 
+            new builder.making.TFurniture(this, false).furn(); //фурнитура 
             new builder.making.TTariffic(this, norm_otx).calculate(); //тарификация
 
             //Заполним список спецификации

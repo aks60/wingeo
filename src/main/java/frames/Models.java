@@ -103,7 +103,7 @@ public final class Models extends javax.swing.JFrame implements ListenerFrame<Ob
             try {
                 String script = record.getStr(eSysmodel.script);
                 Wincalc iwin2 = new Wincalc(script);
-                TJoining joining = new TJoining(iwin2, 1);//заполним соединения из конструктива
+                TJoining joining = new TJoining(iwin2, true);//заполним соединения из конструктива
                 joining.join();
                 iwin2.imageIcon = Canvas.createIcon(iwin2, 68);
                 record.add(iwin2);

@@ -1,6 +1,7 @@
 package builder.model;
 
 import builder.Wincalc;
+import builder.making.TJoining;
 import builder.making.TRecord;
 import builder.script.GsonElem;
 import common.UCom;
@@ -13,8 +14,8 @@ import metadb.enums.TypeArt;
 import metadb.enums.TypeJoin;
 import metadb.enums.UseSide;
 import java.awt.Shape;
+import java.util.ArrayList;
 import java.util.List;
-import org.locationtech.jts.algorithm.PointLocation;
 import org.locationtech.jts.awt.ShapeWriter;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
@@ -68,10 +69,10 @@ public class ElemCross extends ElemSimple {
             List<Geometry> geoSplit = UGeo.splitPolygon((Polygon) geoShell.copy(), segmImp);
 
             owner.childs.get(0).area = (Polygon) geoSplit.get(0);
-            owner.childs.get(2).area = (Polygon) geoSplit.get(1);
+            owner.childs.get(2).area = (Polygon) geoSplit.get(2);
 
             //Если изменились координаты
-            LineString lineImp = (LineString) geoSplit.get(2);
+            LineString lineImp = (LineString) geoSplit.get(1);
             if (segmImp.toGeometry(gf).equals(lineImp) == false) {
                 this.x1(lineImp.getCoordinateN(0).x);
                 this.y1(lineImp.getCoordinateN(0).y);
@@ -88,9 +89,19 @@ public class ElemCross extends ElemSimple {
             Coordinate C1[] = UGeo.crossGeoOfLine(areaCanvas, offsetSegment[0]);
             Coordinate C2[] = UGeo.crossGeoOfLine(areaCanvas, offsetSegment[1]);
 
-            //Ареа импоста, обрезаем areaPadding 
-            Polygon areaEnvelope = UGeo.newPolygon(C2[0].x, C2[0].y, C1[0].x, C1[0].y, C1[1].x, C1[1].y, C2[1].x, C2[1].y);
-            this.area = (Polygon) areaEnvelope.intersection(geoFalz); //полигон элемента конструкции
+            ElemJoining elemJoin1 = TJoining.joinObj(winc.listJoin, lineImp.getCoordinateN(0).x, lineImp.getCoordinateN(0).y);
+            ElemJoining elemJoin2 = TJoining.joinObj(winc.listJoin, lineImp.getCoordinateN(1).x, lineImp.getCoordinateN(1).y);
+
+            //Т-образное
+            if (elemJoin1.type() == TypeJoin.TIMP && elemJoin2.type() == TypeJoin.TIMP) {
+                Polygon areaEnvelope = UGeo.newPolygon(C2[0].x, C2[0].y, C1[0].x, C1[0].y, C1[1].x, C1[1].y, C2[1].x, C2[1].y);
+                this.area = (Polygon) areaEnvelope.intersection(geoFalz); //полигон элемента конструкции
+              //Т-на конус  
+            } else {
+                //TODO Прописать рисунок Т-на конус  
+                Polygon areaEnvelope = UGeo.newPolygon(C2[0].x, C2[0].y, C1[0].x, C1[0].y, C1[1].x, C1[1].y, C2[1].x, C2[1].y);
+                this.area = (Polygon) areaEnvelope.intersection(geoFalz); //полигон элемента конструкции                
+            }
 
             //Test.init(geoShell, Com5t.gf.createLineString(coo));
         } catch (Exception e) {
@@ -127,7 +138,7 @@ public class ElemCross extends ElemSimple {
             } else if (type == Type.SHTULP || type == Type.STOIKA) {
                 //Geometry geoShell = owner.area.getGeometryN(0);
                 //Coordinate coo[] = this.area.getGeometryN(0).getCoordinates();
-                
+
                 spcRec.width = length();
             }
 

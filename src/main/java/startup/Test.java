@@ -109,7 +109,6 @@ public class Test {
             //random();
             //geom();             
             //printJSO(eSyssize.up);
-
         } catch (Exception e) {
             System.err.println("TEST-MAIN: " + e);
         }
@@ -149,7 +148,12 @@ public class Test {
         frame.pack();
         frame.setVisible(true);
     }
-
+    
+    public static void init(Geometry... p) {
+        Test t = new Test();
+        t.mpol(p);
+    }
+    
     public void mpol(Geometry... p) {
         Polygon poly[] = new Polygon[p.length];
         for (int i = 0; i < p.length; ++i) {
