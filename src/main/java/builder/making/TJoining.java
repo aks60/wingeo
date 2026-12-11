@@ -91,9 +91,6 @@ public class TJoining extends Cal5e {
 
                 ElemSimple joinElem1 = elemJoin.elem1;
                 ElemSimple joinElem2 = elemJoin.elem2;
-                //if (shortPass == 2 && (joinElem1.type != Type.STV_SIDE && joinElem2.type != Type.STV_SIDE)) {
-                //    continue;
-                //}
 
                 int id1 = joinElem1.artiklRecAn.getInt(eArtikl.id);
                 int id2 = joinElem2.artiklRecAn.getInt(eArtikl.id);
@@ -101,8 +98,6 @@ public class TJoining extends Cal5e {
                 Record joiningRec2 = null;
 
                 //Список вариантов соединения для артикула1 и артикула2
-                //final int ID = joiningRec1.getInt(eJoining.id);
-                //List<Record> joinvar2List = joinvarList.stream().filter(rec -> ID == rec.getInt(eJoining.id)).toList();
                 List<Record> joinvarList = eJoinvar.filter(joiningRec1.getInt(eJoining.id));
 
                 //Если неудача, ищем в аналоге соединения
@@ -110,8 +105,8 @@ public class TJoining extends Cal5e {
                     joiningRec2 = eJoining.find2(joiningRec1.getStr(eJoining.analog));
                     joinvarList = eJoinvar.filter(joiningRec2.getInt(eJoining.id));
                 }
-                //Если неудача то ищем зеркальность (только для дверей)
-                if (winc.root.type == Type.DOOR && joinvarList.isEmpty()) {
+                //Если неудача то ищем зеркальность
+                if (joinvarList.isEmpty()) {
                     joiningRec1 = eJoining.find(id2, id1);
                     joinvarList = eJoinvar.filter(joiningRec1.getInt(eJoining.id));
                 }
@@ -144,7 +139,7 @@ public class TJoining extends Cal5e {
                             }
 
                             //Сохраним подхоящий вариант соединения из таблиц bd                           
-                            elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
+                            elemJoin.property(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)), joinvarRec.getInt(eJoinvar.mirr) == 1);
                             elemJoin.joiningRec = joiningRec1;
                             elemJoin.joinvarRec = joinvarRec;
 
@@ -293,7 +288,7 @@ public class TJoining extends Cal5e {
                                 }
                             }
                             if (b == true) {
-                                elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
+                                elemJoin.property(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)), false);
                             }
                         }
                     }
@@ -306,7 +301,8 @@ public class TJoining extends Cal5e {
                     if (artiklID2 == joiningRec.getInt(eJoining.artikl_id1) && artiklID1 == joiningRec.getInt(eJoining.artikl_id2)) {
                         //Цыкл по вариантам
                         for (Record joinvarRec : joinvarLst) {
-                            if (countJoin == winc.listJoin.size() && joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id) && joinvarRec.getInt(eJoinvar.mirr) == 1) {
+                            if (countJoin == winc.listJoin.size() && joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id) 
+                                    && joinvarRec.getInt(eJoinvar.mirr) == 1) {
                                 //Цыкл по параметрам
                                 for (Record joinparRec : joinparLst) {
                                     //Фильтр вариантов
@@ -318,7 +314,7 @@ public class TJoining extends Cal5e {
                                     }
                                 }
                                 if (b == true) {
-                                    elemJoin.type(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)));
+                                    elemJoin.property(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)), true);
                                 }
                             }
                         }

@@ -100,7 +100,7 @@ public class ElemFrame extends ElemSimple {
                             xy0 = new double[]{c.x, c.y};
 
                         } else if (elemJoin1.type() == TypeJoin.ANG2) {
-                            Coordinate c = Intersection.intersection(cooIn[i], cooIn[i + 1], cooIn[i], cooIn[UGeo.getIndex(cooSh.length, i - 1)]);
+                            Coordinate c = Intersection.intersection(cooIn[i], cooIn[i + 1], cooSh[UGeo.getIndex(cooSh.length, i - 1)], cooSh[i]);
                             xy3 = new double[]{c.x, c.y};
                         }
                         if (elemJoin2.type() == TypeJoin.ANG1) {

@@ -20,6 +20,7 @@ public class ElemJoining {
     public Record joinvarRec = eJoinvar.up.newRecord(Query.SEL); //для рассчёта тарификации    
     private double[] XY = {0, 0}; //точка соединения
     private TypeJoin type = TypeJoin.NONE;      //тип соединения (то что пишет )
+    public boolean reflect = false; //зеркальность
     public int vid = 0; //вид соединения ("0-Простое L-обр", "1-Крестовое †-обр") или ("0-Простое T-обр", "1-Крестовое †-обр", "2-Сложное Y-обр)
     public ElemSimple elem1 = null;  //элемент соединения 1
     public ElemSimple elem2 = null;  //элемент соединения 2
@@ -36,19 +37,24 @@ public class ElemJoining {
         }
     }
 
+//    public ElemJoining(boolean reflect, ElemSimple elem1, ElemSimple elem2) {
+//        this(elem1, elem2);
+//        this.reflect = reflect;
+//    }
+
     public ElemJoining(TypeJoin type, ElemSimple elem1, ElemSimple elem2) {
         this(elem1, elem2);
         this.type = type; //угол варианта вычисл. динамически см. type();         
     }
-    
+
     public ElemJoining(TypeJoin type, ElemSimple elem1, ElemSimple elem2, double x, double y) {
         this.elem1 = elem1;
         this.elem2 = elem2;
         this.type = type; //угол варианта вычисл. динамически см. type();
         this.XY[0] = x;
-        this.XY[1] = y; 
+        this.XY[1] = y;
     }
-    
+
     public void addSpecific(TRecord spcAdd) { //добавление спесификаций зависимых элементов
         try {
             if (spcAdd.artiklRec.getStr(eArtikl.code).substring(0, 1).equals("@")) {
@@ -106,35 +112,42 @@ public class ElemJoining {
     //Точка соединения
     public double[] getXY() {
         return XY;
-//        return new double[]{elem1.x2(), elem1.y2()};
     }
 
     //Тип соединения
     public TypeJoin type() {
-        if (type == TypeJoin.ANGL) {
-            int lev1 = elem1.artiklRec.getInt(eArtikl.level1);
-            int lev2 = elem2.artiklRec.getInt(eArtikl.level2);
-
-            if ((lev1 == 1 && (lev2 == 1 || lev2 == 2)) == false) {
-                double ang1 = UGeo.anglHor(elem1.x1(), elem1.y1(), elem1.x2(), elem1.y2());
-                double ang2 = UGeo.anglHor(elem2.x1(), elem2.y1(), elem2.x2(), elem2.y2());
-
-                if ((ang1 == -90 && ang2 == 180) || (ang1 == 90 && ang2 == 0)) {
-                    return TypeJoin.ANG1;
-
-                } else if ((ang1 == 0 && ang2 == -90) || (ang1 == 180 && ang2 == 90)) {
-                    return TypeJoin.ANG2;
-                } else {
-                    return TypeJoin.ANGL;
-                }
-            }
+        if(type == TypeJoin.ANG1 && reflect == true) {
+            return TypeJoin.ANG2;
+        } else if(type == TypeJoin.ANG2 && reflect == true) {
+           return TypeJoin.ANG1; 
+        } else {
+            return type;
         }
-        return type;
+//        if (type == TypeJoin.ANGL) {
+//            int lev1 = elem1.artiklRec.getInt(eArtikl.level1);
+//            int lev2 = elem2.artiklRec.getInt(eArtikl.level2);
+//
+//            if ((lev1 == 1 && (lev2 == 1 || lev2 == 2)) == false) {
+//                double ang1 = UGeo.anglHor(elem1.x1(), elem1.y1(), elem1.x2(), elem1.y2());
+//                double ang2 = UGeo.anglHor(elem2.x1(), elem2.y1(), elem2.x2(), elem2.y2());
+//
+//                if ((ang1 == -90 && ang2 == 180) || (ang1 == 90 && ang2 == 0)) {
+//                    return TypeJoin.ANG1;
+//
+//                } else if ((ang1 == 0 && ang2 == -90) || (ang1 == 180 && ang2 == 90)) {
+//                    return TypeJoin.ANG2;
+//                } else {
+//                    return TypeJoin.ANGL;
+//                }
+//            }
+//        }
+//        return type;
     }
 
     //Тип соединения
-    public void type(TypeJoin v) {
+    public void property(TypeJoin v, boolean reflect) {
         this.type = v;
+        this.reflect = reflect;
     }
 
     //Угол неориентированный между профилями
