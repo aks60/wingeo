@@ -27,11 +27,10 @@ import org.locationtech.jts.geom.util.AffineTransformation;
 import java.util.Map;
 import java.util.Set;
 import dataset.Record;
-import java.util.Collection;
-import org.locationtech.jts.geom.GeometryFactory;
+import java.io.Writer;
 import org.locationtech.jts.geom.LinearRing;
-import org.locationtech.jts.index.strtree.STRtree;
-import org.locationtech.jts.operation.polygonize.Polygonizer;
+import org.locationtech.jts.geom.PrecisionModel;
+import org.locationtech.jts.io.WKTWriter;
 
 /**
  * Утилиты JTS
@@ -487,6 +486,10 @@ public class UGeo {
         return Com5t.gf.createPolygon(list.toArray(new Coordinate[0]));
     }
 
+    public static Polygon newPolygon(Coordinate... c) {      
+        return Com5t.gf.createPolygon(c);
+    }
+
     public static LineSegment getSegment(Geometry poly, int index) {
         poly = poly.getGeometryN(0);
         Coordinate[] coo = Arrays.copyOf(poly.getCoordinates(), poly.getNumPoints() - 1);
@@ -631,14 +634,18 @@ public class UGeo {
                 (int) (y2 - arrowLen * Math.sin(angle + Math.toRadians(30))));
     }
 // <editor-fold defaultstate="collapsed" desc="PRINT">    
-    
+
     public static void PRINT(Geometry g) {
-        Coordinate coo[] = g.getCoordinates();
-        List<String> list = new ArrayList<String>();
-        for (int i = 0; i < coo.length; i++) {
-            list.add("{" + UCom.format(coo[i].x, 2) + " " + UCom.format(coo[i].y, 2) + " " + UCom.format(coo[i].z, 2) + "}");
-        }
-        System.out.println(list);
+        WKTWriter writer = new WKTWriter();
+        writer.setPrecisionModel(new PrecisionModel(10));
+        System.out.println(writer.write(g));
+
+//        Coordinate coo[] = g.getCoordinates();
+//        List<String> list = new ArrayList<String>();
+//        for (int i = 0; i < coo.length; i++) {
+//            list.add("{" + UCom.format(coo[i].x, 2) + " " + UCom.format(coo[i].y, 2) + " " + UCom.format(coo[i].z, 2) + "}");
+//        }
+//        System.out.println(list);
     }
 
     public static void PRINT(Coordinate... coo) {
@@ -655,6 +662,6 @@ public class UGeo {
             list.add("{" + UCom.format(coo.getValue().x, 2) + " " + UCom.format(coo.getValue().y, 2) + " " + UCom.format(coo.getValue().z, 2) + "}");
         }
         System.out.println(list);
-    }    
+    }
 // </editor-fold>   
 }
