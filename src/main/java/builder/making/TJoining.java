@@ -213,8 +213,8 @@ public class TJoining extends Cal5e {
             ArrayList<ElemSimple> elemList = (stv == false)
                     ? UCom.filter(winc.listElem, Type.BOX_SIDE, Type.IMPOST) : UCom.filter(winc.listElem, Type.STV_SIDE, Type.IMPOST);
             List<ElemSimple> crosList = (stv == false)
-                    ? elemList.stream().filter(el -> el instanceof ElemCross && el.owner instanceof AreaStvorka == false).toList()
-                    : elemList.stream().filter(el -> el instanceof ElemCross && el.owner instanceof AreaStvorka).toList();
+                    ? elemList.stream().filter(el -> el.type == Type.IMPOST && el.owner instanceof AreaStvorka == false).toList()
+                    : elemList.stream().filter(el -> el.type == Type.IMPOST && el.owner instanceof AreaStvorka == true).toList();
 
             //Цикл по импостам
             for (ElemSimple imp : crosList) {
@@ -342,14 +342,8 @@ public class TJoining extends Cal5e {
         return null;
     }
 
-    /**
-     * Получить элемент соединения профилей.
-     *
-     * @param elem - элемент соединения,
-     * @param side - сторона соединения 0-пред.артикул, 1-след.артикл,
-     * 2-прилег.артикл
-     * @return - элемент соединения
-     */
+    //Получить элемент соединения профилей.
+    //0-пред.артикул, 1-след.артикл,2-прилег.артикл
     public static ElemSimple joinEl(ElemSimple elem, int side) {
         try {
             boolean imp = Type.isCross(elem.type);
@@ -396,16 +390,11 @@ public class TJoining extends Cal5e {
         return null;
     }
 
-    /**
-     * Получить элемент соединения профилей.
-     *
-     * @param elem - элемент соединения,
-     * @param side - сторона соединения 0-пред.артикул, 1-след.артикл,
-     * 2-прилег.артикл
-     * @return - класс описатель соединения
-     */
+    //Получить элемент соединения профилей.
+    //0-пред.артикул, 1-след.артикл,2-прилег.артикл
     public static ElemJoining joinObj(ElemSimple elem, int side) {
         try {
+            elem.winc.listJoin.forEach(el -> System.out.println(el.elem1.id));
             boolean imp = Type.isCross(elem.type);
             for (ElemJoining join : elem.winc.listJoin) {
                 //Угл.соединение
