@@ -265,7 +265,7 @@ public class TJoining extends Cal5e {
     //Назначение типа из конструктива DB
     public void joinDb(ElemJoining elemJoin) {
         try {
-            boolean b = true;
+            boolean b = false;
             winc.listJoin.add(elemJoin);
             int artiklID1 = elemJoin.elem1.artiklRec.getInt(eArtikl.id);
             int artiklID2 = elemJoin.elem2.artiklRec.getInt(eArtikl.id);
@@ -274,6 +274,7 @@ public class TJoining extends Cal5e {
             //Цыкл по соединениям
             for (Record joiningRec : joiningLst) {
                 if (artiklID1 == joiningRec.getInt(eJoining.artikl_id1) && artiklID2 == joiningRec.getInt(eJoining.artikl_id2)) {
+                    out1:
                     //Цыкл по вариантам
                     for (Record joinvarRec : joinvarLst) {
                         if (countJoin == winc.listJoin.size() && joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id)) {
@@ -283,7 +284,7 @@ public class TJoining extends Cal5e {
                                 if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
                                     b = joiningVar.filter(elemJoin, joinvarRec);
                                     if (b == false) {
-                                        break;
+                                        break out1;
                                     }
                                 }
                             }
@@ -299,6 +300,7 @@ public class TJoining extends Cal5e {
                 //Цыкл по соединениям
                 for (Record joiningRec : joiningLst) {
                     if (artiklID2 == joiningRec.getInt(eJoining.artikl_id1) && artiklID1 == joiningRec.getInt(eJoining.artikl_id2)) {
+                        out2:
                         //Цыкл по вариантам
                         for (Record joinvarRec : joinvarLst) {
                             if (countJoin == winc.listJoin.size() && joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id) 
@@ -309,7 +311,7 @@ public class TJoining extends Cal5e {
                                     if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
                                         b = joiningVar.filter(elemJoin, joinvarRec);
                                         if (b == false) {
-                                            break;
+                                            break out2;
                                         }
                                     }
                                 }
