@@ -56,12 +56,14 @@ import javax.swing.ImageIcon;
 //TODO сделать выбор цветов на всё окно с учётом 'первый артикул из сист. профилей'
 public class Wincalc {
 
+    public int test = 0;
     public Integer nuni = 0; //код системы  
     public double nppID = 0; //для генерации ключа в спецификации
     public Record syssizRec = null; //система константт
     public double cost1 = 0; //стоимость без скидки
     public double cost2 = 0; //стоимость со скидкой
     public double weight = 0; //масса конструкции  
+    public boolean movePoint = false; //флаг перемещение по канве
     public BufferedImage bufferImg = null;  //образ рисунка
     public ImageIcon imageIcon = null; //рисунок конструкции
     public Graphics2D gc2d = null; //графический контекст рисунка  
@@ -272,7 +274,7 @@ public class Wincalc {
             UCom.filter(listArea, Type.STVORKA).forEach(e -> connect.joinF(e)); //соединения       
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.setLocation());
             
-            //connect.joinT(true); //соединения 
+            connect.joinT(true); //соединения 
 
             //Стеклопакеты и импосты в створках
             for (ElemSimple elem : listElem) {
