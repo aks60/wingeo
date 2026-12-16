@@ -130,11 +130,13 @@ public class Wincalc {
 
             parametr(gson.param); //параметры техн. + менеджера
 
-            creator(root, gson); //элементы конструкции
+            creator(root, gson); //элементы 
 
-            artikle(); //артиклы конструкции
+            artikle(); //артиклы 
 
-            location(); //координаты конструкции 
+            location(); //координаты  
+            
+            joining(); //соединения  
 
         } catch (JsonSyntaxException e) {
             System.err.println("Error: Wincalc.build()");
@@ -249,13 +251,7 @@ public class Wincalc {
     //Кальк.коорд. элементов конструкции
     public void location() {
         try {
-            listJoin.clear(); //обнулим соединения
-            connect.prepare(); //фильтр конструктива
-            
             root.setLocation();
-            //connect.joinL(root.area.getGeometryN(0)); //соединения
-            
-            //connect.joinT(false); //соединения 
 
             //Исключая импосты в створке т.к. ств. ещё не создана         
             for (ElemSimple elem : listElem) {
@@ -263,17 +259,11 @@ public class Wincalc {
                     elem.setLocation();
                 }
             }
-            //Инициализация створок
+            //Створки
             UCom.filter(listArea, Type.STVORKA).forEach(e -> ((AreaStvorka) e).initStvorka());
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.initArtikle());
-
-            //Location и соединения створок
-            UCom.filter(listArea, Type.STVORKA).forEach(e -> e.setLocation());
-            //UCom.filter(listArea, Type.STVORKA).forEach(e -> connect.joinL(e.area.getGeometryN(0))); //соединения       
-            //UCom.filter(listArea, Type.STVORKA).forEach(e -> connect.joinF(e)); //соединения       
+            UCom.filter(listArea, Type.STVORKA).forEach(e -> e.setLocation());    
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.setLocation());
-            
-            //connect.joinT(true); //соединения 
 
             //Стеклопакеты и импосты в створках
             for (ElemSimple elem : listElem) {
@@ -283,19 +273,26 @@ public class Wincalc {
                     elem.setLocation();
                 }
             }
-            
-            //listJoin.clear();
-            //connect.joinAll();
-            //listElem.forEach(el -> el.setJoining());
-            
-            
-            
         } catch (Exception e) {
             System.err.println("Error: Wincalc.location() " + e);
             throw e;
         }
     }
 
+    //Соединения
+    public void joining() {
+        try {     
+            listJoin.clear();
+            connect.prepare(); //фильтр конструктива
+            connect.joinAll();
+            listElem.forEach(el -> el.setJoining());
+ 
+        } catch (Exception e) {
+            System.err.println("Error: Wincalc.joining() " + e);
+            throw e;
+        }        
+    }
+    
     //Спецификация и тарификация 
     public void specific(boolean norm_otx) {
         int projectID = Integer.valueOf(eProp.projectID.getProp());

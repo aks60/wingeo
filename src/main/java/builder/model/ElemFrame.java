@@ -22,7 +22,7 @@ import org.locationtech.jts.geom.Geometry;
 import dataset.Record;
 import metadb.enums.TypeJoin;
 import org.locationtech.jts.algorithm.Intersection;
-import org.locationtech.jts.geom.LineSegment;
+import startup.Test;
 
 public class ElemFrame extends ElemSimple {
 
@@ -87,13 +87,13 @@ public class ElemFrame extends ElemSimple {
 
             for (int i = 0; i < cooSh.length - 1; i++) {
                 if (cooSh[i].z == this.id) {
-                    
+
                     if (this.h() != null) { //полигон арки
                         this.area = UGeo.polyCurve(geoShell, geoInner, this.id);
 
                     } else { //полигон рамы
-                        double[] xy0 = {cooSh[i].x, cooSh[i].y}, xy1 = {cooSh[i + 1].x, cooSh[i + 1].y}, xy2 = {cooIn[i + 1].x, cooIn[i + 1].y}, xy3 = {cooIn[i].x, cooIn[i].y};
-                        this.area = UGeo.newPolygon(xy0[0], xy0[1], xy1[0], xy1[1], xy2[0], xy2[1], xy3[0], xy3[1]);
+                        this.area = UGeo.newPolygon(cooSh[i].x, cooSh[i].y, cooSh[i + 1].x,
+                                cooSh[i + 1].y, cooIn[i + 1].x, cooIn[i + 1].y, cooIn[i].x, cooIn[i].y);
                     }
                 }
             }
@@ -103,7 +103,7 @@ public class ElemFrame extends ElemSimple {
             System.err.println("Error: ElemFrame.setLocation- " + e);
         }
     }
-    
+
     //Рассчёт полигона стороны рамы
     @Override
     public void setJoining() {
@@ -116,28 +116,24 @@ public class ElemFrame extends ElemSimple {
                     ElemJoining elemJoin1 = TJoining.findJoin(winc.listJoin, cooSh[i].x, cooSh[i].y);
                     ElemJoining elemJoin2 = TJoining.findJoin(winc.listJoin, cooSh[i + 1].x, cooSh[i + 1].y);
 
-                    if (this.h() != null) { //полигон арки
-                        this.area = UGeo.polyCurve(geoShell, geoInner, this.id);
-
-                    } else { //полигон рамы
-                        double[] xy0 = {cooSh[i].x, cooSh[i].y}, xy1 = {cooSh[i + 1].x, cooSh[i + 1].y}, xy2 = {cooIn[i + 1].x, cooIn[i + 1].y}, xy3 = {cooIn[i].x, cooIn[i].y};
+                    //L - соединение
+                    if (elemJoin1.type() != TypeJoin.ANGL || elemJoin2.type() != TypeJoin.ANGL) {
+                        Coordinate c0 = cooSh[i], c1 = cooSh[i + 1], c2 = cooIn[i + 1], c3 = cooIn[i];
+                        
                         if (elemJoin1.type() == TypeJoin.ANG1) {
-                            Coordinate c = Intersection.intersection(cooSh[i], cooSh[i + 1], cooIn[i], cooIn[UGeo.getIndex(cooSh.length, i - 1)]);
-                            xy0 = new double[]{c.x, c.y};
+                            c0 = Intersection.intersection(cooSh[i], cooSh[i + 1], cooIn[i], cooIn[UGeo.getIndex(cooSh.length, i - 1)]);
 
                         } else if (elemJoin1.type() == TypeJoin.ANG2) {
-                            Coordinate c = Intersection.intersection(cooIn[i], cooIn[i + 1], cooSh[UGeo.getIndex(cooSh.length, i - 1)], cooSh[i]);
-                            xy3 = new double[]{c.x, c.y};
+                            c3 = Intersection.intersection(cooIn[i], cooIn[i + 1], cooSh[UGeo.getIndex(cooSh.length, i - 1)], cooSh[i]);
                         }
                         if (elemJoin2.type() == TypeJoin.ANG1) {
-                            Coordinate c = Intersection.intersection(cooIn[i], cooIn[i + 1], cooSh[i + 1], cooSh[UGeo.getIndex(cooSh.length, i + 2)]);
-                            xy2 = new double[]{c.x, c.y};
+                            c2 = Intersection.intersection(cooIn[i], cooIn[i + 1], cooSh[i + 1], cooSh[UGeo.getIndex(cooSh.length, i + 2)]);
 
                         } else if (elemJoin2.type() == TypeJoin.ANG2) {
-                            Coordinate c = Intersection.intersection(cooSh[i], cooSh[i + 1], cooIn[i + 1], cooIn[UGeo.getIndex(cooIn.length, i + 2)]);
-                            xy1 = new double[]{c.x, c.y};
+                            c1 = Intersection.intersection(cooSh[i], cooSh[i + 1], cooIn[i + 1], cooIn[UGeo.getIndex(cooIn.length, i + 2)]);
                         }
-                        this.area = UGeo.newPolygon(xy0[0], xy0[1], xy1[0], xy1[1], xy2[0], xy2[1], xy3[0], xy3[1]);
+                        this.area = UGeo.newPolygon(c0, c1, c2, c3, c0);
+                        Test.init(this.area);
                     }
                 }
             }
@@ -147,7 +143,7 @@ public class ElemFrame extends ElemSimple {
             System.err.println("Error: ElemFrame.setLocation- " + e);
         }
     }
-    
+
     //Главная спецификация
     @Override
     public void setSpecific() {  //добавление основной спецификации

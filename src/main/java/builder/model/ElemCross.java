@@ -93,87 +93,49 @@ public class ElemCross extends ElemSimple {
             Coordinate C1[] = UGeo.crossGeoOfLine(areaCanvas, offsetSegment[0]);
             Coordinate C2[] = UGeo.crossGeoOfLine(areaCanvas, offsetSegment[1]);
 
-            Polygon areaEnvelope = UGeo.newPolygon(C2[0].x, C2[0].y, C1[0].x, C1[0].y, C1[1].x, C1[1].y, C2[1].x, C2[1].y);
+            Polygon areaEnvelope = UGeo.newPolygon(C2[0], C1[0], C1[1], C2[1], C2[0]);
             this.area = (Polygon) areaEnvelope.intersection(geoFalz); //полигон элемента конструкции 
+            this.area.normalize();
 
             //Test.init(geoShell, Com5t.gf.createLineString(coo));
         } catch (Exception e) {
             System.err.println("Error: ElemCross.setLocation " + e);
         }
     }
+
     @Override
     public void setJoining() {
         try {
-            Geometry geoShell = owner.area.getGeometryN(0);
-            Geometry geoFalz = owner.area.getGeometryN(2);
-
-            //Пилим полигон импостом или штульпом
-            LineSegment segmImp = new LineSegment(new Coordinate(this.x1(), this.y1(), this.id), new Coordinate(this.x2(), this.y2(), this.id));
-            List<Geometry> geoSplit = UGeo.splitPolygon((Polygon) geoShell.copy(), segmImp);
-
-            owner.childs.get(0).area = (Polygon) geoSplit.get(0);
-            owner.childs.get(2).area = (Polygon) geoSplit.get(2);
-
-            //Если изменились координаты
-            LineString lineImp = (LineString) geoSplit.get(1);
-            if (segmImp.toGeometry(gf).equals(lineImp) == false) {
-                this.x1(lineImp.getCoordinateN(0).x);
-                this.y1(lineImp.getCoordinateN(0).y);
-                this.x2(lineImp.getCoordinateN(1).x);
-                this.y2(lineImp.getCoordinateN(1).y);
-            }
-
-            //Левый и правый сегмент вдоль импоста
-            double delta = this.artiklRec.getDbl(eArtikl.height) - this.artiklRec.getDbl(eArtikl.size_centr); //ширина
-            LineSegment offsetSegment[] = {segmImp.offset(+delta), segmImp.offset(-delta)};
-
-            //Точки пересечения канвы сегментами импоста
-            Polygon areaCanvas = UGeo.newPolygon(0, 0, 0, 10000, 10000, 10000, 10000, 0);
-            Coordinate C1[] = UGeo.crossGeoOfLine(areaCanvas, offsetSegment[0]);
-            Coordinate C2[] = UGeo.crossGeoOfLine(areaCanvas, offsetSegment[1]);
-
-            ElemJoining elemJoin1 = TJoining.findJoin(winc.listJoin, lineImp.getCoordinateN(0).x, lineImp.getCoordinateN(0).y);
-            ElemJoining elemJoin2 = TJoining.findJoin(winc.listJoin, lineImp.getCoordinateN(1).x, lineImp.getCoordinateN(1).y);
+            ElemJoining elemJoin1 = TJoining.findJoin(winc.listJoin, this.x1(), this.y1());
+            ElemJoining elemJoin2 = TJoining.findJoin(winc.listJoin, this.x2(), this.y2());
 
             if (this.type == Type.IMPOST) {
-                if (elemJoin1.type() == TypeJoin.TIMP && elemJoin2.type() == TypeJoin.TIMP) {//Т-образное
-                    Polygon areaEnvelope = UGeo.newPolygon(C1[1], C1[0], C2[0], C2[1], C1[1]);
-                    this.area = (Polygon) areaEnvelope.intersection(geoFalz); //полигон элемента конструкции
-
-                } else {  //Т-на конус 
-                    Polygon areaEnvelope = UGeo.newPolygon(C1[1], C1[0], C2[0], C2[1], C1[1]);
-                    Polygon envPolygon = (Polygon) areaEnvelope.intersection(geoFalz); //полигон элемента конструкции 
-                    envPolygon.normalize();
-                    Coordinate[] c = envPolygon.getCoordinates();
-                    if (envPolygon.getEnvelopeInternal().getWidth() < envPolygon.getEnvelopeInternal().getHeight()) {
-                        Coordinate c0 = new LineSegment(c[0], c[1]).pointAlong(0.96);
-                        Coordinate c1 = new LineSegment(c[2], c[3]).pointAlong(0.04);
-                        Coordinate c2 = new LineSegment(c[0], c[1]).pointAlong(0.04);
+                if (elemJoin1.type() == TypeJoin.TCON && elemJoin2.type() == TypeJoin.TCON) { //Т-на конус 
+                    Coordinate p1 = new Coordinate(this.x1(), this.y1());
+                    Coordinate p2 = new Coordinate(this.x2(), this.y2());
+                    Coordinate[] c = this.area.getCoordinates();
+                    
+                    if (this.area.getEnvelopeInternal().getWidth() < this.area.getEnvelopeInternal().getHeight()) {
+                        Coordinate c0 = new LineSegment(c[0], c[1]).pointAlong(0.04);
+                        Coordinate c1 = new LineSegment(c[0], c[1]).pointAlong(0.96);
+                        Coordinate c2 = new LineSegment(c[2], c[3]).pointAlong(0.04);
                         Coordinate c3 = new LineSegment(c[2], c[3]).pointAlong(0.96);
-                        Coordinate p1 = lineImp.getPointN(0).getCoordinate();
-                        Coordinate p2 = lineImp.getPointN(1).getCoordinate();
-                        this.area = UGeo.newPolygon(c2, c0, p1, c1, c3, p2, c2);
+                        this.area = UGeo.newPolygon(c0, c1, p2, c2, c3, p1, c0);
                     } else {
-                        Coordinate c0 = new LineSegment(c[1], c[2]).pointAlong(0.96);
-                        Coordinate c1 = new LineSegment(c[3], c[0]).pointAlong(0.04);
-                        Coordinate c2 = new LineSegment(c[1], c[2]).pointAlong(0.04);
+                        Coordinate c0 = new LineSegment(c[1], c[2]).pointAlong(0.04);
+                        Coordinate c1 = new LineSegment(c[1], c[2]).pointAlong(0.96);
+                        Coordinate c2 = new LineSegment(c[3], c[0]).pointAlong(0.04);
                         Coordinate c3 = new LineSegment(c[3], c[0]).pointAlong(0.96);
-                        Coordinate p1 = lineImp.getPointN(0).getCoordinate();
-                        Coordinate p2 = lineImp.getPointN(1).getCoordinate();
-                        this.area = UGeo.newPolygon(c0, p2, c1, c3, p1, c2, c0);
+                        this.area = UGeo.newPolygon(c0, c1, p2, c2, c2, c3, p1, c0);
                     }
-                    //new Test().mpol(this.area);
                 }
-            } else {
-                Polygon areaEnvelope = UGeo.newPolygon(C2[0].x, C2[0].y, C1[0].x, C1[0].y, C1[1].x, C1[1].y, C2[1].x, C2[1].y);
-                this.area = (Polygon) areaEnvelope.intersection(geoFalz); //полигон элемента конструкции 
             }
             //Test.init(geoShell, Com5t.gf.createLineString(coo));
         } catch (Exception e) {
-            System.err.println("Error: ElemCross.setLocation " + e);
+            System.err.println("Error: ElemCross.setJoining " + e);
         }
     }
-    
+
     //Главная спецификация 
     @Override
     public void setSpecific() {

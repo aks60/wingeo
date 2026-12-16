@@ -27,7 +27,7 @@ import org.locationtech.jts.geom.util.AffineTransformation;
 import java.util.Map;
 import java.util.Set;
 import dataset.Record;
-import java.io.Writer;
+import org.locationtech.jts.geom.Coordinates;
 import org.locationtech.jts.geom.LinearRing;
 import org.locationtech.jts.geom.PrecisionModel;
 import org.locationtech.jts.io.WKTWriter;
@@ -486,7 +486,7 @@ public class UGeo {
         return Com5t.gf.createPolygon(list.toArray(new Coordinate[0]));
     }
 
-    public static Polygon newPolygon(Coordinate... c) {      
+    public static Polygon newPolygon(Coordinate... c) {
         return Com5t.gf.createPolygon(c);
     }
 
@@ -512,7 +512,6 @@ public class UGeo {
     }
 
     public static int getIndex(int count, int index) {
-
         if (index > count - 1) {
             return index - count;
         }
@@ -520,6 +519,11 @@ public class UGeo {
             return count + index - 1;
         }
         return index;
+    }
+
+    public static int getIndex2(int length, int index) {
+        int uniqueCount = length - 1;
+        return Math.floorMod(index, uniqueCount);
     }
 
     public static LineSegment normalizeSegm(LineSegment segm) {

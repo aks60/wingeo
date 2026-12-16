@@ -264,6 +264,7 @@ public class TJoining extends Cal5e {
 
     public void joinAll() {
         try {
+            //if (winc.movePoint == false) {
             ArrayList<ElemSimple> elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE, Type.IMPOST, Type.STOIKA, Type.SHTULP);
             for (ElemSimple elem1 : elemList) {
                 for (ElemSimple elem2 : elemList) {
@@ -285,9 +286,9 @@ public class TJoining extends Cal5e {
                             } else {
                                 for (Coordinate c : elem1.owner.area.getCoordinates()) {
                                     if (c.equals2D(line_cross.getCoordinates()[0])) {
-                                        joinDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, line_cross.getCoordinates()[0].x, line_cross.getCoordinates()[0].y));
-                                    } else {
                                         joinDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, line_cross.getCoordinates()[1].x, line_cross.getCoordinates()[1].y));
+                                    } else {
+                                        joinDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, line_cross.getCoordinates()[0].x, line_cross.getCoordinates()[0].y));
                                     }
                                 }
                             }
@@ -300,12 +301,13 @@ public class TJoining extends Cal5e {
                     }
                 }
             }
+            // }
         } catch (Exception e) {
             System.err.println("Error: TJoining.joinAll() " + e);
         }
     }
-
     //Назначение типа из конструктива DB
+
     public void joinDb(ElemJoining elemJoin) {
         try {
             winc.listJoin.add(elemJoin);
