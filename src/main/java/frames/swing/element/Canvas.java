@@ -93,6 +93,7 @@ public class Canvas extends javax.swing.JPanel {
             winc.gc2d.translate(translateXY[0], translateXY[1]);
             winc.gc2d.scale(winc.scale, winc.scale);
             winc.location();
+            winc.joining();
             winc.sizeEvent.action();
             winc.draw();
 

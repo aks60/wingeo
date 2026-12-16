@@ -58,6 +58,9 @@ public abstract class ElemSimple extends Com5t {
 
     public abstract void setLocation();
 
+    public void setJoining() {
+    }
+
     public abstract void setSpecific();
 
     public abstract void addSpecific(TRecord spcAdd);
@@ -107,6 +110,7 @@ public abstract class ElemSimple extends Com5t {
             //Фильтр движухи откл. когда passMask[1] > 1 
             if (passMask[1] > 1 && this.area != null) {
 
+                winc.movePoint = true;
                 double X = 0, Y = 0;
                 double dX = evt.getX() - pointPress.getX(); //приращение по горизонт.
                 double dY = evt.getY() - pointPress.getY(); //приращение по вертикали 
@@ -142,6 +146,7 @@ public abstract class ElemSimple extends Com5t {
                         }
                     }
                 }
+                winc.movePoint = false;
                 //if (X < 0 || Y < 0) { UGeo.moveGson(winc.gson, Math.abs(dX), Math.abs(dY), winc.scale); }
             }
         });

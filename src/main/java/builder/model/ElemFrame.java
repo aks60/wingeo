@@ -21,7 +21,8 @@ import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
 import dataset.Record;
 import metadb.enums.TypeJoin;
-import org.locationtech.jts.geom.LineSegment;
+import org.locationtech.jts.algorithm.Intersection;
+import startup.Test;
 
 public class ElemFrame extends ElemSimple {
 
@@ -86,43 +87,52 @@ public class ElemFrame extends ElemSimple {
 
             for (int i = 0; i < cooSh.length - 1; i++) {
                 if (cooSh[i].z == this.id) {
-                    ElemJoining elemJoin1 = TJoining.joinObj(winc.listJoin, cooSh[i].x, cooSh[i].y);
-                    ElemJoining elemJoin2 = TJoining.joinObj(winc.listJoin, cooSh[i + 1].x, cooSh[i + 1].y);
-                    LineSegment seg = new LineSegment(this.x1(), this.y1(), this.x2(), this.y2());
 
                     if (this.h() != null) { //полигон арки
                         this.area = UGeo.polyCurve(geoShell, geoInner, this.id);
 
                     } else { //полигон рамы
-                        double[] xy0 = {0, 0}, xy1 = {0, 0}, xy2 = {0, 0}, xy3 = {0, 0};
-                        if (elemJoin1 != null && elemJoin2 != null) {
+                        this.area = UGeo.newPolygon(cooSh[i].x, cooSh[i].y, cooSh[i + 1].x,
+                                cooSh[i + 1].y, cooIn[i + 1].x, cooIn[i + 1].y, cooIn[i].x, cooIn[i].y);
+                    }
+                }
+            }
 
-                            if (seg.isVertical()) {
-                                xy0[0] = cooSh[i].x;
-                                xy0[1] = (elemJoin1.type() == TypeJoin.ANGL) ? cooSh[i].y : cooIn[i].y;
-                                xy1[0] = cooSh[i + 1].x;
-                                xy1[1] = (elemJoin2.type() == TypeJoin.ANGL) ? cooSh[i + 1].y : cooIn[i + 1].y;
-                                xy2[0] = cooIn[i + 1].x;
-                                xy2[1] = cooIn[i + 1].y;
-                                xy3[0] = cooIn[i].x;
-                                xy3[1] = cooIn[i].y;
-                                this.area = UGeo.newPolygon(xy0[0], xy0[1], xy1[0], xy1[1], xy2[0], xy2[1], xy3[0], xy3[1]);
+            //Test.init(owner.area.getGeometryN(0), owner.area.getGeometryN(1));
+        } catch (Exception e) {
+            System.err.println("Error: ElemFrame.setLocation- " + e);
+        }
+    }
 
-                            } else if (seg.isHorizontal()) {
-                                xy0[0] = cooSh[i].x;
-                                xy0[1] = cooSh[i].y;
-                                xy1[0] = cooSh[i + 1].x;
-                                xy1[1] = cooSh[i + 1].y;
-                                xy2[0] = (elemJoin2.type() == TypeJoin.ANGL) ? cooIn[i + 1].x : cooSh[i + 1].x;
-                                xy2[1] = cooIn[i + 1].y;
-                                xy3[0] = (elemJoin1.type() == TypeJoin.ANGL) ? cooIn[i].x : cooSh[i].x;
-                                xy3[1] = cooIn[i].y;
-                                this.area = UGeo.newPolygon(xy0[0], xy0[1], xy1[0], xy1[1], xy2[0], xy2[1], xy3[0], xy3[1]);
+    //Рассчёт полигона стороны рамы
+    @Override
+    public void setJoining() {
+        try {
+            Geometry geoShell = owner.area.getGeometryN(0), geoInner = owner.area.getGeometryN(1); //внешн. и внутр. ареа
+            Coordinate cooSh[] = geoShell.getCoordinates(), cooIn[] = geoInner.getCoordinates();
 
-                            } else {
-                                this.area = UGeo.newPolygon(this.x1(), this.y1(), this.x2(), this.y2(), cooIn[i + 1].x, cooIn[i + 1].y, cooIn[i].x, cooIn[i].y);
-                            }
+            for (int i = 0; i < cooSh.length - 1; i++) {
+                if (cooSh[i].z == this.id) {
+                    ElemJoining elemJoin1 = TJoining.findJoin(winc.listJoin, cooSh[i].x, cooSh[i].y);
+                    ElemJoining elemJoin2 = TJoining.findJoin(winc.listJoin, cooSh[i + 1].x, cooSh[i + 1].y);
+
+                    //L - соединение
+                    if (elemJoin1.type() != TypeJoin.ANGL || elemJoin2.type() != TypeJoin.ANGL) {
+                        Coordinate c0 = cooSh[i], c1 = cooSh[i + 1], c2 = cooIn[i + 1], c3 = cooIn[i];
+
+                        if (elemJoin1.type() == TypeJoin.ANG1) {
+                            c0 = Intersection.intersection(cooSh[i], cooSh[i + 1], cooIn[i], cooIn[UGeo.getIndex(cooSh.length, i - 1)]);
+
+                        } else if (elemJoin1.type() == TypeJoin.ANG2) {
+                            c3 = Intersection.intersection(cooIn[i], cooIn[i + 1], cooSh[UGeo.getIndex(cooSh.length, i - 1)], cooSh[i]);
                         }
+                        if (elemJoin2.type() == TypeJoin.ANG1) {
+                            c2 = Intersection.intersection(cooIn[i], cooIn[i + 1], cooSh[i + 1], cooSh[UGeo.getIndex(cooSh.length, i + 2)]);
+
+                        } else if (elemJoin2.type() == TypeJoin.ANG2) {
+                            c1 = Intersection.intersection(cooSh[i], cooSh[i + 1], cooIn[i + 1], cooIn[UGeo.getIndex(cooIn.length, i + 2)]);
+                        }
+                        this.area = UGeo.newPolygon(c0, c1, c2, c3, c0);
                     }
                 }
             }
@@ -153,8 +163,8 @@ public class ElemFrame extends ElemSimple {
                 spcRec.anglCut0 = UGeo.anglCut(coo[coo.length - 2], coo[0], coo[1]);
                 spcRec.anglCut1 = UGeo.anglCut(coo[coo.length - 5], coo[coo.length - 4], coo[coo.length - 3]);
             }
-            Record artiklRec1 = TJoining.joinEl(this, 0).artiklRec;
-            Record artiklRec2 = TJoining.joinEl(this, 1).artiklRec;
+            Record artiklRec1 = TJoining.findElem(this, 0).artiklRec;
+            Record artiklRec2 = TJoining.findElem(this, 1).artiklRec;
             Record syssizRec1 = eSyssize.find(artiklRec1);
             Record syssizRec2 = eSyssize.find(artiklRec2);
             double prip1 = (syssizRec1.getDbl(eSyssize.prip) == 0) ? 0 : syssizRec1.getDbl(eSyssize.prip);
@@ -168,7 +178,6 @@ public class ElemFrame extends ElemSimple {
             //ElemJoin elemJoin = winc.listJoin.stream().filter(join -> join.type() == TypeJoin.ANG1 && join.elem1);
             //Object param = Par5s.joiningFind(rascRec.getInt(eArtikl.id), owner.artiklRec.getInt(eArtikl.id), 40, "4044");
             //double paramDw = (param != null && param instanceof Double) ? Double.parseDouble(param.toString()) : 0.0;
-
             //Test.init(this.area);
         } catch (Exception e) {
             System.err.println("Error: ElemFrame.setSpecific() " + e);

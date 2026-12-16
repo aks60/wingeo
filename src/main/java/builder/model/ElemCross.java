@@ -14,14 +14,18 @@ import metadb.enums.TypeArt;
 import metadb.enums.TypeJoin;
 import metadb.enums.UseSide;
 import java.awt.Shape;
-import java.util.ArrayList;
 import java.util.List;
 import org.locationtech.jts.awt.ShapeWriter;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.GeometryFactory;
 import org.locationtech.jts.geom.LineSegment;
 import org.locationtech.jts.geom.LineString;
+import org.locationtech.jts.geom.LinearRing;
 import org.locationtech.jts.geom.Polygon;
+import org.locationtech.jts.linearref.LinearLocation;
+import org.locationtech.jts.linearref.LocationIndexedLine;
+import startup.Test;
 
 public class ElemCross extends ElemSimple {
 
@@ -89,23 +93,46 @@ public class ElemCross extends ElemSimple {
             Coordinate C1[] = UGeo.crossGeoOfLine(areaCanvas, offsetSegment[0]);
             Coordinate C2[] = UGeo.crossGeoOfLine(areaCanvas, offsetSegment[1]);
 
-            ElemJoining elemJoin1 = TJoining.joinObj(winc.listJoin, lineImp.getCoordinateN(0).x, lineImp.getCoordinateN(0).y);
-            ElemJoining elemJoin2 = TJoining.joinObj(winc.listJoin, lineImp.getCoordinateN(1).x, lineImp.getCoordinateN(1).y);
-
-            //Т-образное
-            if (elemJoin1.type() == TypeJoin.TIMP && elemJoin2.type() == TypeJoin.TIMP) {
-                Polygon areaEnvelope = UGeo.newPolygon(C2[0].x, C2[0].y, C1[0].x, C1[0].y, C1[1].x, C1[1].y, C2[1].x, C2[1].y);
-                this.area = (Polygon) areaEnvelope.intersection(geoFalz); //полигон элемента конструкции
-              //Т-на конус  
-            } else {
-                //TODO Прописать рисунок Т-на конус  
-                Polygon areaEnvelope = UGeo.newPolygon(C2[0].x, C2[0].y, C1[0].x, C1[0].y, C1[1].x, C1[1].y, C2[1].x, C2[1].y);
-                this.area = (Polygon) areaEnvelope.intersection(geoFalz); //полигон элемента конструкции                
-            }
+            Polygon areaEnvelope = UGeo.newPolygon(C2[0], C1[0], C1[1], C2[1], C2[0]);
+            this.area = (Polygon) areaEnvelope.intersection(geoFalz); //полигон элемента конструкции 
+            this.area.normalize();
 
             //Test.init(geoShell, Com5t.gf.createLineString(coo));
         } catch (Exception e) {
             System.err.println("Error: ElemCross.setLocation " + e);
+        }
+    }
+
+    @Override
+    public void setJoining() {
+        try {
+            ElemJoining elemJoin1 = TJoining.findJoin(winc.listJoin, this.x1(), this.y1());
+            ElemJoining elemJoin2 = TJoining.findJoin(winc.listJoin, this.x2(), this.y2());
+
+            if (this.type == Type.IMPOST) {
+                if (elemJoin1.type() == TypeJoin.TCON && elemJoin2.type() == TypeJoin.TCON) { //Т-на конус 
+                    Coordinate p1 = new Coordinate(this.x1(), this.y1());
+                    Coordinate p2 = new Coordinate(this.x2(), this.y2());
+                    Coordinate[] c = this.area.getCoordinates();
+                    
+                    if (this.area.getEnvelopeInternal().getWidth() < this.area.getEnvelopeInternal().getHeight()) {
+                        Coordinate c0 = new LineSegment(c[0], c[1]).pointAlong(0.04);
+                        Coordinate c1 = new LineSegment(c[0], c[1]).pointAlong(0.96);
+                        Coordinate c2 = new LineSegment(c[2], c[3]).pointAlong(0.04);
+                        Coordinate c3 = new LineSegment(c[2], c[3]).pointAlong(0.96);
+                        this.area = UGeo.newPolygon(c0, c1, p2, c2, c3, p1, c0);
+                    } else {
+                        Coordinate c0 = new LineSegment(c[1], c[2]).pointAlong(0.04);
+                        Coordinate c1 = new LineSegment(c[1], c[2]).pointAlong(0.96);
+                        Coordinate c2 = new LineSegment(c[3], c[0]).pointAlong(0.04);
+                        Coordinate c3 = new LineSegment(c[3], c[0]).pointAlong(0.96);
+                        this.area = UGeo.newPolygon(c0, c1, p2, c2, c2, c3, p1, c0);
+                    }
+                }
+            }
+            //Test.init(geoShell, Com5t.gf.createLineString(coo));
+        } catch (Exception e) {
+            System.err.println("Error: ElemCross.setJoining " + e);
         }
     }
 
@@ -194,9 +221,8 @@ public class ElemCross extends ElemSimple {
         try {
             if (this.area != null && winc.sceleton == false) {
                 winc.gc2d.setColor(this.color());
-                Geometry geoInne = owner.area.getGeometryN(1);
-                Polygon geoPain = (Polygon) this.area.intersection(geoInne); //полигон для рисования
-                Shape shape = new ShapeWriter().toShape(geoPain);
+                Shape shape = new ShapeWriter().toShape(this.area.getGeometryN(0));
+                //UGeo.PRINT(this.area.getGeometryN(0));
                 winc.gc2d.fill(shape);
                 winc.gc2d.setColor(new java.awt.Color(000, 000, 000));
                 winc.gc2d.draw(shape);
@@ -212,5 +238,37 @@ public class ElemCross extends ElemSimple {
     }
 
     // <editor-fold defaultstate="collapsed" desc="GET-SET">
+    public static Polygon addVertexOnNearestSegment(Polygon polygon, Coordinate newPoint) {
+        GeometryFactory gf = polygon.getFactory();
+        LineString exterior = polygon.getExteriorRing();
+
+        // Находим ближайшую точку на внешнем кольце и сегмент
+        LocationIndexedLine indexedLine = new LocationIndexedLine(exterior);
+        LinearLocation loc = indexedLine.indexOf(newPoint);
+        int insertIndex = loc.getSegmentIndex() + 1;
+
+        Coordinate[] oldCoords = exterior.getCoordinates();
+        Coordinate[] newCoords = new Coordinate[oldCoords.length + 1];
+
+        // Копируем точки до места вставки
+        System.arraycopy(oldCoords, 0, newCoords, 0, insertIndex);
+        // Вставляем новую вершину
+        newCoords[insertIndex] = new Coordinate(newPoint);
+        // Копируем оставшиеся точки (включая замыкающую)
+        System.arraycopy(oldCoords, insertIndex, newCoords, insertIndex + 1, oldCoords.length - insertIndex);
+
+        // Гарантируем замыкание кольца
+        newCoords[newCoords.length - 1] = new Coordinate(newCoords[0]);
+
+        LinearRing newShell = gf.createLinearRing(newCoords);
+
+        // Сохраняем дыры (holes), если они были
+        LinearRing[] holes = new LinearRing[polygon.getNumInteriorRing()];
+        for (int i = 0; i < polygon.getNumInteriorRing(); i++) {
+            holes[i] = polygon.getInteriorRingN(i);
+        }
+
+        return gf.createPolygon(newShell, holes);
+    }
     // </editor-fold>       
 }
