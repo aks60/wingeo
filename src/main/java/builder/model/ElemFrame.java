@@ -119,7 +119,7 @@ public class ElemFrame extends ElemSimple {
                     //L - соединение
                     if (elemJoin1.type() != TypeJoin.ANGL || elemJoin2.type() != TypeJoin.ANGL) {
                         Coordinate c0 = cooSh[i], c1 = cooSh[i + 1], c2 = cooIn[i + 1], c3 = cooIn[i];
-                        
+
                         if (elemJoin1.type() == TypeJoin.ANG1) {
                             c0 = Intersection.intersection(cooSh[i], cooSh[i + 1], cooIn[i], cooIn[UGeo.getIndex(cooSh.length, i - 1)]);
 
@@ -133,7 +133,6 @@ public class ElemFrame extends ElemSimple {
                             c1 = Intersection.intersection(cooSh[i], cooSh[i + 1], cooIn[i + 1], cooIn[UGeo.getIndex(cooIn.length, i + 2)]);
                         }
                         this.area = UGeo.newPolygon(c0, c1, c2, c3, c0);
-                        Test.init(this.area);
                     }
                 }
             }

@@ -284,7 +284,7 @@ public class Wincalc {
         try {     
             listJoin.clear();
             connect.prepare(); //фильтр конструктива
-            connect.joinAll();
+            connect.joinGeo();
             listElem.forEach(el -> el.setJoining());
  
         } catch (Exception e) {

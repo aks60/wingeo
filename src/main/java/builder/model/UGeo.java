@@ -511,17 +511,17 @@ public class UGeo {
         return -1;
     }
 
-    public static int getIndex(int count, int index) {
-        if (index > count - 1) {
-            return index - count;
-        }
-        if (index < 0) {
-            return count + index - 1;
-        }
-        return index;
-    }
+//    public static int getIndex(int count, int index) {
+//        if (index > count - 1) {
+//            return index - count;
+//        }
+//        if (index < 0) {
+//            return count + index - 1;
+//        }
+//        return index;
+//    }
 
-    public static int getIndex2(int length, int index) {
+    public static int getIndex(int length, int index) {
         int uniqueCount = length - 1;
         return Math.floorMod(index, uniqueCount);
     }

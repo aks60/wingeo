@@ -186,83 +186,7 @@ public class TJoining extends Cal5e {
         }
     }
 
-    //L - угловое
-    public void joinL(Geometry geom) {
-        try {
-            Set<Double> hs = new HashSet<Double>();
-            Coordinate[] coo = geom.getCoordinates();
-
-            //Цыкл по точкам вершин геометрии
-            for (int index = 1; index < coo.length; ++index) {
-                if (hs.add(coo[index].z)) {
-                    final double elemID1 = coo[index - 1].z;
-                    final double elemID2 = coo[index].z;
-                    ElemSimple elem1 = winc.listElem.stream().filter(el -> elemID1 == el.id).findFirst().get();
-                    ElemSimple elem2 = winc.listElem.stream().filter(el -> elemID2 == el.id).findFirst().get();
-
-                    joinDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2));
-                }
-            }
-        } catch (Exception e) {
-            System.err.println("Error: TJoining.joinL() " + e);
-        }
-    }
-
-    //T - т.образное
-    public void joinT(boolean stv) {
-        try {
-            List<ElemSimple> elemList = (stv == false)
-                    ? UCom.filter(winc.listElem, Type.BOX_SIDE, Type.IMPOST) : UCom.filter(winc.listElem, Type.STV_SIDE, Type.IMPOST);
-            List<ElemSimple> crosList = (stv == false)
-                    ? elemList.stream().filter(el -> el.type == Type.IMPOST && el.owner instanceof AreaStvorka == false).toList()
-                    : elemList.stream().filter(el -> el.type == Type.IMPOST && el.owner instanceof AreaStvorka == true).toList();
-
-            //Цикл по импостам
-            for (ElemSimple imp : crosList) {
-                Geometry p1 = UGeo.newPoint(imp.x1(), imp.y1()).buffer(.0001);
-                Geometry p2 = UGeo.newPoint(imp.x2(), imp.y2()).buffer(.0001);
-
-                //Цикл по импостам и рамам
-                for (ElemSimple frm : elemList) {
-                    if (imp.id != frm.id) {
-                        Geometry line = UGeo.newLineString(frm.x1(), frm.y1(), frm.x2(), frm.y2());
-
-                        if (line.intersects(p1)) { //левая сторона
-                            joinDb(new ElemJoining(TypeJoin.TIMP, imp, frm, imp.x1(), imp.y1()));
-                        }
-                        if (line.intersects(p2)) { //правая сторона
-                            joinDb(new ElemJoining(TypeJoin.TIMP, imp, frm, imp.x2(), imp.y2()));
-                        }
-                    }
-                }
-            }
-        } catch (Exception e) {
-            System.err.println("Error: TJoining.joinT() " + e);
-        }
-    }
-
-    //F - прилегащее
-    public void joinF(AreaSimple areaStv) {
-        try {
-            ArrayList<ElemSimple> elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE, Type.IMPOST, Type.STOIKA, Type.SHTULP);
-            Coordinate coo1[] = areaStv.area.getGeometryN(0).getCoordinates(); //полигон векторов сторон створки
-            Coordinate coo2[] = areaStv.area.getGeometryN(3).getCoordinates(); //полигон векторов сторон рамы
-
-            for (int j = 0; j < coo1.length; j++) {
-                final double id1 = coo1[j].z;
-                final double id2 = coo2[j].z;
-                ElemSimple elemStv = elemList.stream().filter(e -> e.id == id1).findFirst().get();
-                ElemSimple elemFrm = elemList.stream().filter(e -> e.id == id2).findFirst().get();
-                Coordinate c = new LineSegment(elemStv.x1(), elemStv.y1(), elemStv.x2(), elemStv.y2()).pointAlong(0.5);
-
-                joinDb(new ElemJoining(TypeJoin.FLAT, elemStv, elemFrm, c.x, c.y));
-            }
-        } catch (Exception e) {
-            System.err.println("Error: TJoining.joinF() " + e);
-        }
-    }
-
-    public void joinAll() {
+    public void joinGeo() {
         try {
             //if (winc.movePoint == false) {
             ArrayList<ElemSimple> elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE, Type.IMPOST, Type.STOIKA, Type.SHTULP);
@@ -306,8 +230,8 @@ public class TJoining extends Cal5e {
             System.err.println("Error: TJoining.joinAll() " + e);
         }
     }
+    
     //Назначение типа из конструктива DB
-
     public void joinDb(ElemJoining elemJoin) {
         try {
             winc.listJoin.add(elemJoin);
