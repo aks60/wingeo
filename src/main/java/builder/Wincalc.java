@@ -253,9 +253,9 @@ public class Wincalc {
             connect.prepare(); //фильтр конструктива
             
             root.setLocation();
-            connect.joinL(root.area.getGeometryN(0)); //соединения
+            //connect.joinL(root.area.getGeometryN(0)); //соединения
             
-            connect.joinT(false); //соединения 
+            //connect.joinT(false); //соединения 
 
             //Исключая импосты в створке т.к. ств. ещё не создана         
             for (ElemSimple elem : listElem) {
@@ -269,11 +269,11 @@ public class Wincalc {
 
             //Location и соединения створок
             UCom.filter(listArea, Type.STVORKA).forEach(e -> e.setLocation());
-            UCom.filter(listArea, Type.STVORKA).forEach(e -> connect.joinL(e.area.getGeometryN(0))); //соединения       
-            UCom.filter(listArea, Type.STVORKA).forEach(e -> connect.joinF(e)); //соединения       
+            //UCom.filter(listArea, Type.STVORKA).forEach(e -> connect.joinL(e.area.getGeometryN(0))); //соединения       
+            //UCom.filter(listArea, Type.STVORKA).forEach(e -> connect.joinF(e)); //соединения       
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.setLocation());
             
-            connect.joinT(true); //соединения 
+            //connect.joinT(true); //соединения 
 
             //Стеклопакеты и импосты в створках
             for (ElemSimple elem : listElem) {

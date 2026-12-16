@@ -87,6 +87,32 @@ public class ElemFrame extends ElemSimple {
 
             for (int i = 0; i < cooSh.length - 1; i++) {
                 if (cooSh[i].z == this.id) {
+                    
+                    if (this.h() != null) { //полигон арки
+                        this.area = UGeo.polyCurve(geoShell, geoInner, this.id);
+
+                    } else { //полигон рамы
+                        double[] xy0 = {cooSh[i].x, cooSh[i].y}, xy1 = {cooSh[i + 1].x, cooSh[i + 1].y}, xy2 = {cooIn[i + 1].x, cooIn[i + 1].y}, xy3 = {cooIn[i].x, cooIn[i].y};
+                        this.area = UGeo.newPolygon(xy0[0], xy0[1], xy1[0], xy1[1], xy2[0], xy2[1], xy3[0], xy3[1]);
+                    }
+                }
+            }
+
+            //Test.init(owner.area.getGeometryN(0), owner.area.getGeometryN(1));
+        } catch (Exception e) {
+            System.err.println("Error: ElemFrame.setLocation- " + e);
+        }
+    }
+    
+    //Рассчёт полигона стороны рамы
+    @Override
+    public void setJoining() {
+        try {
+            Geometry geoShell = owner.area.getGeometryN(0), geoInner = owner.area.getGeometryN(1); //внешн. и внутр. ареа
+            Coordinate cooSh[] = geoShell.getCoordinates(), cooIn[] = geoInner.getCoordinates();
+
+            for (int i = 0; i < cooSh.length - 1; i++) {
+                if (cooSh[i].z == this.id) {
                     ElemJoining elemJoin1 = TJoining.findJoin(winc.listJoin, cooSh[i].x, cooSh[i].y);
                     ElemJoining elemJoin2 = TJoining.findJoin(winc.listJoin, cooSh[i + 1].x, cooSh[i + 1].y);
 
@@ -120,11 +146,6 @@ public class ElemFrame extends ElemSimple {
         } catch (Exception e) {
             System.err.println("Error: ElemFrame.setLocation- " + e);
         }
-    }
-
-    @Override
-    public void setJoining() {
-        
     }
     
     //Главная спецификация
