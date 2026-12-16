@@ -188,26 +188,27 @@ public class TJoining extends Cal5e {
             for (ElemSimple elem1 : elemList) {
                 for (ElemSimple elem2 : elemList) {
                     if (elem1.id != elem2.id) {
-                        if (elem1.area.relate(elem2.area, "FF2F11212")) {
-                            Geometry line_cross = elem1.area.getBoundary().intersection(elem2.area.getBoundary());
+//                        if (elem1.area.relate(elem2.area, "FF2F11212")) {
+                        if (elem1.area.relate(elem2.area, "F***1****")) {
+                            Geometry edge = elem1.area.getBoundary().intersection(elem2.area.getBoundary());
 
                             //T - т.образное
-                            if (elem1 instanceof ElemCross) {
-                                Point p = line_cross.getCentroid();
+                            if (elem1.type == metadb.enums.Type.IMPOST) {
+                                Point p = edge.getCentroid();
                                 joinDb(new ElemJoining(TypeJoin.TIMP, elem1, elem2, p.getX(), p.getY()));
 
                                 //T - т.образное
-                            } else if (elem2 instanceof ElemCross) {
-                                Point p = line_cross.getCentroid();
-                                joinDb(new ElemJoining(TypeJoin.ANGL, elem2, elem1, p.getX(), p.getY()));
+                            } else if (elem2.type == metadb.enums.Type.IMPOST) {
+                                Point p = edge.getCentroid();
+                                joinDb(new ElemJoining(TypeJoin.TIMP, elem2, elem1, p.getX(), p.getY()));
 
                                 //L - угловое
                             } else {
                                 for (Coordinate c : elem1.owner.area.getCoordinates()) {
-                                    if (c.equals2D(line_cross.getCoordinates()[0])) {
-                                        joinDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, line_cross.getCoordinates()[1].x, line_cross.getCoordinates()[1].y));
+                                    if (c.equals2D(edge.getCoordinates()[0])) {
+                                        joinDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, edge.getCoordinates()[1].x, edge.getCoordinates()[1].y));
                                     } else {
-                                        joinDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, line_cross.getCoordinates()[0].x, line_cross.getCoordinates()[0].y));
+                                        joinDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, edge.getCoordinates()[0].x, edge.getCoordinates()[0].y));
                                     }
                                 }
                             }
