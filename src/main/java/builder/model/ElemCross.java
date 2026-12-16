@@ -93,8 +93,8 @@ public class ElemCross extends ElemSimple {
             Coordinate C1[] = UGeo.crossGeoOfLine(areaCanvas, offsetSegment[0]);
             Coordinate C2[] = UGeo.crossGeoOfLine(areaCanvas, offsetSegment[1]);
 
-            ElemJoining elemJoin1 = TJoining.joinObj(winc.listJoin, lineImp.getCoordinateN(0).x, lineImp.getCoordinateN(0).y);
-            ElemJoining elemJoin2 = TJoining.joinObj(winc.listJoin, lineImp.getCoordinateN(1).x, lineImp.getCoordinateN(1).y);
+            ElemJoining elemJoin1 = TJoining.findJoin(winc.listJoin, lineImp.getCoordinateN(0).x, lineImp.getCoordinateN(0).y);
+            ElemJoining elemJoin2 = TJoining.findJoin(winc.listJoin, lineImp.getCoordinateN(1).x, lineImp.getCoordinateN(1).y);
 
             if (this.type == Type.IMPOST) {
                 if (elemJoin1.type() == TypeJoin.TIMP && elemJoin2.type() == TypeJoin.TIMP) {//Т-образное
@@ -135,6 +135,11 @@ public class ElemCross extends ElemSimple {
         }
     }
 
+    @Override
+    public void setJoining() {
+        
+    }
+    
     //Главная спецификация 
     @Override
     public void setSpecific() {

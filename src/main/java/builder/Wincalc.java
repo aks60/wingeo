@@ -56,7 +56,6 @@ import javax.swing.ImageIcon;
 //TODO сделать выбор цветов на всё окно с учётом 'первый артикул из сист. профилей'
 public class Wincalc {
 
-    public int test = 0;
     public Integer nuni = 0; //код системы  
     public double nppID = 0; //для генерации ключа в спецификации
     public Record syssizRec = null; //система константт
@@ -284,6 +283,13 @@ public class Wincalc {
                     elem.setLocation();
                 }
             }
+            
+            //listJoin.clear();
+            //connect.joinAll();
+            //listElem.forEach(el -> el.setJoining());
+            
+            
+            
         } catch (Exception e) {
             System.err.println("Error: Wincalc.location() " + e);
             throw e;

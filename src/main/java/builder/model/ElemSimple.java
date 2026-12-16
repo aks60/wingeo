@@ -58,6 +58,9 @@ public abstract class ElemSimple extends Com5t {
 
     public abstract void setLocation();
 
+    public void setJoining() {
+    }
+
     public abstract void setSpecific();
 
     public abstract void addSpecific(TRecord spcAdd);

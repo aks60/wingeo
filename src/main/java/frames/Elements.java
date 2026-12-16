@@ -346,7 +346,7 @@ public class Elements extends javax.swing.JFrame {
                 UGui.setSelectedRow(tab2);
             }
         } catch (Exception e) {
-            System.out.println("Ошиибка:Elements.selectionTab1() " + e);
+            System.err.println("Ошиибка:Elements.selectionTab1() " + e);
         }
     }
 
@@ -368,7 +368,7 @@ public class Elements extends javax.swing.JFrame {
                 UGui.setSelectedRow(tab4);
             }
         } catch (Exception e) {
-            System.out.println("Ошиибка:Elements.selectionTab2() " + e);
+            System.err.println("Ошиибка:Elements.selectionTab2() " + e);
         }
     }
 

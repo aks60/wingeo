@@ -78,8 +78,8 @@ public class Crypto {
             PrivateKey privateKey = pair.getPrivate();
             PublicKey publicKey = pair.getPublic();
 
-            System.out.println(List.of(privateKey.getEncoded()));
-            System.out.println(List.of(publicKey.getEncoded()));
+            //System.out.println(List.of(privateKey.getEncoded()));
+            //System.out.println(List.of(publicKey.getEncoded()));
 
             //Шифровать 
             Cipher encryptCipher = Cipher.getInstance("RSA");
@@ -98,9 +98,9 @@ public class Crypto {
             //Сравнить
             System.out.println(secretMesStr);
             System.out.println(decryptedMesStr);
-            if (secretMesStr.equals(decryptedMesStr)) {
-                System.out.println("УРА АКСЁНОВ");
-            }
+            //if (secretMesStr.equals(decryptedMesStr)) {
+            //    System.out.println("УРА АКСЁНОВ");
+            //}
 
         } catch (InvalidKeyException e) {
             System.err.println("InvalidKeyException: " + e);
@@ -212,9 +212,9 @@ public class Crypto {
             HttpResponse.BodyHandler<String> asString = HttpResponse.BodyHandlers.ofString();
             HttpResponse<String> response = client.send(request, asString);
 
-            if (randomMes.equals(response.body().trim())) {
-                System.out.println("httpSynch УРА ТЫ ГЕНИЙ");
-            }
+            //if (randomMes.equals(response.body().trim())) {
+            //    System.out.println("httpSynch УРА ТЫ ГЕНИЙ");
+            //}
 
             //Полученное разшифрованное закр. ключом сообщение  
             //System.out.println("httpSynch2 = " + randomMes);
