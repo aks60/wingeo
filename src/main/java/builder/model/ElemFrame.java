@@ -139,7 +139,7 @@ public class ElemFrame extends ElemSimple {
 
             //Test.init(owner.area.getGeometryN(0), owner.area.getGeometryN(1));
         } catch (Exception e) {
-            System.err.println("Error: ElemFrame.setLocation- " + e);
+            System.err.println("Error: ElemFrame.setJoining- " + e);
         }
     }
 
