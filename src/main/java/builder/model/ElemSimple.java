@@ -110,7 +110,7 @@ public abstract class ElemSimple extends Com5t {
             //Фильтр движухи откл. когда passMask[1] > 1 
             if (passMask[1] > 1 && this.area != null) {
 
-                //winc.movePoint = true;
+                winc.movePoint = true;
                 double X = 0, Y = 0;
                 double dX = evt.getX() - pointPress.getX(); //приращение по горизонт.
                 double dY = evt.getY() - pointPress.getY(); //приращение по вертикали 
@@ -146,7 +146,7 @@ public abstract class ElemSimple extends Com5t {
                         }
                     }
                 }
-                //winc.movePoint = false;
+                winc.movePoint = false;
                 //if (X < 0 || Y < 0) { UGeo.moveGson(winc.gson, Math.abs(dX), Math.abs(dY), winc.scale); }
             }
         });

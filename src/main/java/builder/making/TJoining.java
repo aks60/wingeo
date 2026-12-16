@@ -5,8 +5,6 @@ import metadb.domain.eJoining;
 import java.util.HashMap;
 import java.util.List;
 import builder.Wincalc;
-import builder.model.AreaSimple;
-import builder.model.AreaStvorka;
 import builder.model.ElemCross;
 import builder.model.ElemJoining;
 import builder.model.ElemSimple;
@@ -16,9 +14,7 @@ import builder.param.JoiningVar;
 import common.UCom;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 import metadb.domain.eArtikl;
 import metadb.domain.eJoindet;
@@ -30,7 +26,6 @@ import metadb.enums.TypeJoin;
 import org.locationtech.jts.algorithm.PointLocation;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
-import org.locationtech.jts.geom.LineSegment;
 import org.locationtech.jts.geom.Point;
 
 //Соединения

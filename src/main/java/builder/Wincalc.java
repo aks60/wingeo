@@ -242,6 +242,7 @@ public class Wincalc {
         try {
             listArea.forEach(e -> e.initArtikle());
             listElem.forEach(e -> e.initArtikle());
+            connect.prepare(); //фильтр конструктива
 
         } catch (JsonSyntaxException e) {
             System.err.println("Error: Wincalc.artikle()");
@@ -283,7 +284,6 @@ public class Wincalc {
     public void joining() {
         try {     
             listJoin.clear();
-            connect.prepare(); //фильтр конструктива
             connect.joinGeo();
             listElem.forEach(el -> el.setJoining());
  
