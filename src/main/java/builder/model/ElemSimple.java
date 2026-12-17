@@ -248,19 +248,19 @@ public abstract class ElemSimple extends Com5t {
       return new Coordinate(this.x2(), this.y2());   
     }
     
-    public Point point1() {
+    public Point poin1() {
         return gf.createPoint(new Coordinate(this.x1(), this.y1()));
     }
 
-    public Point point2() {
+    public Point poin2() {
         return gf.createPoint(new Coordinate(this.x2(), this.y2()));
     }
 
-    public LineSegment lineSeg() {
+    public LineSegment segm() {
         return new LineSegment(coo1(), coo2());
     }
 
-    public LineString lineStr() {
+    public LineString line() {
         return gf.createLineString(new Coordinate[]{coo1(), coo2()});
     }
     // </editor-fold>     

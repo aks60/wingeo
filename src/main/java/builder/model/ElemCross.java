@@ -31,6 +31,14 @@ public class ElemCross extends ElemSimple {
 
     public ElemCross(Wincalc winc, GsonElem gson, AreaSimple owner) {
         super(winc, gson, owner);
+        double x1 = (x1() < x2()) ? x1() : x2();
+        double y1 = (y1() > y2()) ? y1() : y2();
+        double x2 = (x1() < x2()) ? x2() : x1();
+        double y2 = (y1() > y2()) ? y2() : y1();
+        this.x1(x1);
+        this.y1(y1);
+        this.x2(x2);
+        this.y2(y2);
         this.addListener();
     }
 
@@ -114,7 +122,7 @@ public class ElemCross extends ElemSimple {
                     Coordinate p1 = new Coordinate(this.x1(), this.y1());
                     Coordinate p2 = new Coordinate(this.x2(), this.y2());
                     Coordinate[] c = this.area.getCoordinates();
-                    
+
                     if (this.area.getEnvelopeInternal().getWidth() < this.area.getEnvelopeInternal().getHeight()) {
                         Coordinate c0 = new LineSegment(c[0], c[1]).pointAlong(0.04);
                         Coordinate c1 = new LineSegment(c[0], c[1]).pointAlong(0.96);
@@ -222,7 +230,6 @@ public class ElemCross extends ElemSimple {
             if (this.area != null && winc.sceleton == false) {
                 winc.gc2d.setColor(this.color());
                 Shape shape = new ShapeWriter().toShape(this.area.getGeometryN(0));
-                //UGeo.PRINT(this.area.getGeometryN(0));
                 winc.gc2d.fill(shape);
                 winc.gc2d.setColor(new java.awt.Color(000, 000, 000));
                 winc.gc2d.draw(shape);

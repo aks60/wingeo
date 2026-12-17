@@ -6,8 +6,6 @@ import java.util.HashMap;
 import java.util.List;
 import builder.Wincalc;
 import builder.model.AreaSimple;
-import builder.model.AreaStvorka;
-import builder.model.ElemCross;
 import builder.model.ElemJoining;
 import builder.model.ElemSimple;
 import builder.model.UGeo;
@@ -16,9 +14,7 @@ import builder.param.JoiningVar;
 import common.UCom;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 import metadb.domain.eArtikl;
 import metadb.domain.eJoindet;
@@ -30,8 +26,8 @@ import metadb.enums.TypeJoin;
 import org.locationtech.jts.algorithm.PointLocation;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
-import org.locationtech.jts.geom.LineSegment;
 import org.locationtech.jts.geom.Point;
+import org.locationtech.jts.geom.Polygon;
 
 //Соединения
 public class TJoining extends Cal5e {
@@ -188,28 +184,26 @@ public class TJoining extends Cal5e {
 
     public void joinGeo() {
         try {
+            //System.out.println("X-joining");
             ArrayList<ElemSimple> elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE, Type.IMPOST, Type.STOIKA, Type.SHTULP);
             for (ElemSimple elem1 : elemList) {
                 for (ElemSimple elem2 : elemList) {
                     if (elem1.id != elem2.id) {
 
                         //T - т.образное
-                        if (elem2.lineStr().isWithinDistance(elem1.point2(), 1e-9)) { //или elem1.coo1().equals2D(elem2.coo2())
-                            
-                            if (elem1.type == metadb.enums.Type.IMPOST) {
-                                //System.out.println("T-connect1");
+                        if (elem1.type == Type.IMPOST) {
+                            if (elem2.line().isWithinDistance(elem1.poin2(), 1e-9)) { //или elem1.coo1().equals2D(elem2.coo2())
                                 joinDb(new ElemJoining(TypeJoin.TIMP, elem1, elem2, elem1.x1(), elem1.y1()));
 
-                            } else if (elem2.type == metadb.enums.Type.IMPOST) {
-                                //System.out.println("T-connect2");
-                                joinDb(new ElemJoining(TypeJoin.TIMP, elem2, elem1, elem2.x1(), elem2.y1()));
+                            } else if (elem2.line().isWithinDistance(elem1.poin1(), 1e-9)) { //или elem1.coo1().equals2D(elem2.coo2())
+                                joinDb(new ElemJoining(TypeJoin.TIMP, elem1, elem2, elem1.x2(), elem1.y2()));
                             }
                         }
-                        
+
                         //L - угловое
                         if (elem1.area.relate(elem2.area, "FF2F11212")) { //или elem1.area.relate(elem2.area, "F***1****")
                             Geometry edge = elem1.area.getBoundary().intersection(elem2.area.getBoundary());
-                            
+
                             for (Coordinate c : elem1.owner.area.getCoordinates()) {
                                 if (c.equals2D(edge.getCoordinates()[0])) {
                                     joinDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, edge.getCoordinates()[1].x, edge.getCoordinates()[1].y));
@@ -218,14 +212,28 @@ public class TJoining extends Cal5e {
                                 }
                             }
                         }
-                        
+
                         //F-придегающее
-                        if (elem1.area.intersects(elem2.area)) {
-                            Point p = elem1.area.getCentroid();
-                            winc.listJoin.add(new ElemJoining(TypeJoin.FLAT, elem1, elem2, p.getX(), p.getY()));
-                        }
+//                        if (elem1.type == Type.STV_SIDE) {
+//                            if (elem1.area.intersects(elem2.area)) {
+//                                Geometry boundaryIntersection = ((Polygon) elem1.area).getExteriorRing().intersection(((Polygon) elem2.area).getExteriorRing());
+//
+//                                // 3. Размерность 1 (LineString/MultiLineString) означает наличие общих отрезков.
+//                                // Нам подходят только -1 (пусто) или 0 (Point/MultiPoint).
+//                                if (boundaryIntersection.getDimension() < 1) {
+//
+//                                    System.out.println("FLAT id1=" + elem1.id + "  id2=" + elem2.id);
+//                                    Point p = elem1.area.getCentroid();
+//                                    winc.listJoin.add(new ElemJoining(TypeJoin.FLAT, elem1, elem2, p.getX(), p.getY()));
+//                                }
+//                            }
+//                        }
                     }
                 }
+            }
+            List<AreaSimple> stvList = UCom.filter(winc.listArea, Type.STV_SIDE);
+            for(AreaSimple stv: stvList) {
+                //Coordinate[] coo = stv.get
             }
         } catch (Exception e) {
             System.err.println("Error: TJoining.joinAll() " + e);
@@ -234,6 +242,9 @@ public class TJoining extends Cal5e {
 
     //Назначение типа из конструктива DB
     public void joinDb(ElemJoining elemJoin) {
+        if (elemJoin.type() == TypeJoin.FLAT) {
+            System.out.println(elemJoin.type() + " id1=" + elemJoin.elem1.id + "  id2=" + elemJoin.elem2.id);
+        }
         try {
             winc.listJoin.add(elemJoin);
             if (winc.movePoint == false) {
