@@ -188,36 +188,37 @@ public class TJoining extends Cal5e {
 
     public void joinGeo() {
         try {
-            //if (winc.movePoint == false) {
             ArrayList<ElemSimple> elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE, Type.IMPOST, Type.STOIKA, Type.SHTULP);
             for (ElemSimple elem1 : elemList) {
                 for (ElemSimple elem2 : elemList) {
                     if (elem1.id != elem2.id) {
-//                        if (elem1.area.relate(elem2.area, "FF2F11212")) {
-                        if (elem1.area.relate(elem2.area, "F***1****")) {
-                            Geometry edge = elem1.area.getBoundary().intersection(elem2.area.getBoundary());
 
-                            //T - т.образное
+                        //T - т.образное
+                        if (elem2.lineStr().isWithinDistance(elem1.point2(), 1e-9)) { //или elem1.coo1().equals2D(elem2.coo2())
+                            
                             if (elem1.type == metadb.enums.Type.IMPOST) {
-                                Point p = edge.getCentroid();
-                                joinDb(new ElemJoining(TypeJoin.TIMP, elem1, elem2, p.getX(), p.getY()));
+                                //System.out.println("T-connect1");
+                                joinDb(new ElemJoining(TypeJoin.TIMP, elem1, elem2, elem1.x1(), elem1.y1()));
 
-                                //T - т.образное
                             } else if (elem2.type == metadb.enums.Type.IMPOST) {
-                                Point p = edge.getCentroid();
-                                joinDb(new ElemJoining(TypeJoin.TIMP, elem2, elem1, p.getX(), p.getY()));
-
-                                //L - угловое
-                            } else {
-                                for (Coordinate c : elem1.owner.area.getCoordinates()) {
-                                    if (c.equals2D(edge.getCoordinates()[0])) {
-                                        joinDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, edge.getCoordinates()[1].x, edge.getCoordinates()[1].y));
-                                    } else {
-                                        joinDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, edge.getCoordinates()[0].x, edge.getCoordinates()[0].y));
-                                    }
+                                //System.out.println("T-connect2");
+                                joinDb(new ElemJoining(TypeJoin.TIMP, elem2, elem1, elem2.x1(), elem2.y1()));
+                            }
+                        }
+                        
+                        //L - угловое
+                        if (elem1.area.relate(elem2.area, "FF2F11212")) { //или elem1.area.relate(elem2.area, "F***1****")
+                            Geometry edge = elem1.area.getBoundary().intersection(elem2.area.getBoundary());
+                            
+                            for (Coordinate c : elem1.owner.area.getCoordinates()) {
+                                if (c.equals2D(edge.getCoordinates()[0])) {
+                                    joinDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, edge.getCoordinates()[1].x, edge.getCoordinates()[1].y));
+                                } else {
+                                    joinDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, edge.getCoordinates()[0].x, edge.getCoordinates()[0].y));
                                 }
                             }
                         }
+                        
                         //F-придегающее
                         if (elem1.area.intersects(elem2.area)) {
                             Point p = elem1.area.getCentroid();
@@ -226,12 +227,11 @@ public class TJoining extends Cal5e {
                     }
                 }
             }
-            // }
         } catch (Exception e) {
             System.err.println("Error: TJoining.joinAll() " + e);
         }
     }
-    
+
     //Назначение типа из конструктива DB
     public void joinDb(ElemJoining elemJoin) {
         try {
@@ -413,7 +413,7 @@ public class TJoining extends Cal5e {
         }
         return null;
     }
-    
+
 //<editor-fold defaultstate="collapsed" desc="XLAM"> 
 //    //L - угловое
 //    public void joinL(Geometry geom) {
@@ -548,6 +548,5 @@ public class TJoining extends Cal5e {
 //            System.err.println("Error: TJoining.joinF() " + e);
 //        }
 //    }
-
 //</editor-fold>  
 }

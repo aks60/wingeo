@@ -132,7 +132,9 @@ public class Wincalc {
 
             creator(root, gson); //элементы 
 
-            artikle(); //артиклы 
+            connect.prepare(); //соединения
+            
+            artikle(); //артикулы 
 
             location(); //координаты  
             
@@ -241,8 +243,7 @@ public class Wincalc {
     public void artikle() {
         try {
             listArea.forEach(e -> e.initArtikle());
-            listElem.forEach(e -> e.initArtikle());
-            connect.prepare(); //фильтр конструктива
+            listElem.forEach(e -> e.initArtikle());            
 
         } catch (JsonSyntaxException e) {
             System.err.println("Error: Wincalc.artikle()");

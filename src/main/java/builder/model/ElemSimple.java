@@ -9,18 +9,12 @@ import metadb.enums.Layout;
 import metadb.enums.Type;
 import frames.swing.element.Canvas;
 import java.awt.event.KeyEvent;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import javax.swing.Timer;
-import metadb.domain.eArtikl;
-import metadb.domain.eJoining;
-import metadb.domain.eJoinpar1;
-import metadb.domain.eJoinvar;
-import metadb.enums.TypeJoin;
 import org.locationtech.jts.geom.Coordinate;
-import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.LineSegment;
+import org.locationtech.jts.geom.LineString;
+import org.locationtech.jts.geom.Point;
 
 public abstract class ElemSimple extends Com5t {
 
@@ -238,8 +232,36 @@ public abstract class ElemSimple extends Com5t {
     public void paint() {
     }
 
+
     @Override
+    
     public String toString() {
         return super.toString() + ", anglHoriz=" + UGeo.anglHor(x1(), y1(), x2(), y2());
     }
+    
+    // <editor-fold defaultstate="collapsed" desc="JTS"> 
+    public Coordinate coo1() {
+      return new Coordinate(this.x1(), this.y1());   
+    }
+    
+    public Coordinate coo2() {
+      return new Coordinate(this.x2(), this.y2());   
+    }
+    
+    public Point point1() {
+        return gf.createPoint(new Coordinate(this.x1(), this.y1()));
+    }
+
+    public Point point2() {
+        return gf.createPoint(new Coordinate(this.x2(), this.y2()));
+    }
+
+    public LineSegment lineSeg() {
+        return new LineSegment(coo1(), coo2());
+    }
+
+    public LineString lineStr() {
+        return gf.createLineString(new Coordinate[]{coo1(), coo2()});
+    }
+    // </editor-fold>     
 }
