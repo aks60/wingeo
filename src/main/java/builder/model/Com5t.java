@@ -23,10 +23,8 @@ public class Com5t {
     public static final int MAXPOINT = 1000;
     //public static double MARGIN = 200; //для размерных линий 
 
-    //public static GeometryFactory gf = new GeometryFactory(new PrecisionModel(1000));
-    //public static GeometryFactory gf = new GeometryFactory(Co7eSequenceFactory.instance());
-    //public static Co7eSequenceFactory sf = Co7eSequenceFactory.instance();    
-    public static GeometryFactory gf = new GeometryFactory(new PrecisionModel());
+    //public static GeometryFactory gf = new GeometryFactory(new PrecisionModel());
+    public static GeometryFactory gf = new GeometryFactory(new PrecisionModel(1000));    
     public static GeometricShapeFactory gsf = new GeometricShapeFactory(gf);
     public static AffineTransformation aff = new AffineTransformation();
 
