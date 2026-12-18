@@ -27,10 +27,11 @@ import org.locationtech.jts.geom.util.AffineTransformation;
 import java.util.Map;
 import java.util.Set;
 import dataset.Record;
-import org.locationtech.jts.geom.Coordinates;
 import org.locationtech.jts.geom.LinearRing;
 import org.locationtech.jts.geom.PrecisionModel;
 import org.locationtech.jts.io.WKTWriter;
+import org.locationtech.jts.operation.overlayng.OverlayNG;
+import org.locationtech.jts.operation.overlayng.OverlayNGRobust;
 
 /**
  * Утилиты JTS
@@ -247,7 +248,8 @@ public class UGeo {
                 double id = cooShell[geoShell.getCoordinates().length / 2].z;
                 Polygon polyCurv = bufferCurve(geoShell, hmDist.get(id));
                 Polygon polyRect = bufferRectangl(geoShell, hmDist);
-                Polygon polyArch = (Polygon) polyRect.union(polyCurv);
+                Polygon polyArch = (Polygon) OverlayNG.overlay((Geometry) polyRect, (Geometry) polyCurv, OverlayNG.UNION, new PrecisionModel(1000.0));
+                //Polygon polyArch = (Polygon) polyRect.union(polyCurv);
 
                 LinearRing ring = polyArch.getInteriorRingN(0);
                 Polygon poly = gf.createPolygon(ring);
@@ -262,7 +264,7 @@ public class UGeo {
             }
             //Test.init(poly1, poly2); 
         } catch (Exception e) {
-            System.err.println("Error: UGeo.buffer() " + e);
+            System.err.println("Error: UGeo.bufferGeometry() " + e);
         }
         return null;
     }
@@ -346,15 +348,14 @@ public class UGeo {
     }
 
     public static Polygon bufferCurve(Geometry geoShell, double dist) {
-
         Polygon result = gf.createPolygon();
-        Coordinate[] cooShell = geoShell.getCoordinates();
-        double ID = cooShell[cooShell.length / 2].z;
-
-        List<Coordinate> listInner = new ArrayList<Coordinate>();
-        List<Coordinate> listShell = List.of(cooShell).stream().filter(c -> c.z == ID).toList();
-
         try {
+            Coordinate[] cooShell = geoShell.getCoordinates();
+            double ID = cooShell[cooShell.length / 2].z;
+
+            List<Coordinate> listInner = new ArrayList<Coordinate>();
+            List<Coordinate> listShell = List.of(cooShell).stream().filter(c -> c.z == ID).toList();
+
             for (int i = 1; i < listShell.size(); i++) {
 
                 //Перебор левого и правого сегмента от точки пересечения
@@ -520,7 +521,6 @@ public class UGeo {
 //        }
 //        return index;
 //    }
-
     public static int getIndex(int length, int index) {
         int uniqueCount = length - 1;
         return Math.floorMod(index, uniqueCount);
