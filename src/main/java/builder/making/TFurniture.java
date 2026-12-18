@@ -47,7 +47,7 @@ public class TFurniture extends Cal5e {
      * 0-полный расчёт.
      * 1-короткий расчёт
      */
-    public void furn() {
+    public void variant() {
         ArrayList<AreaSimple> stvorkaList = UCom.filter(winc.listArea, Type.STVORKA);
         try {
             //Подбор фурнитуры по параметрам
@@ -77,7 +77,7 @@ public class TFurniture extends Cal5e {
 //                        }
 //                    }
                     //Основная фурнитура
-                    variant(areaStv, furnitureRec, 1);
+                    TFurniture.this.variant(areaStv, furnitureRec, 1);
                 }
             }
         } catch (Exception e) {
@@ -106,17 +106,17 @@ public class TFurniture extends Cal5e {
             //Цикл по детализации (первый уровень)        
             for (Record furndetRec1 : furndetList1) {
                 if (furndetRec1.getInt(eFurndet.furndet_id) == furndetRec1.getInt(eFurndet.id)) {
-                    if (detail(areaStv, furndetRec1, count) == true) {
+                    if (details(areaStv, furndetRec1, count) == true) {
 
                         //Цикл по детализации (второй уровень)
                         for (Record furndetRec2 : furndetList2) {
                             if (furndetRec2.getInt(eFurndet.furndet_id) == furndetRec1.getInt(eFurndet.id)) {
-                                if (detail(areaStv, furndetRec2, count) == true) {
+                                if (details(areaStv, furndetRec2, count) == true) {
 
                                     //Цикл по детализации (третий уровень)
                                     for (Record furndetRec3 : furndetList2) {
                                         if (furndetRec3.getInt(eFurndet.furndet_id) == furndetRec2.getInt(eFurndet.id)) {
-                                            detail(areaStv, furndetRec3, count);
+                                            details(areaStv, furndetRec3, count);
                                         }
                                     }
                                 }
@@ -130,7 +130,7 @@ public class TFurniture extends Cal5e {
         }
     }
 
-    protected boolean detail(AreaSimple areaStv, Record furndetRec, int countKit) {
+    protected boolean details(AreaSimple areaStv, Record furndetRec, int countKit) {
         try {
             Record artiklRec = eArtikl.find(furndetRec.getInt(eFurndet.artikl_id), false);
             HashMap<Integer, String> mapParam = new HashMap<Integer, String>(); //тут накапливаются параметры element и specific
@@ -218,7 +218,7 @@ public class TFurniture extends Cal5e {
             } else {
                 int countKi2 = (mapParam.get(24030) == null) ? 1 : Integer.valueOf((mapParam.get(24030)));
                 Record furnitureRec2 = eFurniture.find(furndetRec.getInt(eFurndet.furniture_id2));
-                variant(areaStv, furnitureRec2, countKi2); //рекурсия для обработки наборов
+                TFurniture.this.variant(areaStv, furnitureRec2, countKi2); //рекурсия для обработки наборов
             }
             return true;
 

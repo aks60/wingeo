@@ -83,7 +83,7 @@ import startup.Test;
         }
 
         //false -полный расчёт., true -без детализации
-        public void join() {
+        public void variant() {
             try {
 
                 //Цикл по списку соединений
@@ -151,7 +151,7 @@ import startup.Test;
 
                 //Детализация
                 if (shortPass == false) {
-                    detal();
+                    detals();
                 }
 
             } catch (Exception e) {
@@ -159,7 +159,7 @@ import startup.Test;
             }
         }
 
-        public void detal() {
+        public void detals() {
 
             for (Map.Entry<ElemJoining, Integer> entry : mapJoinvar.entrySet()) {
 

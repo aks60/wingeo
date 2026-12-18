@@ -33,7 +33,7 @@ public class TElement extends Cal5e {
     }
 
     //Идем по списку профилей, смотрим, есть аналог, работаем с ним.
-    public void elem() {
+    public void variant() {
         ArrayList<ElemSimple> listElem = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE,
                 Type.IMPOST, Type.SHTULP, Type.STOIKA, Type.GLASS, Type.MOSQUIT); //список элементов конструкции
         try {
@@ -47,17 +47,17 @@ public class TElement extends Cal5e {
                     //Цикл по списку элементов сторон маскитки
                     for (int side : List.of(0, 90, 180, 270)) {
                         elemMosq.anglHoriz = side; //устан. угол. проверяемой стороны
-                        detail(elementList4, elemMosq);
+                        details(elementList4, elemMosq);
                     }
                 } else {
                     //По artikl_id - артикула профилей
                     int artiklID = elem5e.artiklRecAn.getInt(eArtikl.id);
                     List<Record> elementList3 = filterCheckMark(artiklID);
-                    detail(elementList3, elem5e);
+                    details(elementList3, elem5e);
 
                     //По groups1_id - серии профилей
                     List<Record> elementList2 = eElement.filter4(elem5e.artiklRecAn); //список элементов в серии
-                    detail(elementList2, elem5e);
+                    details(elementList2, elem5e);
                 }
             }
         } catch (Exception e) {
@@ -65,7 +65,7 @@ public class TElement extends Cal5e {
         }
     }
 
-    public boolean elem(ElemSimple elem5e, Record elementRec) {
+    public boolean variant(ElemSimple elem5e, Record elementRec) {
         try {
             //ФИЛЬТР вариантов
             return elementVar.filter(elem5e, elementRec);
@@ -76,7 +76,7 @@ public class TElement extends Cal5e {
         }
     }
 
-    protected void detail(List<Record> elementList, ElemSimple elem5e) {
+    protected void details(List<Record> elementList, ElemSimple elem5e) {
         try {
             //Цикл по вариантам
             for (Record elementRec : elementList) {

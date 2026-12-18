@@ -336,7 +336,7 @@ public class Elements extends javax.swing.JFrame {
                     qElement.table(eArtikl.up).clear();
                     for (int i = 0; i < qElement2.size(); ++i) {
                         TElement te = new TElement(com5t.winc);
-                        if (te.elem((ElemSimple) com5t, qElement2.get(i)) == true) {
+                        if (te.variant((ElemSimple) com5t, qElement2.get(i)) == true) {
                             qElement.add(qElement2.get(i));
                             qElement.table(eArtikl.up).add(qElement2.table(eArtikl.up).get(i));
                         }

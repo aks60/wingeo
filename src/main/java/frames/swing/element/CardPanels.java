@@ -93,7 +93,7 @@ public class CardPanels extends javax.swing.JPanel {
         try {
             //Пересчёт фурнитуры с учётом настроек 
             //конструктива ручки, петли, замка см. форму "Фурнитура"                    
-            new TFurniture(wincalc(), true).furn();
+            new TFurniture(wincalc(), true).variant();
 
             //Выделенный элемент
             Object selectNode = winTree.getLastSelectedPathComponent();
@@ -240,7 +240,7 @@ public class CardPanels extends javax.swing.JPanel {
                     ((CardLayout) panCont.getLayout()).show(panCont, "card17");
                     DefMutableTreeNode nodeParent = (DefMutableTreeNode) winNode.getParent();
                     ElemSimple elem5e = (ElemSimple) nodeParent.com5t();
-                    new TJoining(winc, true).join();//заполним соединения из конструктива                                        
+                    new TJoining(winc, true).variant();//заполним соединения из конструктива                                        
                     ElemJoining ej1 = TJoining.findJoin(winc.listJoin, elem5e.x1(), elem5e.y1());
                     ElemJoining ej2 = TJoining.findJoin(winc.listJoin, elem5e.x2(), elem5e.y2());
                     ElemJoining ej3 = TJoining.findJoin(elem5e, 2);
