@@ -186,7 +186,7 @@ public class TJoining extends Cal5e {
     }
 
     //L - угловое
-    public void joinL() {
+    public void joiningL() {
         try {
             HashMap<Double, ElemSimple> hmElem = new HashMap<Double, ElemSimple>();
             winc.listElem.forEach(el -> hmElem.put(el.id, el));
@@ -210,7 +210,7 @@ public class TJoining extends Cal5e {
     }
 
     //T - т.образное
-    public void joinT() {
+    public void joiningT() {
         try {
             ArrayList<ElemSimple> crosList = UCom.filter(winc.listElem, Type.IMPOST);
             HashMap<Double, ElemSimple> hmElem = new HashMap<Double, ElemSimple>();
@@ -242,7 +242,7 @@ public class TJoining extends Cal5e {
     }
 
     //F - прилегащее
-    public void joinF() {
+    public void joiningF() {
         try {
             ArrayList<AreaSimple> areaList = UCom.filter(winc.listArea, Type.STVORKA);
             HashMap<Double, ElemSimple> hmElem = new HashMap<Double, ElemSimple>();
