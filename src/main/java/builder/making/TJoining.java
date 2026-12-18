@@ -193,19 +193,40 @@ public class TJoining extends Cal5e {
             Set<Double> hs = new HashSet<Double>();
 
             for (int i = 0; i < winc.listArea.size(); ++i) {
-                Coordinate[] coo = winc.listArea.get(i).area.getCoordinates();
-                //÷ыкл по точкам вершин геометрии
-                for (int k = 0; k < coo.length; ++k) {
-                    if (hs.add(coo[k].z)) {
+                Coordinate[] coo = winc.listArea.get(i).area.getGeometryN(0).getCoordinates();
 
-                        ElemSimple elem1 = hmElem.get(coo[k].z);
-                        ElemSimple elem2 = hmElem.get(coo[k + 1].z);
-                        joinFromDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, elem1.x2(), elem1.y2()));
+                if (coo.length < Com5t.MAXPOINT) {
+                    //÷ыкл по точкам вершин геометрии
+                    for (int k = 0; k < coo.length; ++k) {
+                        if (hs.add(coo[k].z)) {
+
+                            ElemSimple elem1 = hmElem.get(coo[k].z);
+                            ElemSimple elem2 = hmElem.get(coo[k + 1].z);
+                            joinFromDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, elem1.x2(), elem1.y2()));
+                        }
+                    }
+                } else {
+                    double ID = coo[coo.length / 2].z;
+                    for (int k = 0; k < coo.length; ++k) {
+                        try {
+                            if (coo[k].z != ID && coo[k + 1].z == ID) {
+                                ElemSimple elem1 = hmElem.get(coo[k].z);
+                                ElemSimple elem2 = hmElem.get(coo[k + 1].z);
+                                joinFromDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, elem1.x2(), elem1.y2()));
+                            }
+                            if (coo[k].z == ID && coo[k + 1].z != ID) {
+                                ElemSimple elem1 = hmElem.get(coo[k].z);
+                                ElemSimple elem2 = hmElem.get(coo[k + 1].z);
+                                joinFromDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, elem2.x1(), elem2.y1()));
+                            }
+                        } catch (Exception e) {
+                            System.err.println("Error: k = " + k + "   " + e);
+                        }
                     }
                 }
             }
         } catch (Exception e) {
-            System.err.println("Error: TJoining.joinL() " + e);
+            System.err.println("Error: TJoining.joiningL() " + e);
         }
     }
 
@@ -229,7 +250,7 @@ public class TJoining extends Cal5e {
 
                         if (line.distance(p1) <= 1e-6) { //лева€ сторона
                             joinFromDb(new ElemJoining(TypeJoin.TIMP, imp, frm, imp.x1(), imp.y1()));
-                        } 
+                        }
                         if (line.distance(p2) <= 1e-6) { //права€ сторона
                             joinFromDb(new ElemJoining(TypeJoin.TIMP, imp, frm, imp.x2(), imp.y2()));
                         }
@@ -237,7 +258,7 @@ public class TJoining extends Cal5e {
                 }
             }
         } catch (Exception e) {
-            System.err.println("Error: TJoining.joinT() " + e);
+            System.err.println("Error: TJoining.joiningT() " + e);
         }
     }
 
@@ -255,13 +276,13 @@ public class TJoining extends Cal5e {
 
                 for (int j = 0; j < coo1.length - 1; j++) {
                     ElemSimple elemStv = hmElem.get(coo1[j].z);
-                    ElemSimple elemFrm = hmElem.get(coo2[j].z);;                 
+                    ElemSimple elemFrm = hmElem.get(coo2[j].z);;
                     Coordinate c = elemStv.segm().pointAlong(0.5);
                     joinFromDb(new ElemJoining(TypeJoin.FLAT, elemStv, elemFrm, c.x, c.y));
                 }
             }
         } catch (Exception e) {
-            System.err.println("Error: TJoining.joinF() " + e);
+            System.err.println("Error: TJoining.joiningF() " + e);
         }
     }
 
