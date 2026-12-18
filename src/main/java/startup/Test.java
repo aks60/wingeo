@@ -148,12 +148,12 @@ public class Test {
         frame.pack();
         frame.setVisible(true);
     }
-    
+
     public static void init(Geometry... p) {
         Test t = new Test();
         t.mpol(p);
     }
-    
+
     public void mpol(Geometry... p) {
         Polygon poly[] = new Polygon[p.length];
         for (int i = 0; i < p.length; ++i) {
@@ -451,7 +451,7 @@ public class Test {
         try {
             if (JOptionPane.showConfirmDialog(null, "Удаление фантомных записей в БД № " + eProp.base_num.getProp(), "УДАЛЕНИЯ ДАННЫХ",
                     JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE) == 0) {
-                
+
                 java.sql.Connection connection = connect2();
                 java.sql.Statement statement = connection.createStatement();
 
@@ -485,6 +485,28 @@ public class Test {
                 }
                 if (field.tname().equals("GROUPS") == true) {
                     System.out.println("set generator gen_" + field.tname() + " to " + "-9999;");
+                }
+            }
+        }
+    }
+
+    public static void intersecTest(LineString arcGeometry, LineString frameSegmentGeometry) {
+        // arcGeometry — ваша арка (LineString)
+        // frameSegmentGeometry — сегмент стороны рамы (LineString)
+        Geometry intersection = arcGeometry.intersection(frameSegmentGeometry);
+
+        if (!intersection.isEmpty()) {
+            // Если пересечение в одной точке
+            if (intersection instanceof Point) {
+                Point nodePoint = (Point) intersection;
+                System.out.println("Координата узла: " + nodePoint.getCoordinate());
+            } // Если арка пересекает сегмент в двух точках (вернется MultiPoint)
+            else if (intersection.getNumGeometries() > 0) {
+                for (int i = 0; i < intersection.getNumGeometries(); i++) {
+                    Geometry geom = intersection.getGeometryN(i);
+                    if (geom instanceof Point) {
+                        System.out.println("Узел " + i + ": " + geom.getCoordinate());
+                    }
                 }
             }
         }
