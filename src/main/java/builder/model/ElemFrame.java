@@ -108,38 +108,41 @@ public class ElemFrame extends ElemSimple {
     @Override
     public void setJoining() {
         try {
-            Geometry geoShell = owner.area.getGeometryN(0), geoInner = owner.area.getGeometryN(1); //внешн. и внутр. ареа
-            Coordinate cooSh[] = geoShell.getCoordinates(), cooIn[] = geoInner.getCoordinates();
+            if (this.h() != null) { //полигон арки
 
-            for (int i = 0; i < cooSh.length - 1; i++) {
-                if (cooSh[i].z == this.id) {
-                    ElemJoining elemJoin1 = TJoining.findJoin(winc.listJoin, cooSh[i].x, cooSh[i].y);
-                    ElemJoining elemJoin2 = TJoining.findJoin(winc.listJoin, cooSh[i + 1].x, cooSh[i + 1].y);
+            } else {
+                Geometry geoShell = owner.area.getGeometryN(0), geoInner = owner.area.getGeometryN(1); //внешн. и внутр. ареа
+                Coordinate cooSh[] = geoShell.getCoordinates(), cooIn[] = geoInner.getCoordinates();
 
-                    //L - соединение
-                    if (elemJoin1.type() != TypeJoin.ANGL || elemJoin2.type() != TypeJoin.ANGL) {
-                        Coordinate c0 = cooSh[i], c1 = cooSh[i + 1], c2 = cooIn[i + 1], c3 = cooIn[i];
+                for (int i = 0; i < cooSh.length - 1; i++) {
+                    if (cooSh[i].z == this.id) {
+                        ElemJoining elemJoin1 = TJoining.findJoin(winc.listJoin, cooSh[i].x, cooSh[i].y);
+                        ElemJoining elemJoin2 = TJoining.findJoin(winc.listJoin, cooSh[i + 1].x, cooSh[i + 1].y);
 
-                        if (elemJoin1.type() == TypeJoin.ANG1) {
-                            c0 = Intersection.intersection(cooSh[i], cooSh[i + 1], cooIn[i], cooIn[UGeo.getIndex(cooSh.length, i - 1)]);
+                        //L - соединение
+                        if (elemJoin1.type() != TypeJoin.ANGL || elemJoin2.type() != TypeJoin.ANGL) {
+                            Coordinate c0 = cooSh[i], c1 = cooSh[i + 1], c2 = cooIn[i + 1], c3 = cooIn[i];
 
-                        } else if (elemJoin1.type() == TypeJoin.ANG2) {
-                            c3 = Intersection.intersection(cooIn[i], cooIn[i + 1], cooSh[UGeo.getIndex(cooSh.length, i - 1)], cooSh[i]);
+                            if (elemJoin1.type() == TypeJoin.ANG1) {
+                                c0 = Intersection.intersection(cooSh[i], cooSh[i + 1], cooIn[i], cooIn[UGeo.getIndex(cooSh.length, i - 1)]);
+
+                            } else if (elemJoin1.type() == TypeJoin.ANG2) {
+                                c3 = Intersection.intersection(cooIn[i], cooIn[i + 1], cooSh[UGeo.getIndex(cooSh.length, i - 1)], cooSh[i]);
+                            }
+                            if (elemJoin2.type() == TypeJoin.ANG1) {
+                                c2 = Intersection.intersection(cooIn[i], cooIn[i + 1], cooSh[i + 1], cooSh[UGeo.getIndex(cooSh.length, i + 2)]);
+
+                            } else if (elemJoin2.type() == TypeJoin.ANG2) {
+                                c1 = Intersection.intersection(cooSh[i], cooSh[i + 1], cooIn[i + 1], cooIn[UGeo.getIndex(cooIn.length, i + 2)]);
+                            }
+                            this.area = UGeo.newPolygon(c0, c1, c2, c3, c0);
                         }
-                        if (elemJoin2.type() == TypeJoin.ANG1) {
-                            c2 = Intersection.intersection(cooIn[i], cooIn[i + 1], cooSh[i + 1], cooSh[UGeo.getIndex(cooSh.length, i + 2)]);
-
-                        } else if (elemJoin2.type() == TypeJoin.ANG2) {
-                            c1 = Intersection.intersection(cooSh[i], cooSh[i + 1], cooIn[i + 1], cooIn[UGeo.getIndex(cooIn.length, i + 2)]);
-                        }
-                        this.area = UGeo.newPolygon(c0, c1, c2, c3, c0);
                     }
                 }
             }
-
             //Test.init(owner.area.getGeometryN(0), owner.area.getGeometryN(1));
         } catch (Exception e) {
-            System.err.println("Error: ElemFrame.setLocation- " + e);
+            System.err.println("Error: ElemFrame.setJoining- " + e);
         }
     }
 

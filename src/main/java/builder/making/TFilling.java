@@ -44,15 +44,15 @@ public class TFilling extends Cal5e {
         this.shortPass = shortPass;
     }
 
-    public void fill() {
+    public void variant() {
         ArrayList<ElemSimple> elemGlassList = UCom.filter(winc.listElem, Type.GLASS);
         //Цикл по списку заполнений
         for (ElemSimple elemGlass : elemGlassList) {
-            fill((ElemSimple) elemGlass);
+            variant((ElemSimple) elemGlass);
         }
     }
 
-    public void fill(ElemSimple elem5e) {
+    public void variant(ElemSimple elem5e) {
         try {
             ElemGlass elemGlass = (ElemGlass) elem5e;
             Double depth = elemGlass.artiklRec.getDbl(eArtikl.depth); //толщина стекда           
@@ -88,7 +88,7 @@ public class TFilling extends Cal5e {
 
                                         if (shortPass == false) {
                                             List<Record> glasdetList = eGlasdet.filter(glasgrpRec.getInt(eGlasgrp.id), elemGlass.artiklRec.getDbl(eArtikl.depth));
-                                            detail(elemGlass, glasgrpRec, glasdetList);
+                                            details(elemGlass, glasgrpRec, glasdetList);
                                         }
                                     }
                                 }
@@ -102,7 +102,7 @@ public class TFilling extends Cal5e {
         }
     }
 
-    protected void detail(ElemGlass elemGlass, Record glasgrpRec, List<Record> glasdetList) {
+    protected void details(ElemGlass elemGlass, Record glasgrpRec, List<Record> glasdetList) {
         try {
             //Цикл по списку детализации
             for (Record glasdetRec : glasdetList) {

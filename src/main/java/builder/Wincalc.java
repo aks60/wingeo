@@ -132,7 +132,9 @@ public class Wincalc {
 
             creator(root, gson); //элементы 
 
-            artikle(); //артиклы 
+            connect.prepare(); //соединения
+            
+            artikle(); //артикулы 
 
             location(); //координаты  
             
@@ -241,8 +243,7 @@ public class Wincalc {
     public void artikle() {
         try {
             listArea.forEach(e -> e.initArtikle());
-            listElem.forEach(e -> e.initArtikle());
-            connect.prepare(); //фильтр конструктива
+            listElem.forEach(e -> e.initArtikle());            
 
         } catch (JsonSyntaxException e) {
             System.err.println("Error: Wincalc.artikle()");
@@ -284,7 +285,7 @@ public class Wincalc {
     public void joining() {
         try {     
             listJoin.clear();
-            connect.joinGeo();
+            connect.joinGeom();
             listElem.forEach(el -> el.setJoining());
  
         } catch (Exception e) {
@@ -311,10 +312,10 @@ public class Wincalc {
             listElem.forEach(elem -> elem.setSpecific());
 
             //Детали элемента через конструктив попадают в спецификацию через функцию addSpecific();
-            new builder.making.TJoining(this, false).join(); //соединения
-            new builder.making.TElement(this).elem(); //составы
-            new builder.making.TFilling(this).fill(); //заполнения
-            new builder.making.TFurniture(this, false).furn(); //фурнитура 
+            new builder.making.TJoining(this, false).variant(); //соединения
+            new builder.making.TElement(this).variant(); //составы
+            new builder.making.TFilling(this).variant(); //заполнения
+            new builder.making.TFurniture(this, false).variant(); //фурнитура 
             new builder.making.TTariffic(this, norm_otx).calculate(); //тарификация
 
             //Заполним список спецификации
