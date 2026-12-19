@@ -285,7 +285,9 @@ public class Wincalc {
     public void joining() {
         try {     
             listJoin.clear();
-            connect.joinGeom();
+            connect.joiningL();
+            connect.joiningT();
+            connect.joiningF();
             listElem.forEach(el -> el.setJoining());
  
         } catch (Exception e) {

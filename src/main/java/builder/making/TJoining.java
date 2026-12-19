@@ -5,7 +5,9 @@ import metadb.domain.eJoining;
 import java.util.HashMap;
 import java.util.List;
 import builder.Wincalc;
+import builder.model.AreaSimple;
 import builder.model.Com5t;
+import static builder.model.Com5t.gf;
 import builder.model.ElemJoining;
 import builder.model.ElemSimple;
 import builder.model.UGeo;
@@ -14,7 +16,9 @@ import builder.param.JoiningVar;
 import common.UCom;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import metadb.domain.eArtikl;
 import metadb.domain.eJoindet;
@@ -25,10 +29,10 @@ import metadb.enums.Type;
 import metadb.enums.TypeJoin;
 import org.locationtech.jts.algorithm.PointLocation;
 import org.locationtech.jts.geom.Coordinate;
+import org.locationtech.jts.geom.Coordinates;
 import org.locationtech.jts.geom.Geometry;
-import org.locationtech.jts.geom.LineString;
 import org.locationtech.jts.geom.Point;
-import startup.Test;
+import org.locationtech.jts.geom.Polygon;
 
 //Соединения
 public class TJoining extends Cal5e {
@@ -183,58 +187,104 @@ public class TJoining extends Cal5e {
         }
     }
 
-    public void joinGeom() {
+    //L - угловое
+    public void joiningL() {
         try {
-            ArrayList<ElemSimple> elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE, Type.IMPOST, Type.STOIKA, Type.SHTULP);
-            for (ElemSimple elem1 : elemList) {
-                for (ElemSimple elem2 : elemList) {
-                    if (elem1.id != elem2.id) {
+            List<AreaSimple> areaList = UCom.filterNo(winc.listArea, Type.AREA);
+            HashMap<Double, ElemSimple> hmElem = new HashMap<Double, ElemSimple>();
+            winc.listElem.forEach(el -> hmElem.put(el.id, el));
 
-                        //T - т.образное. Одна из сторон полигона лежит внутри другой большей стороны
-                        if (elem1.type == Type.IMPOST) {
-                            if (elem2.line().isWithinDistance(elem1.poin2(), 1e-9)) {
-                                joinFromDb(new ElemJoining(TypeJoin.TIMP, elem1, elem2, elem1.x1(), elem1.y1()));
+            for (int i = 0; i < areaList.size(); ++i) {
+                
+                Coordinate[] coo = areaList.get(i).area.getGeometryN(0).getCoordinates();
+                if (coo.length > Com5t.MAXPOINT) { //Arch to Polygon
+                    
+                    List<Coordinate> ls = new ArrayList<Coordinate>();
+                    Set<Double> hs = new HashSet<Double>();
+                      for(int k = 0; k < coo.length; ++k) {  
+                       if(hs.add(coo[k].z)) {
+                          ls.add(coo[k]);
+                       }
+                    }                   
+                    ls.add(ls.get(0));
+                    coo = gf.createPolygon(ls.toArray(new Coordinate[0])).getCoordinates();
+                }
+                
+                //Цыкл по точкам вершин геометрии
+                for (int k = 1; k < coo.length; ++k) {
+                    ElemSimple elem1 = hmElem.get(coo[k - 1].z);
+                    ElemSimple elem2 = hmElem.get(coo[k].z);
+                    joinFromDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, coo[k].x, coo[k].y));
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error: TJoining.joiningL() " + e);
+        }
+    }
 
-                            } else if (elem2.line().isWithinDistance(elem1.poin1(), 1e-9)) {
-                                joinFromDb(new ElemJoining(TypeJoin.TIMP, elem1, elem2, elem1.x2(), elem1.y2()));
-                            }
-                        }
-                        //L - угловое арки
-                        if (elem1.area.getNumPoints() > Com5t.MAXPOINT && elem1.area.touches(elem2.area)) {
-                            Geometry edge = elem1.area.intersection(elem2.area);
-                            joinFromDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, edge.getCoordinates()[0].x, edge.getCoordinates()[0].y));
+    //T - т.образное
+    public void joiningT() {
+        try {
+            ArrayList<ElemSimple> crosList = UCom.filter(winc.listElem, Type.IMPOST);
+            HashMap<Double, ElemSimple> hmElem = new HashMap<Double, ElemSimple>();
+            winc.listElem.forEach(el -> hmElem.put(el.id, el));
 
-                            //L - угловое арки
-                        } else if (elem2.area.getNumPoints() > Com5t.MAXPOINT && elem2.area.touches(elem1.area)) {
-                            Geometry edge = elem2.area.intersection(elem1.area);
-                            joinFromDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, edge.getCoordinates()[1].x, edge.getCoordinates()[1].y));
+            //Цикл по импостам
+            for (ElemSimple imp : crosList) {
+                
+                Point p1 = imp.poin1();
+                Point p2 = imp.poin2();
+                Coordinate[] coo = imp.owner.area.getGeometryN(0).getCoordinates();
+                
+                if (coo.length > Com5t.MAXPOINT) {   //Arch to Polygon                 
+                    List<Coordinate> ls = new ArrayList<Coordinate>();
+                    Set<Double> hs = new HashSet<Double>();
+                      for(int k = 0; k < coo.length; ++k) {  
+                       if(hs.add(coo[k].z)) {
+                          ls.add(coo[k]);
+                       }
+                    }                   
+                    ls.add(ls.get(0));
+                    coo = gf.createPolygon(ls.toArray(new Coordinate[0])).getCoordinates();
+                }
+                for (int i = 0; i < coo.length - 1; ++i) {
+                    ElemSimple frm = hmElem.get(coo[i].z);
+                    Geometry line = frm.line();
 
-                            //L - угловое. Полигоны именно имеют общие рёбра исключая касания углами и перекрывания
-                        } else if (elem1.area.relate(elem2.area, "FF2F11212")) {
-                            Geometry edge = elem1.area.getBoundary().intersection(elem2.area.getBoundary());
-
-                            for (Coordinate c : elem1.owner.area.getCoordinates()) {
-                                if (c.equals2D(edge.getCoordinates()[0])) {
-                                    joinFromDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, edge.getCoordinates()[1].x, edge.getCoordinates()[1].y));
-                                } else {
-                                    joinFromDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, edge.getCoordinates()[0].x, edge.getCoordinates()[0].y));
-                                }
-                            }
-                        }
-                        //F-придегающее. Перекрываются по площади исключая просто касания углами или сторонами
-                        if (elem1.type == Type.STV_SIDE) {
-                            if (elem1.area.relate(elem2.area, "T********")) {
-
-                                //System.out.println("FLAT id1=" + elem1.id + "  id2=" + elem2.id);
-                                Point p = elem1.area.getCentroid();
-                                winc.listJoin.add(new ElemJoining(TypeJoin.FLAT, elem1, elem2, p.getX(), p.getY()));
-                            }
-                        }
+                    if (line.distance(p1) <= 1e-6) { //левая сторона
+                        joinFromDb(new ElemJoining(TypeJoin.TIMP, imp, frm, imp.x1(), imp.y1()));
+                    }
+                    if (line.distance(p2) <= 1e-6) { //правая сторона
+                        joinFromDb(new ElemJoining(TypeJoin.TIMP, imp, frm, imp.x2(), imp.y2()));
                     }
                 }
             }
         } catch (Exception e) {
-            System.err.println("Error: TJoining.joinGeom() " + e);
+            System.err.println("Error: TJoining.joiningT() " + e);
+        }
+    }
+
+    //F - прилегащее
+    public void joiningF() {
+        try {
+            ArrayList<AreaSimple> areaList = UCom.filter(winc.listArea, Type.STVORKA);
+            HashMap<Double, ElemSimple> hmElem = new HashMap<Double, ElemSimple>();
+            winc.listElem.forEach(el -> hmElem.put(el.id, el));
+
+            for (AreaSimple areaStv : areaList) {
+
+                Coordinate coo1[] = areaStv.area.getGeometryN(0).getCoordinates(); //полигон векторов сторон створки
+                Coordinate coo2[] = areaStv.area.getGeometryN(3).getCoordinates(); //полигон векторов сторон рамы
+
+                for (int j = 0; j < coo1.length - 1; j++) {
+                    ElemSimple elemStv = hmElem.get(coo1[j].z);
+                    ElemSimple elemFrm = hmElem.get(coo2[j].z);;
+                    Coordinate c = elemStv.segm().pointAlong(0.5);
+                    joinFromDb(new ElemJoining(TypeJoin.FLAT, elemStv, elemFrm, c.x, c.y));
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error: TJoining.joiningF() " + e);
         }
     }
 
@@ -243,67 +293,66 @@ public class TJoining extends Cal5e {
         try {
             //if (elemJoin.type() == TypeJoin.TIMP)  System.out.println(elemJoin.type() + " id1=" + elemJoin.elem1.id + "  id2=" + elemJoin.elem2.id);
             winc.listJoin.add(elemJoin);
-            if (winc.movePoint == false) {
+            //if (winc.movePoint == false) {
 
-                boolean b = false;
-                int artiklID1 = elemJoin.elem1.artiklRec.getInt(eArtikl.id);
-                int artiklID2 = elemJoin.elem2.artiklRec.getInt(eArtikl.id);
-                int countJoin = winc.listJoin.size();
+            boolean b = false;
+            int artiklID1 = elemJoin.elem1.artiklRec.getInt(eArtikl.id);
+            int artiklID2 = elemJoin.elem2.artiklRec.getInt(eArtikl.id);
+            int countJoin = winc.listJoin.size();
 
+            //Цыкл по соединениям
+            for (Record joiningRec : joiningLst) {
+                if (artiklID1 == joiningRec.getInt(eJoining.artikl_id1) && artiklID2 == joiningRec.getInt(eJoining.artikl_id2)) {
+                    out1:
+                    //Цыкл по вариантам
+                    for (Record joinvarRec : joinvarLst) {
+                        if (countJoin == winc.listJoin.size() && joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id)) {
+                            //Цыкл по параметрам
+                            for (Record joinparRec : joinparLst) {
+                                //Фильтр вариантов
+                                if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
+                                    b = joiningVar.filter(elemJoin, joinvarRec);
+                                    if (b == false) {
+                                        break out1;
+                                    }
+                                }
+                            }
+                            if (b == true) {
+                                elemJoin.property(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)), false);
+                            }
+                        }
+                    }
+                }
+            }
+            //Если неудача ищем зеркальное использование
+            if (countJoin == winc.listJoin.size()) {
                 //Цыкл по соединениям
                 for (Record joiningRec : joiningLst) {
-                    if (artiklID1 == joiningRec.getInt(eJoining.artikl_id1) && artiklID2 == joiningRec.getInt(eJoining.artikl_id2)) {
-                        out1:
+                    if (artiklID2 == joiningRec.getInt(eJoining.artikl_id1) && artiklID1 == joiningRec.getInt(eJoining.artikl_id2)) {
+                        out2:
                         //Цыкл по вариантам
                         for (Record joinvarRec : joinvarLst) {
-                            if (countJoin == winc.listJoin.size() && joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id)) {
+                            if (countJoin == winc.listJoin.size() && joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id)
+                                    && joinvarRec.getInt(eJoinvar.mirr) == 1) {
                                 //Цыкл по параметрам
                                 for (Record joinparRec : joinparLst) {
                                     //Фильтр вариантов
                                     if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
                                         b = joiningVar.filter(elemJoin, joinvarRec);
                                         if (b == false) {
-                                            break out1;
+                                            break out2;
                                         }
                                     }
                                 }
                                 if (b == true) {
-                                    elemJoin.property(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)), false);
+                                    elemJoin.property(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)), true);
                                 }
                             }
                         }
                     }
                 }
-                //Если неудача ищем зеркальное использование
-                if (countJoin == winc.listJoin.size()) {
-                    //Цыкл по соединениям
-                    for (Record joiningRec : joiningLst) {
-                        if (artiklID2 == joiningRec.getInt(eJoining.artikl_id1) && artiklID1 == joiningRec.getInt(eJoining.artikl_id2)) {
-                            out2:
-                            //Цыкл по вариантам
-                            for (Record joinvarRec : joinvarLst) {
-                                if (countJoin == winc.listJoin.size() && joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id)
-                                        && joinvarRec.getInt(eJoinvar.mirr) == 1) {
-                                    //Цыкл по параметрам
-                                    for (Record joinparRec : joinparLst) {
-                                        //Фильтр вариантов
-                                        if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
-                                            b = joiningVar.filter(elemJoin, joinvarRec);
-                                            if (b == false) {
-                                                break out2;
-                                            }
-                                        }
-                                    }
-                                    if (b == true) {
-                                        elemJoin.property(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)), true);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                winc.listJoin.add(elemJoin);
             }
+            //}
 
         } catch (Exception e) {
             System.err.println("Error: TJoining.joinL() " + e);
@@ -424,138 +473,5 @@ public class TJoining extends Cal5e {
     }
 
 //<editor-fold defaultstate="collapsed" desc="XLAM"> 
-//    //L - угловое
-//    public void joinL(Geometry geom) {
-//        try {
-//            Set<Double> hs = new HashSet<Double>();
-//            Coordinate[] coo = geom.getCoordinates();
-//
-//            //Цыкл по точкам вершин геометрии
-//            for (int index = 1; index < coo.length; ++index) {
-//                if (hs.add(coo[index].z)) {
-//                    final double elemID1 = coo[index - 1].z;
-//                    final double elemID2 = coo[index].z;
-//                    ElemSimple elem1 = winc.listElem.stream().filter(el -> elemID1 == el.id).findFirst().get();
-//                    ElemSimple elem2 = winc.listElem.stream().filter(el -> elemID2 == el.id).findFirst().get();
-//
-//                    joinDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2));
-//                }
-//            }
-//        } catch (Exception e) {
-//            System.err.println("Error: TJoining.joinL() " + e);
-//        }
-//    }
-//
-//    //T - т.образное
-//    public void joinT(boolean stv) {
-//        try {
-//            ArrayList<ElemSimple> elemList = (stv == false)
-//                    ? UCom.filter(winc.listElem, Type.BOX_SIDE, Type.IMPOST) : UCom.filter(winc.listElem, Type.STV_SIDE, Type.IMPOST);
-//            List<ElemSimple> crosList = (stv == false)
-//                    ? elemList.stream().filter(el -> el.type == Type.IMPOST && el.owner instanceof AreaStvorka == false).toList()
-//                    : elemList.stream().filter(el -> el.type == Type.IMPOST && el.owner instanceof AreaStvorka == true).toList();
-//
-//            //Цикл по импостам
-//            for (ElemSimple imp : crosList) {
-//                Geometry p1 = UGeo.newPoint(imp.x1(), imp.y1()).buffer(.0001);
-//                Geometry p2 = UGeo.newPoint(imp.x2(), imp.y2()).buffer(.0001);
-//
-//                //Цикл по импостам и рамам
-//                for (ElemSimple frm : elemList) {
-//                    if (imp.id != frm.id) {
-//                        Geometry line = UGeo.newLineString(frm.x1(), frm.y1(), frm.x2(), frm.y2());
-//
-//                        if (line.intersects(p1)) { //левая сторона
-//                            joinDb(new ElemJoining(TypeJoin.TIMP, imp, frm, imp.x1(), imp.y1()));
-//                        }
-//                        if (line.intersects(p2)) { //правая сторона
-//                            joinDb(new ElemJoining(TypeJoin.TIMP, imp, frm, imp.x2(), imp.y2()));
-//                        }
-//                    }
-//                }
-//            }
-//        } catch (Exception e) {
-//            System.err.println("Error: TJoining.joinT() " + e);
-//        }
-//    }
-//
-//    //F - прилегащее
-//    public void joinF(AreaSimple areaStv) {
-//        try {
-//            ArrayList<ElemSimple> elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE, Type.IMPOST, Type.STOIKA, Type.SHTULP);
-//            Coordinate coo1[] = areaStv.area.getGeometryN(0).getCoordinates(); //полигон векторов сторон створки
-//            Coordinate coo2[] = areaStv.area.getGeometryN(3).getCoordinates(); //полигон векторов сторон рамы
-//
-//            for (int j = 0; j < coo1.length - 1; j++) {
-//                final double id1 = coo1[j].z;
-//                ElemSimple elemStv = elemList.stream().filter(e -> e.id == id1).findFirst().get();
-//                final double id2 = coo2[j].z;
-//                ElemSimple elemFrm = elemList.stream().filter(e -> e.id == id2).findFirst().get();
-//                //if (elemStv != null && elemFrm != null) {                    
-//                Coordinate c = new LineSegment(elemStv.x1(), elemStv.y1(), elemStv.x2(), elemStv.y2()).pointAlong(0.5);
-//                joinDb(new ElemJoining(TypeJoin.FLAT, elemStv, elemFrm, c.x, c.y));
-//                //}
-//            }
-//        } catch (Exception e) {
-//            System.err.println("Error: TJoining.joinF() " + e);
-//        }
-//    }        
-//
-//    //L - угловое
-//    public void joinL() {
-//        try {
-//            List<ElemSimple> elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE);
-//
-//            for (ElemSimple elem1 : elemList) {
-//                for (ElemSimple elem2 : elemList) {
-//                    if (elem1.id != elem2.id) {
-//                        if (elem1.area.getGeometryN(0).relate(elem2.area.getGeometryN(0), "FF2F11212")) {
-//                            joinDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2));
-//                        }
-//                    }
-//                }
-//            }
-//        } catch (Exception e) {
-//            System.err.println("Error: TJoining.joinL() " + e);
-//        }
-//    }
-//
-//    //T - т.образное
-//    public void joinT() {
-//        try {
-//            List<ElemSimple> elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE, Type.IMPOST);
-//            List<ElemSimple> crosList = winc.listElem.stream().filter(el -> el.type == Type.IMPOST).toList();
-//
-//            for (ElemSimple elem1 : crosList) {
-//                for (ElemSimple elem2 : elemList) {
-//                    if (elem1.id != elem2.id) {
-//                        if (elem1.area.relate(elem2.area, "FF2F11212")) {
-//                            joinDb(new ElemJoining(TypeJoin.TIMP, elem1, elem2));
-//                        }
-//                    }
-//                }
-//            }
-//        } catch (Exception e) {
-//            System.err.println("Error: TJoining.joinT() " + e);
-//        }
-//    }
-//
-//    //F - прилегащее
-//    public void joinF() {
-//        try {
-//            ArrayList<ElemSimple> elemList = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.IMPOST, Type.STOIKA, Type.SHTULP);
-//            ArrayList<ElemSimple> stvList = UCom.filter(winc.listElem, Type.STV_SIDE);
-//            for (ElemSimple stv : stvList) {
-//                for (ElemSimple elem : elemList) {
-//                    if (stv.area.intersects(elem.area)) {
-//                        Point p = stv.area.getCentroid();
-//                        winc.listJoin.add(new ElemJoining(TypeJoin.FLAT, stv, elem, p.getX(), p.getY()));
-//                    }
-//                }
-//            }
-//        } catch (Exception e) {
-//            System.err.println("Error: TJoining.joinF() " + e);
-//        }
-//    }
 //</editor-fold>  
 }

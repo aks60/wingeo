@@ -77,7 +77,7 @@ public class ElemCross extends ElemSimple {
             Geometry geoFalz = owner.area.getGeometryN(2);
 
             //Пилим полигон импостом или штульпом
-            LineSegment segmImp = new LineSegment(new Coordinate(this.x1(), this.y1(), this.id), new Coordinate(this.x2(), this.y2(), this.id));
+            LineSegment segmImp = this.segm(); 
             List<Geometry> geoSplit = UGeo.splitPolygon((Polygon) geoShell.copy(), segmImp);
 
             owner.childs.get(0).area = (Polygon) geoSplit.get(0);
@@ -121,9 +121,9 @@ public class ElemCross extends ElemSimple {
                 if (elemJoin1.type() == TypeJoin.TCON && elemJoin2.type() == TypeJoin.TCON) { //Т-на конус 
                     Coordinate p1 = new Coordinate(this.x1(), this.y1());
                     Coordinate p2 = new Coordinate(this.x2(), this.y2());
-                    Coordinate[] c = this.area.getCoordinates();
+                    Coordinate[] c = this.area.getGeometryN(0).getCoordinates();
 
-                    if (this.area.getEnvelopeInternal().getWidth() < this.area.getEnvelopeInternal().getHeight()) {
+                    if (this.area.getGeometryN(0).getEnvelopeInternal().getWidth() < this.area.getEnvelopeInternal().getHeight()) {
                         Coordinate c0 = new LineSegment(c[0], c[1]).pointAlong(0.04);
                         Coordinate c1 = new LineSegment(c[0], c[1]).pointAlong(0.96);
                         Coordinate c2 = new LineSegment(c[2], c[3]).pointAlong(0.04);

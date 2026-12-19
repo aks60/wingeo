@@ -109,13 +109,14 @@ public class ElemFrame extends ElemSimple {
     public void setJoining() {
         try {
             if (this.h() != null) { //полигон арки
-
+                //ничего не делаю
             } else {
                 Geometry geoShell = owner.area.getGeometryN(0), geoInner = owner.area.getGeometryN(1); //внешн. и внутр. ареа
                 Coordinate cooSh[] = geoShell.getCoordinates(), cooIn[] = geoInner.getCoordinates();
 
                 for (int i = 0; i < cooSh.length - 1; i++) {
                     if (cooSh[i].z == this.id) {
+
                         ElemJoining elemJoin1 = TJoining.findJoin(winc.listJoin, cooSh[i].x, cooSh[i].y);
                         ElemJoining elemJoin2 = TJoining.findJoin(winc.listJoin, cooSh[i + 1].x, cooSh[i + 1].y);
 
@@ -142,7 +143,7 @@ public class ElemFrame extends ElemSimple {
             }
             //Test.init(owner.area.getGeometryN(0), owner.area.getGeometryN(1));
         } catch (Exception e) {
-            System.err.println("Error: ElemFrame.setJoining- " + e);
+            System.err.println("Error: ElemFrame.setJoining() " + e);
         }
     }
 
@@ -153,7 +154,7 @@ public class ElemFrame extends ElemSimple {
             this.spcRec.place = "ВСТ." + layout().name.substring(0, 1).toLowerCase();
             spcRec.artiklRec(artiklRec);
             spcRec.color(colorID1, colorID2, colorID3);
-            Coordinate coo[] = this.area.getCoordinates();
+            Coordinate coo[] = this.area.getGeometryN(0).getCoordinates();
 
             //Углы реза (у элем. рамы всегда 4 вершины)
             if (this.h() != null) {
