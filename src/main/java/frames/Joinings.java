@@ -52,6 +52,7 @@ import java.util.ArrayList;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.UIManager;
+import metadb.domain.eElement;
 import report.sup.ExecuteCmd;
 import report.sup.RTable;
 
@@ -1128,9 +1129,15 @@ public class Joinings extends javax.swing.JFrame {
             ppmCateg.show(north, btnIns.getX(), btnIns.getY() + 18);
 
         } else if (tab1.getBorder() != null) {
-            UGui.insertRecordCur(tab1, eJoining.up, (record) -> {
-                //record.setDev(eJoining.name, "Соединение-");
-            });
+            if (UGui.getIndexRec(tab0) != -1) {
+                Record groupsRec = qGrCateg.get(UGui.getIndexRec(tab0));
+                int id = groupsRec.getInt(eGroups.id);
+                UGui.insertRecordCur(tab1, eJoining.up, (record) -> {
+                    record.set(eJoining.groups_id, id);
+                    int index = UGui.getIndexFind(tab1, eJoining.id, record.get(eJoining.id));
+                    qJoining.table(eArtikl.up).add(index, eArtikl.up.newRecord(Query.SEL));
+                });
+            }
         } else if (tab2.getBorder() != null) {
             UGui.insertRecordCur(tab2, eJoinvar.up, (record) -> {
                 int id = qJoining.getAs(UGui.getIndexRec(tab1), eJoining.id);
