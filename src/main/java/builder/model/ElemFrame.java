@@ -116,10 +116,7 @@ public class ElemFrame extends ElemSimple {
 
                 for (int i = 0; i < cooSh.length - 1; i++) {
                     if (cooSh[i].z == this.id) {
-                        Object o1 = cooSh[i].x;
-                        Object o2 = cooSh[i].y;
-                        Object o3 = cooSh[i + 1].x;
-                        Object o4 = cooSh[i + 1].y;
+
                         ElemJoining elemJoin1 = TJoining.findJoin(winc.listJoin, cooSh[i].x, cooSh[i].y);
                         ElemJoining elemJoin2 = TJoining.findJoin(winc.listJoin, cooSh[i + 1].x, cooSh[i + 1].y);
 
