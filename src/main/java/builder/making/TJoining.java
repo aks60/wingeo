@@ -196,7 +196,7 @@ public class TJoining extends Cal5e {
 
             for (int i = 0; i < areaList.size(); ++i) {
                 
-                Coordinate[] coo = winc.listArea.get(i).area.getGeometryN(0).getCoordinates();
+                Coordinate[] coo = areaList.get(i).area.getGeometryN(0).getCoordinates();
                 if (coo.length > Com5t.MAXPOINT) { //Arch to Polygon
                     
                     List<Coordinate> ls = new ArrayList<Coordinate>();
