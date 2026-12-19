@@ -239,7 +239,7 @@ public abstract class ElemSimple extends Com5t {
         return super.toString() + ", anglHoriz=" + UGeo.anglHor(x1(), y1(), x2(), y2());
     }
     
-    // <editor-fold defaultstate="collapsed" desc="JTS"> 
+    // <editor-fold defaultstate="collapsed" desc="GET-SET"> 
     public Coordinate coo1() {
       return new Coordinate(this.x1(), this.y1());   
     }
