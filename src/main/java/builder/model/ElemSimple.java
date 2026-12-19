@@ -241,19 +241,19 @@ public abstract class ElemSimple extends Com5t {
     
     // <editor-fold defaultstate="collapsed" desc="GET AND SET"> 
     public Coordinate coo1() {
-      return new Coordinate(this.x1(), this.y1());   
+      return new Coordinate(this.x1(), this.y1(), this.id);   
     }
     
     public Coordinate coo2() {
-      return new Coordinate(this.x2(), this.y2());   
+      return new Coordinate(this.x2(), this.y2(), this.id);   
     }
     
     public Point poin1() {
-        return gf.createPoint(new Coordinate(this.x1(), this.y1()));
+        return gf.createPoint(coo1());
     }
 
     public Point poin2() {
-        return gf.createPoint(new Coordinate(this.x2(), this.y2()));
+        return gf.createPoint(coo2());
     }
 
     public LineSegment segm() {

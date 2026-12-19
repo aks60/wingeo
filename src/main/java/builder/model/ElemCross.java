@@ -77,7 +77,7 @@ public class ElemCross extends ElemSimple {
             Geometry geoFalz = owner.area.getGeometryN(2);
 
             //Пилим полигон импостом или штульпом
-            LineSegment segmImp = new LineSegment(new Coordinate(this.x1(), this.y1(), this.id), new Coordinate(this.x2(), this.y2(), this.id));
+            LineSegment segmImp = this.segm(); 
             List<Geometry> geoSplit = UGeo.splitPolygon((Polygon) geoShell.copy(), segmImp);
 
             owner.childs.get(0).area = (Polygon) geoSplit.get(0);
