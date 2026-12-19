@@ -89,7 +89,10 @@ import javax.swing.JTree;
 import org.locationtech.jts.geom.Envelope;
 import common.listener.ListenerGet;
 import frames.swing.element.CardPanels;
+import java.awt.Dimension;
 import metadb.enums.PKjson;
+import static startup.App.framePoint;
+import static startup.App.frameSize;
 
 public class Systree extends javax.swing.JFrame implements ListenerReload, ListenerAction {
 
@@ -2126,11 +2129,16 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
     }//GEN-LAST:event_tabMouseClicked
 
     private void btnTreebtnMove(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTreebtnMove
+
+        Dimension frameSize = this.getSize();
+        java.awt.Point framePoint = this.getLocation();
         if (west.isVisible() == true) {
             west.setVisible(false);
         } else {
             west.setVisible(true);
         }
+        this.setSize(frameSize);
+        this.setLocation(framePoint);
         this.pack();
     }//GEN-LAST:event_btnTreebtnMove
 
