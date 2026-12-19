@@ -7,6 +7,7 @@ import java.util.List;
 import builder.Wincalc;
 import builder.model.AreaSimple;
 import builder.model.Com5t;
+import static builder.model.Com5t.gf;
 import builder.model.ElemJoining;
 import builder.model.ElemSimple;
 import builder.model.UGeo;
@@ -31,6 +32,7 @@ import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Coordinates;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.Point;
+import org.locationtech.jts.geom.Polygon;
 
 //Соединения
 public class TJoining extends Cal5e {
@@ -188,41 +190,31 @@ public class TJoining extends Cal5e {
     //L - угловое
     public void joiningL() {
         try {
+            List<AreaSimple> areaList = UCom.filterNo(winc.listArea, Type.AREA);
             HashMap<Double, ElemSimple> hmElem = new HashMap<Double, ElemSimple>();
             winc.listElem.forEach(el -> hmElem.put(el.id, el));
-            Set<Double> hs = new HashSet<Double>();
 
-            for (int i = 0; i < winc.listArea.size(); ++i) {
+            for (int i = 0; i < areaList.size(); ++i) {
+                
                 Coordinate[] coo = winc.listArea.get(i).area.getGeometryN(0).getCoordinates();
-
-                if (coo.length < Com5t.MAXPOINT) {
-                    //Цыкл по точкам вершин геометрии
-                    for (int k = 0; k < coo.length; ++k) {
-                        if (hs.add(coo[k].z)) {
-
-                            ElemSimple elem1 = hmElem.get(coo[k].z);
-                            ElemSimple elem2 = hmElem.get(coo[k + 1].z);
-                            joinFromDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, elem1.x2(), elem1.y2()));
-                        }
-                    }
-                } else {
-                    double ID = coo[coo.length / 2].z;
-                    for (int k = 0; k < coo.length; ++k) {
-                        try {
-                            if (coo[k].z != ID && coo[k + 1].z == ID) {
-                                ElemSimple elem1 = hmElem.get(coo[k].z);
-                                ElemSimple elem2 = hmElem.get(coo[k + 1].z);
-                                joinFromDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, elem1.x2(), elem1.y2()));
-                            }
-                            if (coo[k].z == ID && coo[k + 1].z != ID) {
-                                ElemSimple elem1 = hmElem.get(coo[k].z);
-                                ElemSimple elem2 = hmElem.get(coo[k + 1].z);
-                                joinFromDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, elem2.x1(), elem2.y1()));
-                            }
-                        } catch (Exception e) {
-                            System.err.println("Error: k = " + k + "   " + e);
-                        }
-                    }
+                if (coo.length > Com5t.MAXPOINT) { //Arch to Polygon
+                    
+                    List<Coordinate> ls = new ArrayList<Coordinate>();
+                    Set<Double> hs = new HashSet<Double>();
+                      for(int k = 0; k < coo.length; ++k) {  
+                       if(hs.add(coo[k].z)) {
+                          ls.add(coo[k]);
+                       }
+                    }                   
+                    ls.add(ls.get(0));
+                    coo = gf.createPolygon(ls.toArray(new Coordinate[0])).getCoordinates();
+                }
+                
+                //Цыкл по точкам вершин геометрии
+                for (int k = 1; k < coo.length; ++k) {
+                    ElemSimple elem1 = hmElem.get(coo[k - 1].z);
+                    ElemSimple elem2 = hmElem.get(coo[k].z);
+                    joinFromDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, coo[k].x, coo[k].y));
                 }
             }
         } catch (Exception e) {
@@ -239,21 +231,31 @@ public class TJoining extends Cal5e {
 
             //Цикл по импостам
             for (ElemSimple imp : crosList) {
+                
                 Point p1 = imp.poin1();
                 Point p2 = imp.poin2();
-                Coordinate[] coo = imp.owner.area.getCoordinates();
-                //Цикл по импостам и рамам
-                for (int i = 0; i < coo.length; ++i) {
-                    if (imp.id != coo[i].z) {
-                        ElemSimple frm = hmElem.get(coo[i].z);
-                        Geometry line = frm.line();
+                Coordinate[] coo = imp.owner.area.getGeometryN(0).getCoordinates();
+                
+                if (coo.length > Com5t.MAXPOINT) {   //Arch to Polygon                 
+                    List<Coordinate> ls = new ArrayList<Coordinate>();
+                    Set<Double> hs = new HashSet<Double>();
+                      for(int k = 0; k < coo.length; ++k) {  
+                       if(hs.add(coo[k].z)) {
+                          ls.add(coo[k]);
+                       }
+                    }                   
+                    ls.add(ls.get(0));
+                    coo = gf.createPolygon(ls.toArray(new Coordinate[0])).getCoordinates();
+                }
+                for (int i = 0; i < coo.length - 1; ++i) {
+                    ElemSimple frm = hmElem.get(coo[i].z);
+                    Geometry line = frm.line();
 
-                        if (line.distance(p1) <= 1e-6) { //левая сторона
-                            joinFromDb(new ElemJoining(TypeJoin.TIMP, imp, frm, imp.x1(), imp.y1()));
-                        }
-                        if (line.distance(p2) <= 1e-6) { //правая сторона
-                            joinFromDb(new ElemJoining(TypeJoin.TIMP, imp, frm, imp.x2(), imp.y2()));
-                        }
+                    if (line.distance(p1) <= 1e-6) { //левая сторона
+                        joinFromDb(new ElemJoining(TypeJoin.TIMP, imp, frm, imp.x1(), imp.y1()));
+                    }
+                    if (line.distance(p2) <= 1e-6) { //правая сторона
+                        joinFromDb(new ElemJoining(TypeJoin.TIMP, imp, frm, imp.x2(), imp.y2()));
                     }
                 }
             }
@@ -350,7 +352,6 @@ public class TJoining extends Cal5e {
                     }
                 }
             }
-            winc.listJoin.add(elemJoin);
             //}
 
         } catch (Exception e) {
