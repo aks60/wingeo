@@ -705,9 +705,9 @@ public class PSConvert {
                     + "delete from prjkit a where a.project_id = old.id; "
                     + "delete from prjprod a where a.project_id = old.id; end");
             executeSql("create or alter trigger joining_biu for joining active before insert or update position 1 "
-                    + "as begin if (inserting or (new.artikl_id1 is distinct from old.artikl_id1) or (new.artikl_id2 is distinct from old.artikl_id2)) then begin "
-                    + "if (exists(select 1 from joining where (artikl_id1 || '-' || artikl_id2) = (new.artikl_id1 || '-' || new.artikl_id2))) then "
-                    + "begin exception ex_duplicate_concat; end end end");
+                    + "as begin if (inserting or (new.artikl_id1 is distinct from old.artikl_id1) or (new.artikl_id2 is "
+                    + "distinct from old.artikl_id2)) then begin if (exists(select 1 from joining where (artikl_id1 || '-' "
+                    + "|| artikl_id2) = (new.artikl_id1 || '-' || new.artikl_id2))) then begin exception ex_duplicate_concat; end end end");
 
         } catch (Exception e) {
             println(Color.RED, "Error: metaPart().  " + e);
