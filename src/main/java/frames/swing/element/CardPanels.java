@@ -3139,9 +3139,8 @@ public class CardPanels extends javax.swing.JPanel {
                 //Цикл по профилям ветки
                 for (int index = 0; index < qSysprof.size(); ++index) {
                     Record sysprofRec = qSysprof.get(index);
-
                     //Отфильтруем подходящие по параметрам
-                    if (winNode.com5t().type.id2 == sysprofRec.getInt(eSysprof.use_type)) {
+                    if (metadb.enums.UseType.FRAME.id == sysprofRec.getInt(eSysprof.use_type)) {
                         qSysprofFilter.add(sysprofRec);
                         qSysprofFilter.table(eArtikl.up).add(qSysprof.table(eArtikl.up).get(index));
                     }

@@ -74,7 +74,7 @@ public class TJoining extends Cal5e {
                         -> stKeys.contains(rec.getInt(eJoining.analog))).toList();
                 joiningLst.addAll(joiningLst2);
             }
-            
+
             final List<Integer> fkKeys = joiningLst.stream().map(rec -> rec.getInt(eJoining.id)).toList();
             joinvarLst = eJoinvar.data().stream().filter(rec -> fkKeys.contains(rec.getInt(eJoinvar.joining_id))).collect(Collectors.toList());
             Collections.sort(joinvarLst, (connvar1, connvar2) -> connvar1.getInt(eJoinvar.prio) - connvar2.getInt(eJoinvar.prio));
@@ -195,21 +195,21 @@ public class TJoining extends Cal5e {
             winc.listElem.forEach(el -> hmElem.put(el.id, el));
 
             for (int i = 0; i < areaList.size(); ++i) {
-                
+
                 Coordinate[] coo = areaList.get(i).area.getGeometryN(0).getCoordinates();
                 if (coo.length > Com5t.MAXPOINT) { //Arch to Polygon
-                    
+
                     List<Coordinate> ls = new ArrayList<Coordinate>();
                     Set<Double> hs = new HashSet<Double>();
-                      for(int k = 0; k < coo.length; ++k) {  
-                       if(hs.add(coo[k].z)) {
-                          ls.add(coo[k]);
-                       }
-                    }                   
+                    for (int k = 0; k < coo.length; ++k) {
+                        if (hs.add(coo[k].z)) {
+                            ls.add(coo[k]);
+                        }
+                    }
                     ls.add(ls.get(0));
                     coo = gf.createPolygon(ls.toArray(new Coordinate[0])).getCoordinates();
                 }
-                
+
                 //Цыкл по точкам вершин геометрии
                 for (int k = 1; k < coo.length; ++k) {
                     ElemSimple elem1 = hmElem.get(coo[k - 1].z);
@@ -231,19 +231,19 @@ public class TJoining extends Cal5e {
 
             //Цикл по импостам
             for (ElemSimple imp : crosList) {
-                
+
                 Point p1 = imp.poin1();
                 Point p2 = imp.poin2();
                 Coordinate[] coo = imp.owner.area.getGeometryN(0).getCoordinates();
-                
+
                 if (coo.length > Com5t.MAXPOINT) {   //Arch to Polygon                 
                     List<Coordinate> ls = new ArrayList<Coordinate>();
                     Set<Double> hs = new HashSet<Double>();
-                      for(int k = 0; k < coo.length; ++k) {  
-                       if(hs.add(coo[k].z)) {
-                          ls.add(coo[k]);
-                       }
-                    }                   
+                    for (int k = 0; k < coo.length; ++k) {
+                        if (hs.add(coo[k].z)) {
+                            ls.add(coo[k]);
+                        }
+                    }
                     ls.add(ls.get(0));
                     coo = gf.createPolygon(ls.toArray(new Coordinate[0])).getCoordinates();
                 }
@@ -293,13 +293,12 @@ public class TJoining extends Cal5e {
         try {
             //if (elemJoin.type() == TypeJoin.TIMP)  System.out.println(elemJoin.type() + " id1=" + elemJoin.elem1.id + "  id2=" + elemJoin.elem2.id);
             winc.listJoin.add(elemJoin);
-            //if (winc.movePoint == false) {
 
-            boolean b = true;
             int artiklID1 = elemJoin.elem1.artiklRec.getInt(eArtikl.id);
             int artiklID2 = elemJoin.elem2.artiklRec.getInt(eArtikl.id);
             int countJoin = winc.listJoin.size();
 
+            boolean b = true;
             //Цыкл по соединениям
             for (Record joiningRec : joiningLst) {
                 if (artiklID1 == joiningRec.getInt(eJoining.artikl_id1) && artiklID2 == joiningRec.getInt(eJoining.artikl_id2)) {
@@ -326,6 +325,7 @@ public class TJoining extends Cal5e {
             }
             //Если неудача ищем зеркальное использование
             if (countJoin == winc.listJoin.size()) {
+                b = true;
                 //Цыкл по соединениям
                 for (Record joiningRec : joiningLst) {
                     if (artiklID2 == joiningRec.getInt(eJoining.artikl_id1) && artiklID1 == joiningRec.getInt(eJoining.artikl_id2)) {
@@ -352,7 +352,37 @@ public class TJoining extends Cal5e {
                     }
                 }
             }
-            //}
+            //Если неудача ищем в аналогах
+            if (countJoin == winc.listJoin.size()) {
+
+                b = true;
+                artiklID1 = elemJoin.elem1.artiklRecAn.getInt(eArtikl.id);
+                //Цыкл по соединениям
+                for (Record joiningRec : joiningLst) {
+                    if (artiklID2 == joiningRec.getInt(eJoining.artikl_id1) && artiklID1 == joiningRec.getInt(eJoining.artikl_id2)) {
+                        out2:
+                        //Цыкл по вариантам
+                        for (Record joinvarRec : joinvarLst) {
+                            if (countJoin == winc.listJoin.size() && joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id)
+                                    && joinvarRec.getInt(eJoinvar.mirr) == 1) {
+                                //Цыкл по параметрам
+                                for (Record joinparRec : joinparLst) {
+                                    //Фильтр вариантов
+                                    if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
+                                        b = joiningVar.filter(elemJoin, joinvarRec);
+                                        if (b == false) {
+                                            break out2;
+                                        }
+                                    }
+                                }
+                                if (b == true) {
+                                    elemJoin.property(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)), true);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
 
         } catch (Exception e) {
             System.err.println("Error: TJoining.joinL() " + e);
@@ -421,7 +451,7 @@ public class TJoining extends Cal5e {
         }
         return null;
     }
-    
+
     //Получить элемент соединения профилей.
     //0-пред.артикул, 1-след.артикл,2-прилег.артикл
     public static ElemSimple findElem(ElemSimple elem, int side) {
@@ -469,7 +499,6 @@ public class TJoining extends Cal5e {
         }
         return null;
     }
-    
 
 //<editor-fold defaultstate="collapsed" desc="XLAM"> 
 //</editor-fold>  
