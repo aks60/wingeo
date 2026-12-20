@@ -89,7 +89,10 @@ import javax.swing.JTree;
 import org.locationtech.jts.geom.Envelope;
 import common.listener.ListenerGet;
 import frames.swing.element.CardPanels;
+import java.awt.Dimension;
 import metadb.enums.PKjson;
+import static startup.App.framePoint;
+import static startup.App.frameSize;
 
 public class Systree extends javax.swing.JFrame implements ListenerReload, ListenerAction {
 
@@ -338,7 +341,8 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
     public void loadingTree2(Wincalc winc) {
         try {
             DefMutableTreeNode root = UTree.loadWinTree(winc);
-            winTree.setModel(new DefaultTreeModel(root));
+            winTree.setModel(new DefaultTreeModel(root)); 
+            IntStream.range(0, winTree.getRowCount()).boxed().toList().forEach(i -> winTree.expandRow(i));
             winTree.setRootVisible(false);
 
         } catch (Exception e) {
@@ -813,16 +817,12 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
         btnMoveD = new javax.swing.JButton();
         btnFind2 = new javax.swing.JButton();
         btnRefresh = new javax.swing.JButton();
-        centr = new javax.swing.JPanel();
+        west = new javax.swing.JPanel();
         scr1 = new javax.swing.JScrollPane();
         sysTree = new javax.swing.JTree();
+        centr = new javax.swing.JPanel();
         split1 = new javax.swing.JSplitPane();
         pan2 = new javax.swing.JPanel();
-        pan7 = new javax.swing.JPanel();
-        pan11 = new javax.swing.JPanel();
-        scr7 = new javax.swing.JScrollPane();
-        tab7 = new javax.swing.JTable();
-        pan12 = new javax.swing.JPanel();
         panDesign = new javax.swing.JPanel();
         tabb1 = new javax.swing.JTabbedPane();
         pan6 = new javax.swing.JPanel();
@@ -859,6 +859,12 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
         pan10 = new javax.swing.JPanel();
         scr5 = new javax.swing.JScrollPane();
         tab5 = new javax.swing.JTable();
+        east = new javax.swing.JPanel();
+        pan7 = new javax.swing.JPanel();
+        pan11 = new javax.swing.JPanel();
+        scr7 = new javax.swing.JScrollPane();
+        tab7 = new javax.swing.JTable();
+        pan12 = new javax.swing.JPanel();
         scr6 = new javax.swing.JScrollPane();
         winTree = new javax.swing.JTree();
         south = new javax.swing.JPanel();
@@ -1177,7 +1183,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
                 .addComponent(btnMoveU, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btnMoveD, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 506, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 755, Short.MAX_VALUE)
                 .addComponent(btnTest, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(btnReport1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -1201,12 +1207,12 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
             .addComponent(btnFind2, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
-        getContentPane().add(tool, java.awt.BorderLayout.PAGE_START);
+        getContentPane().add(tool, java.awt.BorderLayout.NORTH);
 
-        centr.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
-        centr.setMinimumSize(new java.awt.Dimension(600, 600));
-        centr.setPreferredSize(new java.awt.Dimension(1164, 700));
-        centr.setLayout(new java.awt.BorderLayout());
+        west.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
+        west.setMinimumSize(new java.awt.Dimension(600, 600));
+        west.setPreferredSize(new java.awt.Dimension(240, 700));
+        west.setLayout(new java.awt.BorderLayout());
 
         scr1.setBorder(null);
         scr1.setPreferredSize(new java.awt.Dimension(260, 550));
@@ -1222,7 +1228,13 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
         });
         scr1.setViewportView(sysTree);
 
-        centr.add(scr1, java.awt.BorderLayout.WEST);
+        west.add(scr1, java.awt.BorderLayout.WEST);
+
+        getContentPane().add(west, java.awt.BorderLayout.WEST);
+
+        centr.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
+        centr.setPreferredSize(new java.awt.Dimension(600, 598));
+        centr.setLayout(new java.awt.BorderLayout());
 
         split1.setDividerLocation(300);
         split1.setDividerSize(2);
@@ -1232,76 +1244,6 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
         split1.setPreferredSize(new java.awt.Dimension(900, 550));
 
         pan2.setLayout(new java.awt.BorderLayout());
-
-        pan7.setPreferredSize(new java.awt.Dimension(360, 506));
-        pan7.setLayout(new java.awt.CardLayout());
-
-        pan11.setLayout(new java.awt.BorderLayout());
-
-        scr7.setBorder(null);
-        scr7.setPreferredSize(new java.awt.Dimension(450, 300));
-
-        tab7.setFont(frames.UGui.getFont(0,0));
-        tab7.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-
-            },
-            new String [] {
-                "Параметр конструкции", "Значение по умолчанию", "ID"
-            }
-        ) {
-            Class[] types = new Class [] {
-                java.lang.Object.class, java.lang.Object.class, java.lang.Integer.class
-            };
-            boolean[] canEdit = new boolean [] {
-                false, true, false
-            };
-
-            public Class getColumnClass(int columnIndex) {
-                return types [columnIndex];
-            }
-
-            public boolean isCellEditable(int rowIndex, int columnIndex) {
-                return canEdit [columnIndex];
-            }
-        });
-        tab7.setFillsViewportHeight(true);
-        tab7.setName("tab7"); // NOI18N
-        tab7.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
-        tab7.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                tabMouseClicked(evt);
-            }
-        });
-        scr7.setViewportView(tab7);
-        if (tab7.getColumnModel().getColumnCount() > 0) {
-            tab7.getColumnModel().getColumn(0).setPreferredWidth(300);
-            tab7.getColumnModel().getColumn(1).setPreferredWidth(140);
-            tab7.getColumnModel().getColumn(2).setPreferredWidth(40);
-            tab7.getColumnModel().getColumn(2).setMaxWidth(60);
-        }
-
-        pan11.add(scr7, java.awt.BorderLayout.CENTER);
-
-        pan7.add(pan11, "card11");
-
-        pan12.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1), "Основные", javax.swing.border.TitledBorder.CENTER, javax.swing.border.TitledBorder.DEFAULT_POSITION, frames.UGui.getFont(0, 1)));
-        pan12.setToolTipText("");
-
-        javax.swing.GroupLayout pan12Layout = new javax.swing.GroupLayout(pan12);
-        pan12.setLayout(pan12Layout);
-        pan12Layout.setHorizontalGroup(
-            pan12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 350, Short.MAX_VALUE)
-        );
-        pan12Layout.setVerticalGroup(
-            pan12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 277, Short.MAX_VALUE)
-        );
-
-        pan7.add(pan12, "card12");
-
-        pan2.add(pan7, java.awt.BorderLayout.EAST);
 
         panDesign.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
         panDesign.setLayout(new java.awt.BorderLayout());
@@ -1472,7 +1414,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pan6Layout.createSequentialGroup()
                         .addComponent(lab19, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txt7, javax.swing.GroupLayout.DEFAULT_SIZE, 141, Short.MAX_VALUE)
+                        .addComponent(txt7, javax.swing.GroupLayout.DEFAULT_SIZE, 97, Short.MAX_VALUE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btn7, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(pan6Layout.createSequentialGroup()
@@ -1488,7 +1430,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
                     .addGroup(pan6Layout.createSequentialGroup()
                         .addComponent(lab24, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txt11, javax.swing.GroupLayout.DEFAULT_SIZE, 141, Short.MAX_VALUE)
+                        .addComponent(txt11, javax.swing.GroupLayout.DEFAULT_SIZE, 98, Short.MAX_VALUE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btn11, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pan6Layout.createSequentialGroup()
@@ -1500,7 +1442,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
                             .addGroup(pan6Layout.createSequentialGroup()
                                 .addComponent(lab13, javax.swing.GroupLayout.PREFERRED_SIZE, 118, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(txt1, javax.swing.GroupLayout.DEFAULT_SIZE, 141, Short.MAX_VALUE)
+                                .addComponent(txt1, javax.swing.GroupLayout.DEFAULT_SIZE, 98, Short.MAX_VALUE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addComponent(btn4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                         .addGap(2, 2, 2)))
@@ -1552,7 +1494,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
                         .addGroup(pan6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(lab14, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(txt2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                .addContainerGap(131, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         tabb1.addTab("   Основные   ", pan6);
@@ -1598,8 +1540,8 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
         });
         scr2.setViewportView(tab2);
         if (tab2.getColumnModel().getColumnCount() > 0) {
-            tab2.getColumnModel().getColumn(0).setPreferredWidth(40);
-            tab2.getColumnModel().getColumn(0).setMaxWidth(120);
+            tab2.getColumnModel().getColumn(0).setPreferredWidth(30);
+            tab2.getColumnModel().getColumn(0).setMaxWidth(80);
             tab2.getColumnModel().getColumn(1).setPreferredWidth(40);
             tab2.getColumnModel().getColumn(2).setPreferredWidth(40);
             tab2.getColumnModel().getColumn(3).setPreferredWidth(40);
@@ -1653,7 +1595,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
         });
         scr3.setViewportView(tab3);
         if (tab3.getColumnModel().getColumnCount() > 0) {
-            tab3.getColumnModel().getColumn(0).setPreferredWidth(40);
+            tab3.getColumnModel().getColumn(0).setPreferredWidth(30);
             tab3.getColumnModel().getColumn(0).setMaxWidth(80);
             tab3.getColumnModel().getColumn(1).setPreferredWidth(300);
             tab3.getColumnModel().getColumn(3).setPreferredWidth(40);
@@ -1749,7 +1691,90 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
 
         pan10.add(scr5, java.awt.BorderLayout.CENTER);
 
-        scr6.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
+        tabb1.addTab("   Модели   ", pan10);
+
+        split1.setBottomComponent(tabb1);
+        tabb1.getAccessibleContext().setAccessibleName("<html><font size=\"3\">&nbsp;&nbsp;&nbsp\nОсновные\n&nbsp;&nbsp;&nbsp");
+
+        centr.add(split1, java.awt.BorderLayout.CENTER);
+
+        getContentPane().add(centr, java.awt.BorderLayout.CENTER);
+
+        east.setPreferredSize(new java.awt.Dimension(360, 598));
+        east.setLayout(new java.awt.BorderLayout());
+
+        pan7.setPreferredSize(new java.awt.Dimension(360, 340));
+        pan7.setLayout(new java.awt.CardLayout());
+
+        pan11.setPreferredSize(new java.awt.Dimension(450, 340));
+        pan11.setLayout(new java.awt.BorderLayout());
+
+        scr7.setBorder(null);
+        scr7.setPreferredSize(new java.awt.Dimension(450, 300));
+
+        tab7.setFont(frames.UGui.getFont(0,0));
+        tab7.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Параметр конструкции", "Значение по умолчанию", "ID"
+            }
+        ) {
+            Class[] types = new Class [] {
+                java.lang.Object.class, java.lang.Object.class, java.lang.Integer.class
+            };
+            boolean[] canEdit = new boolean [] {
+                false, true, false
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tab7.setFillsViewportHeight(true);
+        tab7.setName("tab7"); // NOI18N
+        tab7.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tab7.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tabMouseClicked(evt);
+            }
+        });
+        scr7.setViewportView(tab7);
+        if (tab7.getColumnModel().getColumnCount() > 0) {
+            tab7.getColumnModel().getColumn(0).setPreferredWidth(300);
+            tab7.getColumnModel().getColumn(1).setPreferredWidth(140);
+            tab7.getColumnModel().getColumn(2).setPreferredWidth(40);
+            tab7.getColumnModel().getColumn(2).setMaxWidth(60);
+        }
+
+        pan11.add(scr7, java.awt.BorderLayout.CENTER);
+
+        pan7.add(pan11, "card11");
+
+        pan12.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1), "Основные", javax.swing.border.TitledBorder.CENTER, javax.swing.border.TitledBorder.DEFAULT_POSITION, frames.UGui.getFont(0, 1)));
+        pan12.setToolTipText("");
+
+        javax.swing.GroupLayout pan12Layout = new javax.swing.GroupLayout(pan12);
+        pan12.setLayout(pan12Layout);
+        pan12Layout.setHorizontalGroup(
+            pan12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 350, Short.MAX_VALUE)
+        );
+        pan12Layout.setVerticalGroup(
+            pan12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 0, Short.MAX_VALUE)
+        );
+
+        pan7.add(pan12, "card12");
+
+        east.add(pan7, java.awt.BorderLayout.NORTH);
+
+        scr6.setBorder(javax.swing.BorderFactory.createMatteBorder(4, 0, 0, 0, new java.awt.Color(204, 204, 204)));
         scr6.setPreferredSize(new java.awt.Dimension(250, 400));
 
         winTree.setFont(frames.UGui.getFont(0,0));
@@ -1761,16 +1786,9 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
         });
         scr6.setViewportView(winTree);
 
-        pan10.add(scr6, java.awt.BorderLayout.EAST);
+        east.add(scr6, java.awt.BorderLayout.CENTER);
 
-        tabb1.addTab("   Модели   ", pan10);
-
-        split1.setBottomComponent(tabb1);
-        tabb1.getAccessibleContext().setAccessibleName("<html><font size=\"3\">&nbsp;&nbsp;&nbsp\nОсновные\n&nbsp;&nbsp;&nbsp");
-
-        centr.add(split1, java.awt.BorderLayout.CENTER);
-
-        getContentPane().add(centr, java.awt.BorderLayout.CENTER);
+        getContentPane().add(east, java.awt.BorderLayout.EAST);
 
         south.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
         south.setMaximumSize(new java.awt.Dimension(32771, 32771));
@@ -2112,11 +2130,16 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
     }//GEN-LAST:event_tabMouseClicked
 
     private void btnTreebtnMove(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTreebtnMove
-        if (scr1.isVisible() == true) {
-            scr1.setVisible(false);
+
+        Dimension frameSize = this.getSize();
+        java.awt.Point framePoint = this.getLocation();
+        if (west.isVisible() == true) {
+            west.setVisible(false);
         } else {
-            scr1.setVisible(true);
+            west.setVisible(true);
         }
+        this.setSize(frameSize);
+        this.setLocation(framePoint);
         this.pack();
     }//GEN-LAST:event_btnTreebtnMove
 
@@ -2184,6 +2207,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
     private javax.swing.JButton btnTest;
     private javax.swing.JButton btnTree;
     private javax.swing.JPanel centr;
+    private javax.swing.JPanel east;
     private javax.swing.JMenuItem elements;
     private javax.swing.Box.Filler filler1;
     private javax.swing.Box.Filler filler2;
@@ -2242,6 +2266,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
     private javax.swing.JTextField txt4;
     private javax.swing.JTextField txt5;
     private javax.swing.JTextField txt7;
+    private javax.swing.JPanel west;
     private javax.swing.JTree winTree;
     // End of variables declaration//GEN-END:variables
 // </editor-fold> 

@@ -153,7 +153,7 @@ public class ElemGlass extends ElemSimple {
                 }
             }
         } catch (Exception e) {
-            System.err.println("Error: ElemGlass.setLocation. " + e);
+            System.err.println("Error: ElemGlass.setLocation() " + e);
         }
     }
 

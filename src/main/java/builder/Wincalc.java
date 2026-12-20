@@ -255,26 +255,22 @@ public class Wincalc {
         try {
             root.setLocation();
 
-            //Исключая импосты в створке т.к. ств. ещё не создана         
-            for (ElemSimple elem : listElem) {
-                if (elem.owner instanceof AreaStvorka == false) {
-                    elem.setLocation();
-                }
-            }
+            //Исключая импосты в створке т.к. ств. ещё не создана 
+            listElem.stream().filter(el -> el instanceof ElemGlass == false 
+                    && el.owner instanceof AreaStvorka == false).toList().forEach(el -> el.setLocation());            
+
             //Створки
             UCom.filter(listArea, Type.STVORKA).forEach(e -> ((AreaStvorka) e).initStvorka());
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.initArtikle());
             UCom.filter(listArea, Type.STVORKA).forEach(e -> e.setLocation());    
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.setLocation());
 
-            //Стеклопакеты и импосты в створках
-            for (ElemSimple elem : listElem) {
-                if (elem instanceof ElemGlass) {
-                    elem.setLocation();
-                } else if (elem instanceof ElemCross && elem.owner instanceof AreaStvorka) {
-                    elem.setLocation();
-                }
-            }
+            //Импосты в створке
+            listElem.stream().filter(el -> el.owner instanceof AreaStvorka).toList().forEach(el -> el.setLocation());
+            
+            //Стеклопакеты 
+            listElem.stream().filter(el -> el instanceof ElemGlass).toList().forEach(el -> el.setLocation());
+            
         } catch (Exception e) {
             System.err.println("Error: Wincalc.location() " + e);
             throw e;
