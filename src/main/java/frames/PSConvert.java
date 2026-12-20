@@ -609,6 +609,7 @@ public class PSConvert {
             alterTable("joinvar", "fk_joinvar1", "joining_id", "joining");
             alterTable("joindet", "fk_joindet1", "joinvar_id", "joinvar");
             alterTable("joindet", "fk_joindet2", "artikl_id", "artikl");
+            alterTable("alter table joining add constraint unq1_joining unique (artikl_id1, artikl_id2)");
             alterTable("joinpar1", "fk_joinpar1", "joinvar_id", "joinvar");
             alterTable("joinpar2", "fk_joinpar2", "joindet_id", "joindet");
             alterTable("glasprof", "fk_glasprof1", "glasgrp_id", "glasgrp");
