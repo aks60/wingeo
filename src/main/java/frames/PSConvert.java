@@ -579,7 +579,7 @@ public class PSConvert {
     //Секция ссылочной целостности
     public static void metaPart(Connection cn2, Statement st2) {
         try {
-            println(Color.GREEN, "Секция создания внешних ключей");
+            println(Color.GREEN, "Секция создания внешних ключей и уникальных индексов");
             alterTable("color", "fk_color1", "groups_id", "groups");
             alterTable("alter table color add constraint unq1_color unique (code, groups_id)");
             alterTable("alter table color add constraint unq2_color unique (name, groups_id)");
@@ -609,7 +609,7 @@ public class PSConvert {
             alterTable("alter table joining add constraint unq1_joining unique (artikl_id1, artikl_id2)");
             alterTable("joinvar", "fk_joinvar1", "joining_id", "joining");
             alterTable("joindet", "fk_joindet1", "joinvar_id", "joinvar");
-            alterTable("joindet", "fk_joindet2", "artikl_id", "artikl"); 
+            alterTable("joindet", "fk_joindet2", "artikl_id", "artikl");
             alterTable("joinpar1", "fk_joinpar1", "joinvar_id", "joinvar");
             alterTable("joinpar2", "fk_joinpar2", "joindet_id", "joindet");
             alterTable("glasprof", "fk_glasprof1", "glasgrp_id", "glasgrp");
@@ -705,6 +705,10 @@ public class PSConvert {
             executeSql("create or alter trigger project_bd for project active before delete position 0 as begin "
                     + "delete from prjkit a where a.project_id = old.id; "
                     + "delete from prjprod a where a.project_id = old.id; end");
+            executeSql("create or alter trigger JOINING_BIU0 for JOINING active before insert or update position 0 "
+                    + "as begin if (inserting or (new.ARTIKL_ID1 is distinct from old.ARTIKL_ID1) or (new.ARTIKL_ID2 is distinct from old.ARTIKL_ID2)) then "
+                    + "begin if (exists(select 1 from JOINING where (ARTIKL_ID1 || '-' || ARTIKL_ID2) = (new.ARTIKL_ID1 || '-' || new.ARTIKL_ID2))) then "
+                    + "begin exception EX_DUPLICATE_CONCAT; end end end");
 
         } catch (Exception e) {
             println(Color.RED, "Error: metaPart().  " + e);
@@ -938,7 +942,7 @@ public class PSConvert {
             st2.execute(str);
             cn2.commit();
         } catch (SQLException e) {
-            println(Color.BLUE, "НЕУДАЧА-SQL: executeSql(). " + str);
+            println(Color.BLUE, "НЕУДАЧА-SQL: executeSql(). <" + str + ">  " + e);
         }
     }
 
@@ -948,7 +952,7 @@ public class PSConvert {
             st2.execute(str);
             cn2.commit();
         } catch (SQLException e) {
-            println(Color.BLUE, "НЕУДАЧА-SQL: checkUniqueKeyColor(). Связь не установлена");
+            println(Color.BLUE, "НЕУДАЧА-SQL: executeSql(). <" + str + ">  " + e);
         }
     }
 
