@@ -129,7 +129,7 @@ public class Joinings extends javax.swing.JFrame {
                 if (result == 0) {
                     System.out.println("OK");
                 } else {
-                    System.out.println("no");
+                    System.out.println("NO");
                 }
             }
         }
