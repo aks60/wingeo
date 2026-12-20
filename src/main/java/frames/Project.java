@@ -83,6 +83,7 @@ import frames.swing.element.CardPanels;
 import frames.swing.element.MainMenu;
 import java.util.ArrayList;
 import static java.util.stream.Collectors.toList;
+import java.util.stream.IntStream;
 import org.locationtech.jts.geom.Envelope;
 
 public class Project extends javax.swing.JFrame implements ListenerReload, ListenerAction {
@@ -339,6 +340,7 @@ public class Project extends javax.swing.JFrame implements ListenerReload, Liste
         try {
             DefMutableTreeNode root = UTree.loadWinTree(winc);
             winTree.setModel(new DefaultTreeModel(root));
+            IntStream.range(0, winTree.getRowCount()).boxed().toList().forEach(i -> winTree.expandRow(i));
             winTree.setRootVisible(false);
             
         } catch (Exception e) {
