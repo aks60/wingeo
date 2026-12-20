@@ -81,7 +81,6 @@ public class Elements extends javax.swing.JFrame {
     private Com5t com5t = null;
     private int sysprodID = -1;
     private JsonArray consistList = null;
-    private ListenerAction listenerSelectionTab1;
     private ListenerRecord listenerArtikl, listenerTypset, listenerSeries, listenerGroups, listenerColor, listenerColvar1, listenerColvar2, listenerColvar3;
 
     public Elements() {
@@ -1263,12 +1262,11 @@ public class Elements extends javax.swing.JFrame {
                 Object result = JOptionPane.showInputDialog(Elements.this, "Вставка: " + elementRec.getStr(eElement.name),
                         "Изменение категории элемента втавки", JOptionPane.QUESTION_MESSAGE, null, list.toArray(), list.toArray()[0]);
                 if (result != null) {
-                    for (Record groupsRec : qGrCateg) {
-                        if (result.equals(groupsRec.getStr(eGroups.name))) {
-                            elementRec.setNo(eElement.groups2_id, groupsRec.getInt(eGroups.id));
+                    for (int i = 0; i < qGrCateg.size(); ++i) {
+                        if (result.equals(qGrCateg.get(i).getStr(eGroups.name))) {
+                            elementRec.setNo(eElement.groups2_id, qGrCateg.get(i).getInt(eGroups.id));
                             qElement.update(elementRec);
-                            //selection1Tab1(null);
-                            listenerSelectionTab1.action();
+                            UGui.setSelectedIndex(tab1, i);
                         }
                     }
                 }
@@ -1560,9 +1558,6 @@ public class Elements extends javax.swing.JFrame {
             public void valueChanged(ListSelectionEvent event) {
                 if (event.getValueIsAdjusting() == false) {
                     selectionTab1(event);
-                    //if (listenerSelectionTab1 != null) {
-                    //    listenerSelectionTab1.action();
-                    //}
                 }
             }
         });
