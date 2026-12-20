@@ -341,7 +341,8 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
     public void loadingTree2(Wincalc winc) {
         try {
             DefMutableTreeNode root = UTree.loadWinTree(winc);
-            winTree.setModel(new DefaultTreeModel(root));
+            winTree.setModel(new DefaultTreeModel(root)); 
+            IntStream.range(0, winTree.getRowCount()).boxed().toList().forEach(i -> winTree.expandRow(i));
             winTree.setRootVisible(false);
 
         } catch (Exception e) {
@@ -1210,7 +1211,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
 
         west.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
         west.setMinimumSize(new java.awt.Dimension(600, 600));
-        west.setPreferredSize(new java.awt.Dimension(264, 700));
+        west.setPreferredSize(new java.awt.Dimension(240, 700));
         west.setLayout(new java.awt.BorderLayout());
 
         scr1.setBorder(null);
@@ -1413,7 +1414,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pan6Layout.createSequentialGroup()
                         .addComponent(lab19, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txt7, javax.swing.GroupLayout.DEFAULT_SIZE, 85, Short.MAX_VALUE)
+                        .addComponent(txt7, javax.swing.GroupLayout.DEFAULT_SIZE, 97, Short.MAX_VALUE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btn7, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(pan6Layout.createSequentialGroup()
@@ -1429,7 +1430,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
                     .addGroup(pan6Layout.createSequentialGroup()
                         .addComponent(lab24, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txt11, javax.swing.GroupLayout.DEFAULT_SIZE, 86, Short.MAX_VALUE)
+                        .addComponent(txt11, javax.swing.GroupLayout.DEFAULT_SIZE, 98, Short.MAX_VALUE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btn11, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pan6Layout.createSequentialGroup()
@@ -1441,7 +1442,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
                             .addGroup(pan6Layout.createSequentialGroup()
                                 .addComponent(lab13, javax.swing.GroupLayout.PREFERRED_SIZE, 118, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(txt1, javax.swing.GroupLayout.DEFAULT_SIZE, 86, Short.MAX_VALUE)
+                                .addComponent(txt1, javax.swing.GroupLayout.DEFAULT_SIZE, 98, Short.MAX_VALUE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addComponent(btn4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                         .addGap(2, 2, 2)))
@@ -1539,8 +1540,8 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
         });
         scr2.setViewportView(tab2);
         if (tab2.getColumnModel().getColumnCount() > 0) {
-            tab2.getColumnModel().getColumn(0).setPreferredWidth(40);
-            tab2.getColumnModel().getColumn(0).setMaxWidth(120);
+            tab2.getColumnModel().getColumn(0).setPreferredWidth(30);
+            tab2.getColumnModel().getColumn(0).setMaxWidth(80);
             tab2.getColumnModel().getColumn(1).setPreferredWidth(40);
             tab2.getColumnModel().getColumn(2).setPreferredWidth(40);
             tab2.getColumnModel().getColumn(3).setPreferredWidth(40);
@@ -1594,7 +1595,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
         });
         scr3.setViewportView(tab3);
         if (tab3.getColumnModel().getColumnCount() > 0) {
-            tab3.getColumnModel().getColumn(0).setPreferredWidth(40);
+            tab3.getColumnModel().getColumn(0).setPreferredWidth(30);
             tab3.getColumnModel().getColumn(0).setMaxWidth(80);
             tab3.getColumnModel().getColumn(1).setPreferredWidth(300);
             tab3.getColumnModel().getColumn(3).setPreferredWidth(40);

@@ -257,13 +257,7 @@ public class Wincalc {
 
             //Исключая импосты в створке т.к. ств. ещё не создана 
             listElem.stream().filter(el -> el instanceof ElemGlass == false 
-                    && el.owner instanceof AreaStvorka == false).toList().forEach(el -> el.setLocation());
-            
-//            for (ElemSimple elem : listElem) {
-//                if (elem.owner instanceof AreaStvorka == false) {
-//                    elem.setLocation();
-//                }
-//            }            
+                    && el.owner instanceof AreaStvorka == false).toList().forEach(el -> el.setLocation());            
 
             //Створки
             UCom.filter(listArea, Type.STVORKA).forEach(e -> ((AreaStvorka) e).initStvorka());
@@ -276,15 +270,7 @@ public class Wincalc {
             
             //Стеклопакеты 
             listElem.stream().filter(el -> el instanceof ElemGlass).toList().forEach(el -> el.setLocation());
-
-//            //Стеклопакеты и импосты в створках
-//            for (ElemSimple elem : listElem) {
-//                if (elem instanceof ElemGlass) {
-//                    elem.setLocation();
-//                } else if (elem instanceof ElemCross && elem.owner instanceof AreaStvorka) {
-//                    elem.setLocation();
-//                }
-//            }            
+            
         } catch (Exception e) {
             System.err.println("Error: Wincalc.location() " + e);
             throw e;

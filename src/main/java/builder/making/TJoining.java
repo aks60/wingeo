@@ -74,7 +74,7 @@ public class TJoining extends Cal5e {
                         -> stKeys.contains(rec.getInt(eJoining.analog))).toList();
                 joiningLst.addAll(joiningLst2);
             }
-
+            
             final List<Integer> fkKeys = joiningLst.stream().map(rec -> rec.getInt(eJoining.id)).toList();
             joinvarLst = eJoinvar.data().stream().filter(rec -> fkKeys.contains(rec.getInt(eJoinvar.joining_id))).collect(Collectors.toList());
             Collections.sort(joinvarLst, (connvar1, connvar2) -> connvar1.getInt(eJoinvar.prio) - connvar2.getInt(eJoinvar.prio));
@@ -214,7 +214,7 @@ public class TJoining extends Cal5e {
                 for (int k = 1; k < coo.length; ++k) {
                     ElemSimple elem1 = hmElem.get(coo[k - 1].z);
                     ElemSimple elem2 = hmElem.get(coo[k].z);
-                    joinFromDb(new ElemJoining(TypeJoin.ANGL, elem1, elem2, coo[k].x, coo[k].y));
+                    joinFromDB(new ElemJoining(TypeJoin.ANGL, elem1, elem2, coo[k].x, coo[k].y));
                 }
             }
         } catch (Exception e) {
@@ -252,10 +252,10 @@ public class TJoining extends Cal5e {
                     Geometry line = frm.line();
 
                     if (line.distance(p1) <= 1e-6) { //левая сторона
-                        joinFromDb(new ElemJoining(TypeJoin.TIMP, imp, frm, imp.x1(), imp.y1()));
+                        joinFromDB(new ElemJoining(TypeJoin.TIMP, imp, frm, imp.x1(), imp.y1()));
                     }
                     if (line.distance(p2) <= 1e-6) { //правая сторона
-                        joinFromDb(new ElemJoining(TypeJoin.TIMP, imp, frm, imp.x2(), imp.y2()));
+                        joinFromDB(new ElemJoining(TypeJoin.TIMP, imp, frm, imp.x2(), imp.y2()));
                     }
                 }
             }
@@ -280,7 +280,7 @@ public class TJoining extends Cal5e {
                     ElemSimple elemStv = hmElem.get(coo1[j].z);
                     ElemSimple elemFrm = hmElem.get(coo2[j].z);;
                     Coordinate c = elemStv.segm().pointAlong(0.5);
-                    joinFromDb(new ElemJoining(TypeJoin.FLAT, elemStv, elemFrm, c.x, c.y));
+                    joinFromDB(new ElemJoining(TypeJoin.FLAT, elemStv, elemFrm, c.x, c.y));
                 }
             }
         } catch (Exception e) {
@@ -289,13 +289,13 @@ public class TJoining extends Cal5e {
     }
 
     //Назначение типа из конструктива DB
-    public void joinFromDb(ElemJoining elemJoin) {
+    public void joinFromDB(ElemJoining elemJoin) {
         try {
             //if (elemJoin.type() == TypeJoin.TIMP)  System.out.println(elemJoin.type() + " id1=" + elemJoin.elem1.id + "  id2=" + elemJoin.elem2.id);
             winc.listJoin.add(elemJoin);
             //if (winc.movePoint == false) {
 
-            boolean b = false;
+            boolean b = true;
             int artiklID1 = elemJoin.elem1.artiklRec.getInt(eArtikl.id);
             int artiklID2 = elemJoin.elem2.artiklRec.getInt(eArtikl.id);
             int countJoin = winc.listJoin.size();

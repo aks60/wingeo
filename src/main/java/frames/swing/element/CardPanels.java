@@ -148,8 +148,8 @@ public class CardPanels extends javax.swing.JPanel {
 
                     //ћоскидка
                 } else if (com5t.type == metadb.enums.Type.MOSQUIT) {
-                    ElemMosquit mosq = (ElemMosquit) com5t;                  
-                    ((CardLayout) panCont.getLayout()).show(panCont, "card14"); 
+                    ElemMosquit mosq = (ElemMosquit) com5t;
+                    ((CardLayout) panCont.getLayout()).show(panCont, "card14");
                     List.of(txt54, txt55, txt60, txt56).forEach(e -> e.setText(null));
                     List.of(btn16, btn32).forEach(btn -> setIcon(btn, false));
                     if (mosq != null) {
@@ -160,8 +160,8 @@ public class CardPanels extends javax.swing.JPanel {
                         setText(txt60, eColor.find(mosq.colorID1).getStr(eColor.name));
                         setIcon(btn32, UPar.isFinite(mosq.gson.param, PKjson.colorID1));
                         setText(txt56, mosq.sysprofRec.getStr(eElement.name));
-                    }                    
-                                  
+                    }
+
                     //—теклопакет
                 } else if (com5t.type == metadb.enums.Type.GLASS) {
                     ElemGlass elem = (ElemGlass) com5t;
@@ -416,7 +416,7 @@ public class CardPanels extends javax.swing.JPanel {
         }
     }
 
-    public void addStvorka(java.awt.event.ActionEvent evt) {                            
+    public void addStvorka(java.awt.event.ActionEvent evt) {
         try {
             GsonElem gsonGlass = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t().gson;
             GsonElem gsonStvorka = new GsonElem(metadb.enums.Type.STVORKA);
@@ -442,20 +442,16 @@ public class CardPanels extends javax.swing.JPanel {
             System.err.println("Error: Systree.addStvorkaAction()");
         }
     }
-    
-    public void removeStvorka(java.awt.event.ActionEvent evt) {                               
+
+    public void removeStvorka(java.awt.event.ActionEvent evt) {
         Com5t stv = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
         for (int i = 0; i < stv.owner.gson.childs.size(); ++i) {
             if (stv.owner.gson.childs.get(i).id == stv.id) {
                 if (stv.owner.gson instanceof GsonRoot) { //первый уровень
 
-                    if (wincalc().listElem.stream().anyMatch(e -> e.type == metadb.enums.Type.IMPOST)) {
-                        GsonElem glass = new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS));
-                        stv.owner.gson.childs.set(i, glass);
-                    } else {
-                        GsonElem glass = new GsonElem(metadb.enums.Type.GLASS);
-                        stv.owner.gson.childs.set(i, glass);
-                    }
+                    GsonElem glass = new GsonElem(metadb.enums.Type.GLASS);
+                    stv.owner.gson.childs.set(i, glass);
+
                 } else { //второй, третий... уровни
                     GsonElem glass = new GsonElem(metadb.enums.Type.AREA).addElem(new GsonElem(metadb.enums.Type.GLASS));
                     stv.owner.gson.childs.set(i, glass);
@@ -463,9 +459,9 @@ public class CardPanels extends javax.swing.JPanel {
             }
         }
         changeAndRedraw();
-    } 
-    
-    public void addImpostHor(java.awt.event.ActionEvent evt) {                              
+    }
+
+    public void addImpostHor(java.awt.event.ActionEvent evt) {
         Com5t glass = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
         for (int i = 0; i < glass.owner.gson.childs.size(); ++i) {
             if (glass.owner.gson.childs.get(i).id == glass.id) {
@@ -477,9 +473,9 @@ public class CardPanels extends javax.swing.JPanel {
             }
         }
         changeAndRedraw();
-    }                             
+    }
 
-    public void addImpostVer(java.awt.event.ActionEvent evt) {                              
+    public void addImpostVer(java.awt.event.ActionEvent evt) {
         Com5t glass = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
         for (int i = 0; i < glass.owner.gson.childs.size(); ++i) {
             if (glass.owner.gson.childs.get(i).id == glass.id) {
@@ -491,16 +487,16 @@ public class CardPanels extends javax.swing.JPanel {
             }
         }
         changeAndRedraw();
-    } 
-    
-    public void removeImpost(java.awt.event.ActionEvent evt) {                              
+    }
+
+    public void removeImpost(java.awt.event.ActionEvent evt) {
         Com5t owner = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t().owner;
         owner.gson.childs = owner.gson.childs.stream().filter(e -> e.type == metadb.enums.Type.BOX_SIDE).collect(toList());
         owner.gson.addElem(new GsonElem(metadb.enums.Type.GLASS));
         changeAndRedraw();
-    }      
-    
-    public void addMosquit(java.awt.event.ActionEvent evt) {                            
+    }
+
+    public void addMosquit(java.awt.event.ActionEvent evt) {
         try {
             Query qArtikl = new Query(eArtikl.values()).sql(eArtikl.data(), eArtikl.level1, 5, eArtikl.level2, 20, "and");
 
@@ -524,9 +520,9 @@ public class CardPanels extends javax.swing.JPanel {
         } catch (Exception e) {
             System.err.println("Error: Systree.artiklToMosq() " + e);
         }
-    } 
-    
-    public void removeMosquit(java.awt.event.ActionEvent evt) {                               
+    }
+
+    public void removeMosquit(java.awt.event.ActionEvent evt) {
         Com5t mosq = ((DefMutableTreeNode) winTree.getLastSelectedPathComponent()).com5t();
         for (int i = 0; i < mosq.owner.gson.childs.size(); ++i) {
             if (mosq.owner.gson.childs.get(i).id == mosq.id) {
@@ -534,8 +530,8 @@ public class CardPanels extends javax.swing.JPanel {
             }
         }
         changeAndRedraw();
-    }   
-    
+    }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -2812,7 +2808,7 @@ public class CardPanels extends javax.swing.JPanel {
         try {
             ElemGlass classElem = (ElemGlass) winNode.com5t();
             if (classElem.owner.area.getNumPoints() < Com5t.MAXSIDE) {
-                
+
                 double selectID = winNode.com5t().id;
                 Query qArtikl = new Query(eArtikl.values()).sql(eArtikl.data(), eArtikl.level1, 1, eArtikl.level2, 12, "and");
 
@@ -3059,10 +3055,10 @@ public class CardPanels extends javax.swing.JPanel {
     private void artiklToMosq(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_artiklToMosq
         try {
             ElemMosquit elemMosq = (ElemMosquit) winNode.com5t();
-            AreaSimple areaSimp = (AreaSimple) elemMosq.owner;            
+            AreaSimple areaSimp = (AreaSimple) elemMosq.owner;
             Query qArtikl = new Query(eArtikl.values()).sql(eArtikl.data(), eArtikl.level1, 5, eArtikl.level2, 20, "and");
             int artiklID = elemMosq.artiklRec.getInt(eArtikl.id);
-            
+
             new DicArtikl(thiz, artiklID, (artiklRec) -> {
                 //”даление
                 if (artiklRec.get(1) == null) { //если удал€ем артикул то и удал€ем москитку
