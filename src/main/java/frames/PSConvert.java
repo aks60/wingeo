@@ -606,7 +606,6 @@ public class PSConvert {
             alterTable("elempar2", "fk_elempar2", "elemdet_id", "elemdet");
             alterTable("joining", "fk_joining1", "artikl_id1", "artikl");
             alterTable("joining", "fk_joining2", "artikl_id2", "artikl");
-            alterTable("alter table joining add constraint unq1_joining unique (artikl_id1, artikl_id2)");
             alterTable("joinvar", "fk_joinvar1", "joining_id", "joining");
             alterTable("joindet", "fk_joindet1", "joinvar_id", "joinvar");
             alterTable("joindet", "fk_joindet2", "artikl_id", "artikl");
@@ -705,10 +704,10 @@ public class PSConvert {
             executeSql("create or alter trigger project_bd for project active before delete position 0 as begin "
                     + "delete from prjkit a where a.project_id = old.id; "
                     + "delete from prjprod a where a.project_id = old.id; end");
-            executeSql("create or alter trigger JOINING_BIU0 for JOINING active before insert or update position 0 "
-                    + "as begin if (inserting or (new.ARTIKL_ID1 is distinct from old.ARTIKL_ID1) or (new.ARTIKL_ID2 is distinct from old.ARTIKL_ID2)) then "
-                    + "begin if (exists(select 1 from JOINING where (ARTIKL_ID1 || '-' || ARTIKL_ID2) = (new.ARTIKL_ID1 || '-' || new.ARTIKL_ID2))) then "
-                    + "begin exception EX_DUPLICATE_CONCAT; end end end");
+            executeSql("create or alter trigger joining_biu for joining active before insert or update position 1 "
+                    + "as begin if (inserting or (new.artikl_id1 is distinct from old.artikl_id1) or (new.artikl_id2 is distinct from old.artikl_id2)) then begin "
+                    + "if (exists(select 1 from joining where (artikl_id1 || '-' || artikl_id2) = (new.artikl_id1 || '-' || new.artikl_id2))) then "
+                    + "begin exception ex_duplicate_concat; end end end");
 
         } catch (Exception e) {
             println(Color.RED, "Error: metaPart().  " + e);
