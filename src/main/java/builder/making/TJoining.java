@@ -318,9 +318,9 @@ public class TJoining extends Cal5e {
                 ? elemJoining.elem2.artiklRec.getInt(eArtikl.id) : elemJoining.elem2.artiklRecAn.getInt(eArtikl.id);
 
         //Ишем в основном профиле
-        if (!joinDirectDB(elemJoining, ID1, ID2)) {
+        if (!joinDirectFA(elemJoining, ID1, ID2)) {
             //Зеркальное соед.
-            if (!joinReflectDB(elemJoining, ID2, ID1)) {
+            if (!joinReflectFA(elemJoining, ID2, ID1)) {
                 //Аналог соед.
                 if (!joinDirectAN(elemJoining, ID1, ID2)) {
                     //Зеркальное аналога
@@ -331,7 +331,7 @@ public class TJoining extends Cal5e {
     }
 
     //Прямое соед.
-    public boolean joinDirectDB(ElemJoining elemJoin, int artID1, int artID2) {
+    public boolean joinDirectFA(ElemJoining elemJoin, int artID1, int artID2) {
         try {
             boolean b = true;
             //Цыкл по соединениям
@@ -366,7 +366,7 @@ public class TJoining extends Cal5e {
     }
 
     //Зеркальное соед.
-    public boolean joinReflectDB(ElemJoining elemJoin, int artID1, int artID2) {
+    public boolean joinReflectFA(ElemJoining elemJoin, int artID1, int artID2) {
         try {
             boolean b = true;
             //Цыкл по соединениям
