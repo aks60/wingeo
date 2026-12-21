@@ -77,7 +77,6 @@ public class TJoining extends Cal5e {
                 final List<Record> joiningLstAn = eJoining.data().stream().filter(rec
                         -> pkKeys.contains(rec.getInt(eJoining.artikl_id1))
                         && pkKeys.contains(rec.getInt(eJoining.artikl_id2))).toList();
-//                }
                 joiningLst.addAll(joiningLstAn);
             }
 
@@ -323,10 +322,12 @@ public class TJoining extends Cal5e {
             //Зеркальное соед.
             if (!joinReflectDB(elemJoining, ID2, ID1)) {
                 //Аналог соед.
-                joinAnalogDB(elemJoining, 0, 0);
+                if (!joinDirectAN(elemJoining, ID1, ID2)) {
+                    //Зеркальное аналога
+                    joinReflectAN(elemJoining, ID2, ID1);
+                }
             }
         }
-
     }
 
     //Прямое соед.
@@ -401,7 +402,7 @@ public class TJoining extends Cal5e {
     }
 
     //Аналог соед.
-    public boolean joinAnalogDB(ElemJoining elemJoin, int artID1, int artID2) {
+    public boolean joinDirectAN(ElemJoining elemJoin, int artID1, int artID2) {
         try {
             String analogStr = joiningLst.stream().filter(rec -> artID1 == rec.getInt(eJoining.artikl_id1)
                     && artID2 == rec.getInt(eJoining.artikl_id2) && rec.get(eJoining.analog) != null)
@@ -436,7 +437,45 @@ public class TJoining extends Cal5e {
                 }
             }
         } catch (Exception e) {
-            System.err.println("Error: TJoining.joinAnalogDB() " + e);
+            System.err.println("Error: TJoining.joinDirectAN() " + e);
+        }
+        return false;
+    }
+
+    public boolean joinReflectAN(ElemJoining elemJoin, int artID1, int artID2) {
+        try {
+            String analogStr = joiningLst.stream().filter(rec -> artID1 == rec.getInt(eJoining.artikl_id1)
+                    && artID2 == rec.getInt(eJoining.artikl_id2) && rec.get(eJoining.analog) != null)
+                    .findFirst().orElse(eJoining.up.newRecord("SEL")).getStr(eJoining.analog);
+            boolean b = true;
+            //Цыкл по соединениям
+            for (Record joiningRec : joiningLst) {
+                if (analogStr.equals(joiningRec.getStr(eJoining.analog))) {
+                    out:
+                    //Цыкл по вариантам
+                    for (Record joinvarRec : joinvarLst) {
+                        if (joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id)
+                                && joinvarRec.getInt(eJoinvar.mirr) == 1) {
+                            //Цыкл по параметрам
+                            for (Record joinparRec : joinparLst) {
+                                //Фильтр вариантов
+                                if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
+                                    b = joiningVar.filter(elemJoin, joinvarRec);
+                                    if (b == false) {
+                                        break out;
+                                    }
+                                }
+                            }
+                            if (b == true) {
+                                elemJoin.property(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)), true);
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error: TJoining.joinReflectAN() " + e);
         }
         return false;
     }

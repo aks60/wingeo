@@ -122,15 +122,15 @@ public class PSConvert {
             }
 
             //Удаляем триггеры, таблицы, генераторы
-            println(Color.GREEN, "Удаление триггеров, таблиц, генераторов");
+            println(Color.MAGENTA, "Удаление триггеров, таблиц, генераторов");
             executeSql("delete from rdb$triggers where rdb$trigger_source is not null and ((rdb$system_flag = 0) or (rdb$system_flag is null))");
             List.of(App.db).forEach(s -> executeSql("DROP TABLE " + s.tname() + ";"));
             executeSql("delete from rdb$generators where rdb$system_flag = 0");
 
-            println(Color.GREEN, "Перенос данных");
+            println(Color.MAGENTA, "Перенос данных");
             //Цикл по доменам приложения
             for (Field fieldUp : App.db) {
-                println(Color.GREEN, " *** Секция " + fieldUp.tname() + " ***");
+                println(Color.MAGENTA, " *** Секция " + fieldUp.tname() + " ***");
 
                 //Поля не вошедшие в eEnum.values()
                 HashMap<String, String[]> hmDeltaCol = deltaColumn(mdb1, fieldUp);//в последствии будут использоваться для sql update
@@ -183,12 +183,12 @@ public class PSConvert {
                 executeSql("ALTER TABLE " + fieldUp.tname() + " ADD CONSTRAINT PK_" + fieldUp.tname() + " PRIMARY KEY (ID);");
             }
 
-            println(Color.GREEN, "Добавление комментариев к полям");
+            println(Color.MAGENTA, "Добавление комментариев к полям");
             for (Field field : App.db) {
                 executeSql("COMMENT ON TABLE " + field.tname() + " IS '" + field.meta().descr() + "'"); //DDL описание таблиц
             }
 
-            println(Color.GREEN, "Секция создания ролей");
+            println(Color.MAGENTA, "Секция создания ролей");
             Set<String> set = new HashSet<String>();
             ResultSet rs = st2.executeQuery("select a.rdb$role_name from rdb$roles a where a.rdb$role_name != 'RDB$ADMIN'");
             while (rs.next()) {
@@ -220,7 +220,7 @@ public class PSConvert {
             metaPart(cn2, st2);
             loadModels();
 
-            println(Color.GREEN, "Удаление лищних столбцов");
+            println(Color.MAGENTA, "Удаление лищних столбцов");
             for (Field fieldUp : App.db) {
                 HashMap<String, String[]> hmDeltaCol = deltaColumn(mdb1, fieldUp);
                 for (Map.Entry<String, String[]> entry : hmDeltaCol.entrySet()) {
@@ -387,7 +387,7 @@ public class PSConvert {
     //Секция удаления потеренных ссылок (фантомов)
     public static void deletePart(Connection cn2, Statement st2) {
         try {
-            println(Color.GREEN, "Секция удаления потеренных ссылок (фантомов) и удаления записей в зависимых таблицах");
+            println(Color.MAGENTA, "Секция удаления потеренных ссылок (фантомов) и удаления записей в зависимых таблицах");
             executeSql("delete from params where pnumb > 0");  //group > 0  
             deleteSql(eParmap.up, "psss", eColor.up, "cnumb"); //color_id1 
             deleteSql(eArtdet.up, "anumb", eArtikl.up, "code");//artikl_id
@@ -441,7 +441,7 @@ public class PSConvert {
     //Секция коррекции внешних ключей
     public static void updatePart(Connection cn2, Statement st2) {
         try {
-            println(Color.GREEN, "Секция коррекции внешних ключей");
+            println(Color.MAGENTA, "Секция коррекции внешних ключей");
             loadGroups("Функция loadGroups()");
             executeSql("3", "update " + eSetting.up.tname() + " set val = 'ps3' where id = 2");
             executeSql("insert into groups (grup, name) select distinct " + TypeGrup.SERI_ELEM.id + ", aseri from artikl");
@@ -580,7 +580,7 @@ public class PSConvert {
     //Секция ссылочной целостности
     public static void metaPart(Connection cn2, Statement st2) {
         try {
-            println(Color.GREEN, "Секция создания внешних ключей и уникальных индексов");
+            println(Color.MAGENTA, "Секция создания внешних ключей и уникальных индексов");
             alterTable("color", "fk_color1", "groups_id", "groups");
             alterTable("alter table color add constraint unq1_color unique (code, groups_id)");
             alterTable("alter table color add constraint unq2_color unique (name, groups_id)");
@@ -718,7 +718,7 @@ public class PSConvert {
     //Секция загрузки тестовых моделей"
     public static void loadModels() {
         try {
-            println(Color.GREEN, "Секция загрузки тестовых моделей");
+            println(Color.MAGENTA, "Секция загрузки тестовых моделей");
             cn2.commit();
             int index = 0;
             List<Integer> prjList = GsonScript.modelList("min");

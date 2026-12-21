@@ -159,6 +159,9 @@ public class Query extends Table {
             update2(record);
 
         } catch (SQLException e) {
+            if (e.getErrorCode() == 335544517) {
+                JOptionPane.showMessageDialog(null, "ВНИМАНИЕ! Такое соединение уже создано.", "Ошибка", 1);
+            }
             System.err.println("Error: Query.update() " + e);
         }
     }
