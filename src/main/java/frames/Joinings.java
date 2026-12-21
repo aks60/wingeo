@@ -1165,8 +1165,6 @@ public class Joinings extends javax.swing.JFrame {
                 int id = groupsRec.getInt(eGroups.id);
                 UGui.insertRecordCur(tab2, eJoining.up, (record) -> {
                     record.set(eJoining.groups_id, id);
-                    int index = UGui.getIndexFind(tab2, eJoining.id, record.get(eJoining.id));
-                    qJoining.table(eArtikl.up).add(index, eArtikl.up.newRecord(Query.SEL));
                 });
             }
         } else if (tab3.getBorder() != null) {
