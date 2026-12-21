@@ -153,9 +153,7 @@ public class Joinings extends javax.swing.JFrame {
 
                 } else if (eJoining.artikl_id2 == field) {
                     return qArtikl.stream().filter(rec -> rec.get(eArtikl.id).equals(val)).findFirst().orElse(eArtikl.up.newRecord(Query.SEL)).get(eArtikl.code);
-                } else if (eJoining.is_main == field) {
-                    return (val == null) ? 0 : Integer.parseInt(val.toString()) >>> 8;
-                }
+                } 
                 return val;
             }
         };
@@ -260,7 +258,7 @@ public class Joinings extends javax.swing.JFrame {
         UGui.setSelectedRow(tab1);
     }
 
-    public void selectionTab0(ListSelectionEvent event) {
+    public void selectionTab1(ListSelectionEvent event) {
         List.of(qJoining, qJoinvar, qJoindet, qJoinpar1, qJoinpar2).forEach(q -> q.execsql());
         UGui.clearTable(tab2, tab3, tab4, tab5, tab6);
         int index = UGui.getIndexRec(tab1);
@@ -282,7 +280,7 @@ public class Joinings extends javax.swing.JFrame {
         }
     }
 
-    public void selectionTab1(ListSelectionEvent event) {
+    public void selectionTab2(ListSelectionEvent event) {
         UGui.stopCellEditing(tab2, tab3, tab4, tab5, tab6);
         List.of(tab2, tab3, tab4, tab5, tab6).forEach(tab -> UGui.getQuery(tab).execsql());
         UGui.clearTable(tab3, tab4, tab5, tab6);
@@ -296,7 +294,7 @@ public class Joinings extends javax.swing.JFrame {
         }
     }
 
-    public void selectionTab2(ListSelectionEvent event) {
+    public void selectionTab3(ListSelectionEvent event) {
         UGui.stopCellEditing(tab2, tab3, tab4, tab5, tab6);
         List.of(tab2, tab3, tab4, tab5, tab6).forEach(tab -> UGui.getQuery(tab).execsql());
         UGui.clearTable(tab4, tab5, tab6);
@@ -313,7 +311,7 @@ public class Joinings extends javax.swing.JFrame {
         }
     }
 
-    public void selectionTab4(ListSelectionEvent event) {
+    public void selectionTab5(ListSelectionEvent event) {
         UGui.stopCellEditing(tab2, tab3, tab4, tab5, tab6);
         List.of(tab2, tab3, tab4, tab5, tab6).forEach(tab -> UGui.getQuery(tab).execsql());
         int index = UGui.getIndexRec(tab5);
@@ -1403,21 +1401,21 @@ public class Joinings extends javax.swing.JFrame {
         tab1.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
             public void valueChanged(ListSelectionEvent event) {
                 if (event.getValueIsAdjusting() == false) {
-                    selectionTab0(event);
+                    selectionTab1(event);
                 }
             }
         });
         tab2.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
             public void valueChanged(ListSelectionEvent event) {
                 if (event.getValueIsAdjusting() == false) {
-                    selectionTab1(event);
+                    selectionTab2(event);
                 }
             }
         });
         tab3.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
             public void valueChanged(ListSelectionEvent event) {
                 if (event.getValueIsAdjusting() == false) {
-                    selectionTab2(event);
+                    selectionTab3(event);
                 }
             }
         });
@@ -1425,7 +1423,7 @@ public class Joinings extends javax.swing.JFrame {
 
             public void valueChanged(ListSelectionEvent event) {
                 if (event.getValueIsAdjusting() == false) {
-                    selectionTab4(event);
+                    selectionTab5(event);
                 }
             }
         });
