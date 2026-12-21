@@ -57,25 +57,27 @@ public class TJoining extends Cal5e {
     public void prepare() {
 
         //Основной список ключей артикулов системы
-        final List<Integer> pkKeys = eSysprof.data().stream().filter(rec
+        final Set<Integer> pkKeys = eSysprof.data().stream().filter(rec
                 -> rec.getInt(eSysprof.systree_id) == winc.nuni).toList()
-                .stream().map(rec -> rec.getInt(eSysprof.artikl_id)).toList();
-        
-        if (pkKeys.isEmpty() == false) {          
+                .stream().map(rec -> rec.getInt(eSysprof.artikl_id)).collect(Collectors.toSet());
+
+        if (pkKeys.isEmpty() == false) {
             final List<Record> joiningLstMain = eJoining.data().stream().filter(rec
                     -> pkKeys.contains(rec.getInt(eJoining.artikl_id1))
                     && pkKeys.contains(rec.getInt(eJoining.artikl_id2))).toList();
             joiningLst.addAll(joiningLstMain);
 
             //Аналоги профиля
-            final List<Integer> anKeys = eArtikl.data().stream().filter(rec
-                    -> pkKeys.contains(rec.getInt(eArtikl.id)))
-                    .map(rec -> rec.getInt(eArtikl.analog_id)).collect(Collectors.toList());
-            
+            final Set<Integer> anKeys = eArtikl.data().stream().filter(rec
+                    -> rec.get(eArtikl.analog_id) != null && pkKeys.contains(rec.getInt(eArtikl.id)))
+                    .map(rec -> rec.getInt(eArtikl.analog_id)).collect(Collectors.toSet());
+            pkKeys.addAll(anKeys);
+
             if (anKeys.isEmpty() == false) {
                 final List<Record> joiningLstAn = eJoining.data().stream().filter(rec
                         -> pkKeys.contains(rec.getInt(eJoining.artikl_id1))
                         && pkKeys.contains(rec.getInt(eJoining.artikl_id2))).toList();
+//                }
                 joiningLst.addAll(joiningLstAn);
             }
 
@@ -83,7 +85,7 @@ public class TJoining extends Cal5e {
             final List<String> ctKeys = joiningLst.stream().filter(rec -> rec.get(eJoining.is_main) != null
                     && rec.get(eJoining.analog) != null && rec.getInt(eJoining.is_main) >>> 8 == 1)
                     .map(rec -> rec.getStr(eJoining.analog)).toList();
-            
+
             if (ctKeys.isEmpty() == false) {
                 final List<Record> joiningLstConn = eJoining.data().stream().filter(rec
                         -> ctKeys.contains(rec.getInt(eJoining.analog))).toList();
@@ -229,7 +231,8 @@ public class TJoining extends Cal5e {
                 for (int k = 1; k < coo.length; ++k) {
                     ElemSimple elem1 = hmElem.get(coo[k - 1].z);
                     ElemSimple elem2 = hmElem.get(coo[k].z);
-                    joinFromDB(new ElemJoining(TypeJoin.ANGL, elem1, elem2, coo[k].x, coo[k].y));
+
+                    joinDispatcDB(new ElemJoining(TypeJoin.ANGL, elem1, elem2, coo[k].x, coo[k].y));
                 }
             }
         } catch (Exception e) {
@@ -267,10 +270,10 @@ public class TJoining extends Cal5e {
                     Geometry line = frm.line();
 
                     if (line.distance(p1) <= 1e-6) { //левая сторона
-                        joinFromDB(new ElemJoining(TypeJoin.TIMP, imp, frm, imp.x1(), imp.y1()));
+                        joinDispatcDB(new ElemJoining(TypeJoin.TIMP, imp, frm, imp.x1(), imp.y1()));
                     }
                     if (line.distance(p2) <= 1e-6) { //правая сторона
-                        joinFromDB(new ElemJoining(TypeJoin.TIMP, imp, frm, imp.x2(), imp.y2()));
+                        joinDispatcDB(new ElemJoining(TypeJoin.TIMP, imp, frm, imp.x2(), imp.y2()));
                     }
                 }
             }
@@ -295,7 +298,8 @@ public class TJoining extends Cal5e {
                     ElemSimple elemStv = hmElem.get(coo1[j].z);
                     ElemSimple elemFrm = hmElem.get(coo2[j].z);;
                     Coordinate c = elemStv.segm().pointAlong(0.5);
-                    joinFromDB(new ElemJoining(TypeJoin.FLAT, elemStv, elemFrm, c.x, c.y));
+
+                    joinDispatcDB(new ElemJoining(TypeJoin.FLAT, elemStv, elemFrm, c.x, c.y));
                 }
             }
         } catch (Exception e) {
@@ -303,105 +307,138 @@ public class TJoining extends Cal5e {
         }
     }
 
-    //Назначение типа из конструктива DB
-    public void joinFromDB(ElemJoining elemJoin) {
+    //Диспедчер соед.
+    public void joinDispatcDB(ElemJoining elemJoining) {
+
+        winc.listJoin.add(elemJoining);
+
+        //Выбираем основной или аналог профиля
+        int ID1 = (elemJoining.elem1.artiklRec.get(eArtikl.analog_id) == null)
+                ? elemJoining.elem1.artiklRec.getInt(eArtikl.id) : elemJoining.elem1.artiklRecAn.getInt(eArtikl.id);
+        int ID2 = (elemJoining.elem2.artiklRec.get(eArtikl.analog_id) == null)
+                ? elemJoining.elem2.artiklRec.getInt(eArtikl.id) : elemJoining.elem2.artiklRecAn.getInt(eArtikl.id);
+
+        //Ишем в основном профиле
+        if (!joinDirectDB(elemJoining, ID1, ID2)) {
+            //Зеркальное соед.
+            if (!joinReflectDB(elemJoining, ID2, ID1)) {
+                //Аналог соед.
+                joinAnalogDB(elemJoining, 0, 0);
+            }
+        }
+
+    }
+
+    //Прямое соед.
+    public boolean joinDirectDB(ElemJoining elemJoin, int artID1, int artID2) {
         try {
-            //if (elemJoin.type() == TypeJoin.TIMP)  System.out.println(elemJoin.type() + " id1=" + elemJoin.elem1.id + "  id2=" + elemJoin.elem2.id);
-            winc.listJoin.add(elemJoin);
-
-            int artiklID1 = elemJoin.elem1.artiklRec.getInt(eArtikl.id);
-            int artiklID2 = elemJoin.elem2.artiklRec.getInt(eArtikl.id);
-            int countJoin = winc.listJoin.size();
-
             boolean b = true;
             //Цыкл по соединениям
             for (Record joiningRec : joiningLst) {
-                if (artiklID1 == joiningRec.getInt(eJoining.artikl_id1) && artiklID2 == joiningRec.getInt(eJoining.artikl_id2)) {
-                    out1:
+                if (artID1 == joiningRec.getInt(eJoining.artikl_id1) && artID2 == joiningRec.getInt(eJoining.artikl_id2)) {
+                    out:
                     //Цыкл по вариантам
                     for (Record joinvarRec : joinvarLst) {
-                        if (countJoin == winc.listJoin.size() && joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id)) {
+                        if (joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id)) {
                             //Цыкл по параметрам
                             for (Record joinparRec : joinparLst) {
                                 //Фильтр вариантов
                                 if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
                                     b = joiningVar.filter(elemJoin, joinvarRec);
                                     if (b == false) {
-                                        break out1;
+                                        break out;
                                     }
                                 }
                             }
                             if (b == true) {
                                 elemJoin.property(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)), false);
+                                return true;
                             }
                         }
                     }
                 }
             }
-            //Если неудача ищем зеркальное использование
-            if (countJoin == winc.listJoin.size()) {
-                b = true;
+        } catch (Exception e) {
+            System.err.println("Error: TJoining.joinDirectDB() " + e);
+        }
+        return false;
+    }
+
+    //Зеркальное соед.
+    public boolean joinReflectDB(ElemJoining elemJoin, int artID1, int artID2) {
+        try {
+            boolean b = true;
+            //Цыкл по соединениям
+            for (Record joiningRec : joiningLst) {
+                if (artID1 == joiningRec.getInt(eJoining.artikl_id1) && artID2 == joiningRec.getInt(eJoining.artikl_id2)) {
+                    out:
+                    //Цыкл по вариантам
+                    for (Record joinvarRec : joinvarLst) {
+                        if (joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id)
+                                && joinvarRec.getInt(eJoinvar.mirr) == 1) {
+                            //Цыкл по параметрам
+                            for (Record joinparRec : joinparLst) {
+                                //Фильтр вариантов
+                                if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
+                                    b = joiningVar.filter(elemJoin, joinvarRec);
+                                    if (b == false) {
+                                        break out;
+                                    }
+                                }
+                            }
+                            if (b == true) {
+                                elemJoin.property(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)), true);
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error: TJoining.joinReflectDB() " + e);
+        }
+        return false;
+    }
+
+    //Аналог соед.
+    public boolean joinAnalogDB(ElemJoining elemJoin, int artID1, int artID2) {
+        try {
+            String analogStr = joiningLst.stream().filter(rec -> artID1 == rec.getInt(eJoining.artikl_id1)
+                    && artID2 == rec.getInt(eJoining.artikl_id2) && rec.get(eJoining.analog) != null)
+                    .findFirst().orElse(eJoining.up.newRecord("SEL")).getStr(eJoining.analog);
+
+            if (!analogStr.isEmpty()) {
+                boolean b = true;
                 //Цыкл по соединениям
                 for (Record joiningRec : joiningLst) {
-                    if (artiklID2 == joiningRec.getInt(eJoining.artikl_id1) && artiklID1 == joiningRec.getInt(eJoining.artikl_id2)) {
-                        out2:
+                    if (analogStr.equals(joiningRec.getStr(eJoining.analog))) {
+                        out:
                         //Цыкл по вариантам
                         for (Record joinvarRec : joinvarLst) {
-                            if (countJoin == winc.listJoin.size() && joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id)
-                                    && joinvarRec.getInt(eJoinvar.mirr) == 1) {
+                            if (joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id)) {
                                 //Цыкл по параметрам
                                 for (Record joinparRec : joinparLst) {
                                     //Фильтр вариантов
                                     if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
                                         b = joiningVar.filter(elemJoin, joinvarRec);
                                         if (b == false) {
-                                            break out2;
+                                            break out;
                                         }
                                     }
                                 }
                                 if (b == true) {
-                                    elemJoin.property(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)), true);
+                                    elemJoin.property(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)), false);
+                                    return true;
                                 }
                             }
                         }
                     }
                 }
             }
-//            //Если неудача ищем в аналогах
-//            if (countJoin == winc.listJoin.size()) {
-//
-//                b = true;
-//                artiklID1 = elemJoin.elem1.artiklRecAn.getInt(eArtikl.id);
-//                //Цыкл по соединениям
-//                for (Record joiningRec : joiningLst) {
-//                    if (artiklID2 == joiningRec.getInt(eJoining.artikl_id1) && artiklID1 == joiningRec.getInt(eJoining.artikl_id2)) {
-//                        out2:
-//                        //Цыкл по вариантам
-//                        for (Record joinvarRec : joinvarLst) {
-//                            if (countJoin == winc.listJoin.size() && joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id)
-//                                    && joinvarRec.getInt(eJoinvar.mirr) == 1) {
-//                                //Цыкл по параметрам
-//                                for (Record joinparRec : joinparLst) {
-//                                    //Фильтр вариантов
-//                                    if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
-//                                        b = joiningVar.filter(elemJoin, joinvarRec);
-//                                        if (b == false) {
-//                                            break out2;
-//                                        }
-//                                    }
-//                                }
-//                                if (b == true) {
-//                                    elemJoin.property(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)), true);
-//                                }
-//                            }
-//                        }
-//                    }
-//                }
-//            }
-
         } catch (Exception e) {
-            System.err.println("Error: TJoining.joinL() " + e);
+            System.err.println("Error: TJoining.joinAnalogDB() " + e);
         }
+        return false;
     }
 
     /**
@@ -516,5 +553,73 @@ public class TJoining extends Cal5e {
     }
 
 //<editor-fold defaultstate="collapsed" desc="XLAM"> 
+    //Назначение типа из конструктива DB
+    public void joinFromDB(ElemJoining elemJoin) {
+        try {
+            //if (elemJoin.type() == TypeJoin.TIMP)  System.out.println(elemJoin.type() + " id1=" + elemJoin.elem1.id + "  id2=" + elemJoin.elem2.id);
+            winc.listJoin.add(elemJoin);
+
+            int artiklID1 = elemJoin.elem1.artiklRec.getInt(eArtikl.id);
+            int artiklID2 = elemJoin.elem2.artiklRec.getInt(eArtikl.id);
+            int countJoin = winc.listJoin.size();
+
+            boolean b = true;
+            //Цыкл по соединениям
+            for (Record joiningRec : joiningLst) {
+                if (artiklID1 == joiningRec.getInt(eJoining.artikl_id1) && artiklID2 == joiningRec.getInt(eJoining.artikl_id2)) {
+                    out1:
+                    //Цыкл по вариантам
+                    for (Record joinvarRec : joinvarLst) {
+                        if (countJoin == winc.listJoin.size() && joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id)) {
+                            //Цыкл по параметрам
+                            for (Record joinparRec : joinparLst) {
+                                //Фильтр вариантов
+                                if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
+                                    b = joiningVar.filter(elemJoin, joinvarRec);
+                                    if (b == false) {
+                                        break out1;
+                                    }
+                                }
+                            }
+                            if (b == true) {
+                                elemJoin.property(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)), false);
+                            }
+                        }
+                    }
+                }
+            }
+            //Если неудача ищем зеркальное использование
+            if (countJoin == winc.listJoin.size()) {
+                b = true;
+                //Цыкл по соединениям
+                for (Record joiningRec : joiningLst) {
+                    if (artiklID2 == joiningRec.getInt(eJoining.artikl_id1) && artiklID1 == joiningRec.getInt(eJoining.artikl_id2)) {
+                        out2:
+                        //Цыкл по вариантам
+                        for (Record joinvarRec : joinvarLst) {
+                            if (countJoin == winc.listJoin.size() && joiningRec.getInt(eJoining.id) == joinvarRec.getInt(eJoinvar.joining_id)
+                                    && joinvarRec.getInt(eJoinvar.mirr) == 1) {
+                                //Цыкл по параметрам
+                                for (Record joinparRec : joinparLst) {
+                                    //Фильтр вариантов
+                                    if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
+                                        b = joiningVar.filter(elemJoin, joinvarRec);
+                                        if (b == false) {
+                                            break out2;
+                                        }
+                                    }
+                                }
+                                if (b == true) {
+                                    elemJoin.property(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)), true);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error: TJoining.joinL() " + e);
+        }
+    }
 //</editor-fold>  
 }
