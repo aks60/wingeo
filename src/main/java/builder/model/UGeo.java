@@ -583,6 +583,29 @@ public class UGeo {
         }
     }
 
+    public static void moveGson(GsonElem gson) {
+        double dx = 0, dy = 0;
+        
+        for (GsonElem e : gson.childs) {
+            if (e.x1 != null && e.x1 == 0) {
+                dx = 1;
+            }
+            if (e.y1 != null && e.y1 == 0) {
+                dy = 1;
+            }
+        }
+        if (dx != 0 || dy != 0) {
+            for (GsonElem e : gson.childs) {
+                if (e.x1 != null) {
+                    e.x1 += dx;
+                }
+                if (e.y1 != null) {
+                    e.y1 += dy;
+                }
+            }
+        }
+    }
+
     //Изменение размера окна (потянул точку)
     public static void movePoint(ElemSimple elem, double x, double y) {
 
