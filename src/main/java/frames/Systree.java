@@ -2037,15 +2037,16 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
             int index = UGui.getIndexRec(UGui.tableFromBorder(tab2, tab3, tab5));
             if (index != -1) {
                 int index2 = index;
-                
+
                 if (tab2.getBorder() != null) {
                     if (btn == btnMoveD && tab2.getSelectedRow() < tab2.getRowCount() - 1) {
                         Collections.swap(qSysprof, index, ++index2);
                         Collections.swap(qSysprof.table(eArtikl.up), index, index2);
 
                     } else if (btn == btnSort && tab2.getSelectedRow() > 0) {
-                        Collections.sort(qSysprof, (o1, o2) -> o1.getInt(eSysprof.use_type) - o2.getInt(eSysprof.use_type));
-                        
+                        Collections.sort(qSysprof, (o1, o2)
+                                -> Integer.compare(o1.getInt(eSysprof.use_type), o2.getInt(eSysprof.use_type)));
+
                     } else if (btn == btnMoveU && tab2.getSelectedRow() > 0) {
                         Collections.swap(qSysprof, index, --index2);
                         Collections.swap(qSysprof.table(eArtikl.up), index, index2);
@@ -2058,9 +2059,10 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
                     if (btn == btnMoveD && tab3.getSelectedRow() < tab3.getRowCount() - 1) {
                         Collections.swap(qSysfurn, index, ++index2);
                         Collections.swap(qSysfurn.table(eFurniture.up), index, index2);
+
                     } else if (btn == btnSort && tab2.getSelectedRow() > 0) {
-                        Collections.sort(qSysfurn, (o1, o2) -> 
-                                eFurniture.find(o1.getInt(eSysfurn.furniture_id)).getStr(eFurniture.name)
+                        Collections.sort(qSysfurn, (o1, o2)
+                                -> eFurniture.find(o1.getInt(eSysfurn.furniture_id)).getStr(eFurniture.name)
                                         .compareTo(eFurniture.find(o2.getInt(eSysfurn.furniture_id)).getStr(eFurniture.name)));
 
                     } else if (btn == btnMoveU && tab3.getSelectedRow() > 0) {
@@ -2149,6 +2151,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
             JTree tree = (JTree) evt.getSource();
             UGui.stopCellEditing(tab2, tab3, tab4, tab5, tab7);
             List.of(tab2, tab3, tab4, tab5, tab7).forEach(tab -> tab.setBorder(null));
+            List.of( btnMoveU, btnMoveD).forEach(btn -> btn.setEnabled(true));
             if ("sysTree".equals(tree.getName())) {
                 sysTree.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 255, 255)));
             } else if ("winTree".equals(tree.getName())) {
