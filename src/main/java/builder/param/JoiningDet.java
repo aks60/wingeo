@@ -65,7 +65,7 @@ public class JoiningDet extends Par5s {
                         return false;
                     }
                     break;
-                case 11005:  //Контейнер типа 
+                case 11005:  //2005	Контейнер имеет тип Артикула1/Артикула2
                 case 12005:  //Контейнер типа 
                     if (UPar.is_1005x6_2005x6_3005_4005_11005_12005_31050_33071_34071(rec.getStr(TEXT), elemJoin.elem1) == false) {
                         return false;

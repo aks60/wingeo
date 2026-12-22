@@ -311,11 +311,9 @@ public class TJoining extends Cal5e {
 
         winc.listJoin.add(elemJoining);
 
-        //Выбираем основной или аналог профиля
-        int ID1 = (elemJoining.elem1.artiklRec.get(eArtikl.analog_id) == null)
-                ? elemJoining.elem1.artiklRec.getInt(eArtikl.id) : elemJoining.elem1.artiklRecAn.getInt(eArtikl.id);
-        int ID2 = (elemJoining.elem2.artiklRec.get(eArtikl.analog_id) == null)
-                ? elemJoining.elem2.artiklRec.getInt(eArtikl.id) : elemJoining.elem2.artiklRecAn.getInt(eArtikl.id);
+        //Выбираем основной или если есть, аналог профиля
+        int ID1 = elemJoining.elem1.artiklRecAn.getInt(eArtikl.id); 
+        int ID2 = elemJoining.elem2.artiklRecAn.getInt(eArtikl.id); 
 
         //Ишем в основном профиле
         if (!joinDirectFA(elemJoining, ID1, ID2)) {
@@ -333,7 +331,7 @@ public class TJoining extends Cal5e {
     //Прямое соед.
     public boolean joinDirectFA(ElemJoining elemJoin, int artID1, int artID2) {
         try {
-            boolean b = true;
+            boolean go = true;
             //Цыкл по соединениям
             for (Record joiningRec : joiningLst) {
                 if (artID1 == joiningRec.getInt(eJoining.artikl_id1) && artID2 == joiningRec.getInt(eJoining.artikl_id2)) {
@@ -345,13 +343,13 @@ public class TJoining extends Cal5e {
                             for (Record joinparRec : joinparLst) {
                                 //Фильтр вариантов
                                 if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
-                                    b = joiningVar.filter(elemJoin, joinvarRec);
-                                    if (b == false) {
+                                    go = joiningVar.filter(elemJoin, joinvarRec);
+                                    if (go == false) {
                                         break out;
                                     }
                                 }
                             }
-                            if (b == true) {
+                            if (go == true) {
                                 elemJoin.property(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)), false);
                                 return true;
                             }
@@ -368,7 +366,7 @@ public class TJoining extends Cal5e {
     //Зеркальное соед.
     public boolean joinReflectFA(ElemJoining elemJoin, int artID1, int artID2) {
         try {
-            boolean b = true;
+            boolean go = true;
             //Цыкл по соединениям
             for (Record joiningRec : joiningLst) {
                 if (artID1 == joiningRec.getInt(eJoining.artikl_id1) && artID2 == joiningRec.getInt(eJoining.artikl_id2)) {
@@ -381,13 +379,13 @@ public class TJoining extends Cal5e {
                             for (Record joinparRec : joinparLst) {
                                 //Фильтр вариантов
                                 if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
-                                    b = joiningVar.filter(elemJoin, joinvarRec);
-                                    if (b == false) {
+                                    go = joiningVar.filter(elemJoin, joinvarRec);
+                                    if (go == false) {
                                         break out;
                                     }
                                 }
                             }
-                            if (b == true) {
+                            if (go == true) {
                                 elemJoin.property(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)), true);
                                 return true;
                             }
@@ -409,7 +407,7 @@ public class TJoining extends Cal5e {
                     .findFirst().orElse(eJoining.up.newRecord("SEL")).getStr(eJoining.analog);
 
             if (!analogStr.isEmpty()) {
-                boolean b = true;
+                boolean go = true;
                 //Цыкл по соединениям
                 for (Record joiningRec : joiningLst) {
                     if (analogStr.equals(joiningRec.getStr(eJoining.analog))) {
@@ -421,13 +419,13 @@ public class TJoining extends Cal5e {
                                 for (Record joinparRec : joinparLst) {
                                     //Фильтр вариантов
                                     if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
-                                        b = joiningVar.filter(elemJoin, joinvarRec);
-                                        if (b == false) {
+                                        go = joiningVar.filter(elemJoin, joinvarRec);
+                                        if (go == false) {
                                             break out;
                                         }
                                     }
                                 }
-                                if (b == true) {
+                                if (go == true) {
                                     elemJoin.property(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)), false);
                                     return true;
                                 }
@@ -447,7 +445,7 @@ public class TJoining extends Cal5e {
             String analogStr = joiningLst.stream().filter(rec -> artID1 == rec.getInt(eJoining.artikl_id1)
                     && artID2 == rec.getInt(eJoining.artikl_id2) && rec.get(eJoining.analog) != null)
                     .findFirst().orElse(eJoining.up.newRecord("SEL")).getStr(eJoining.analog);
-            boolean b = true;
+            boolean go = true;
             //Цыкл по соединениям
             for (Record joiningRec : joiningLst) {
                 if (analogStr.equals(joiningRec.getStr(eJoining.analog))) {
@@ -460,13 +458,13 @@ public class TJoining extends Cal5e {
                             for (Record joinparRec : joinparLst) {
                                 //Фильтр вариантов
                                 if (joinvarRec.getInt(eJoinvar.id) == joinparRec.getInt(eJoinpar1.joinvar_id)) {
-                                    b = joiningVar.filter(elemJoin, joinvarRec);
-                                    if (b == false) {
+                                    go = joiningVar.filter(elemJoin, joinvarRec);
+                                    if (go == false) {
                                         break out;
                                     }
                                 }
                             }
-                            if (b == true) {
+                            if (go == true) {
                                 elemJoin.property(TypeJoin.get(joinvarRec.getInt(eJoinvar.types)), true);
                                 return true;
                             }
