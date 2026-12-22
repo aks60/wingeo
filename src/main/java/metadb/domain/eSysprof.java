@@ -82,7 +82,7 @@ public enum eSysprof implements Field {
         Query recordList = new Query(values()).select(up, "where", id, "=", _id);
         return (recordList.isEmpty() == true) ? up.newRecord(Query.SEL) : recordList.get(0);
     }
-    
+
     public static Record find4(int nuni, int typ, UseSide us1) {
         if (nuni == -3) {
             return virtualRec(typ);
@@ -93,16 +93,22 @@ public enum eSysprof implements Field {
                 && (us1.id == rec.getInt(use_side) || UseSide.ANY.id == rec.getInt(use_side))
         ).findFirst().orElse(up.virtualRec(typ));
     }
-    
-    public static Record find5(int nuni, int type, UseSide us1, UseSide us2) {
+
+    public static Record find5(int nuni, int useType, UseSide useSide1, UseSide useSide2) {
         if (nuni == -3) {
-            return virtualRec(type);
+            return virtualRec(useType);
         }
-        return data().stream().filter(rec -> rec.getInt(systree_id) == nuni
-                && rec.getInt(use_type) == type
-                && UseSide.MANUAL.id != rec.getInt(use_side)
-                && (us1.id == rec.getInt(use_side) || us2.id == rec.getInt(use_side) || UseSide.ANY.id == rec.getInt(use_side))
-        ).findFirst().orElse(up.virtualRec(type));
+        Record record = data().stream().filter(rec -> rec.getInt(systree_id) == nuni
+                && rec.getInt(use_type) == useType && UseSide.MANUAL.id != rec.getInt(use_side)
+                && (useSide1.id == rec.getInt(use_side) || useSide2.id == rec.getInt(use_side))
+        ).findFirst().orElse(null);
+
+        if (record == null) {
+            record = data().stream().filter(rec -> rec.getInt(systree_id) == nuni
+                    && rec.getInt(use_type) == useType && UseSide.MANUAL.id != rec.getInt(use_side)
+                    && UseSide.ANY.id == rec.getInt(use_side)).findFirst().orElse(up.virtualRec(useType));
+        }
+        return record;
     }
 
     public static Record virtualRec(int useType) {

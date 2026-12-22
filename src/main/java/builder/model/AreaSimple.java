@@ -47,14 +47,17 @@ public class AreaSimple extends Com5t {
 
     public void initArtikle() {
         try {
+            //Профили через параметр рамы или створки
             if (UPar.isFinite(gson.param, PKjson.sysprofID)) {//профили через параметр
                 sysprofRec = eSysprof.find3(gson.param.get(PKjson.sysprofID).getAsInt());
-                artiklRec = eArtikl.find(sysprofRec.getInt(eSysprof.artikl_id), false); //первый артикул из сист. профилей
+                artiklRec = eArtikl.find(sysprofRec.getInt(eSysprof.artikl_id), false); 
                 artiklRecAn = eArtikl.find(sysprofRec.getInt(eSysprof.artikl_id), true); //аналог
+                
+                //Первая.запись коробки или створки
             } else {
                 UseType useType = (this instanceof AreaStvorka) ? UseType.STVORKA : UseType.FRAME;
-                sysprofRec = eSysprof.find2(winc.nuni, useType); //первая.запись коробки
-                artiklRec = eArtikl.find(sysprofRec.getInt(eSysprof.artikl_id), false); //первый артикул из сист. профилей
+                sysprofRec = eSysprof.find2(winc.nuni, useType); 
+                artiklRec = eArtikl.find(sysprofRec.getInt(eSysprof.artikl_id), false); 
                 artiklRecAn = eArtikl.find(sysprofRec.getInt(eSysprof.artikl_id), true); //аналог                
             }
             if (this instanceof AreaStvorka) {

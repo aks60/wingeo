@@ -21,6 +21,7 @@ import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
 import dataset.Record;
 import metadb.enums.TypeJoin;
+import metadb.enums.UseType;
 import org.locationtech.jts.algorithm.Intersection;
 import startup.Test;
 
@@ -50,12 +51,21 @@ public class ElemFrame extends ElemSimple {
             colorID1 = (UPar.isFinite(gson.param, PKjson.colorID1)) ? gson.param.get(PKjson.colorID1).getAsInt() : owner.colorID1;
             colorID2 = (UPar.isFinite(gson.param, PKjson.colorID2)) ? gson.param.get(PKjson.colorID2).getAsInt() : owner.colorID2;
             colorID3 = (UPar.isFinite(gson.param, PKjson.colorID3)) ? gson.param.get(PKjson.colorID3).getAsInt() : owner.colorID3;
+            UseType useType = (this.owner instanceof AreaStvorka) ? UseType.STVORKA : UseType.FRAME;
 
-            if (UPar.isFinite(gson.param, PKjson.sysprofID)) { //профили через параметр
+            //Профили через параметр
+            if (UPar.isFinite(gson.param, PKjson.sysprofID)) {
                 sysprofRec = eSysprof.find3(gson.param.get(PKjson.sysprofID).getAsInt());
+                artiklRec = eArtikl.find(sysprofRec.getInt(eSysprof.artikl_id), false); //артикул
+                artiklRecAn = eArtikl.find(sysprofRec.getInt(eSysprof.artikl_id), true); //аналог                 
 
-            } else if (owner.sysprofRec != null) { //профили через параметр рамы, створки
+                //Профили через параметр рамы или створки
+            } else if (owner.sysprofRec.getInt(eSysprof.id) != eSysprof.find2(winc.nuni, useType).getInt(eSysprof.id)) {
                 sysprofRec = owner.sysprofRec;
+                artiklRec = owner.artiklRec;
+                artiklRecAn = owner.artiklRec;
+
+                //Подбор по стороне использ.
             } else {
                 if (Layout.BOT.equals(layout())) {
                     sysprofRec = eSysprof.find5(winc.nuni, type.id2, UseSide.BOT, UseSide.HORIZ);
@@ -68,10 +78,9 @@ public class ElemFrame extends ElemSimple {
                 } else {
                     sysprofRec = eSysprof.find5(winc.nuni, type.id2, UseSide.ANY, UseSide.ANY);
                 }
+                artiklRec = eArtikl.find(sysprofRec.getInt(eSysprof.artikl_id), false); //артикул
+                artiklRecAn = eArtikl.find(sysprofRec.getInt(eSysprof.artikl_id), true); //аналог                 
             }
-
-            artiklRec = eArtikl.find(sysprofRec.getInt(eSysprof.artikl_id), false); //артикул
-            artiklRecAn = eArtikl.find(sysprofRec.getInt(eSysprof.artikl_id), true); //аналог 
 
         } catch (Exception e) {
             System.err.println("Error: ElemFrame.initArtikle() " + e);
