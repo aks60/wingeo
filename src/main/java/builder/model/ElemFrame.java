@@ -182,15 +182,9 @@ public class ElemFrame extends ElemSimple {
             Record syssizRec2 = eSyssize.find(artiklRec2);
             double prip1 = (syssizRec1.getDbl(eSyssize.prip) == 0) ? 0 : syssizRec1.getDbl(eSyssize.prip);
             double prip2 = (syssizRec2.getDbl(eSyssize.prip) == 0) ? 0 : syssizRec2.getDbl(eSyssize.prip);
-//            Envelope env = this.area.getEnvelopeInternal();
-//            Object o1 = env.getWidth();
-//            Object o2 = env.getHeight();
             spcRec.width = (winc.syssizRec == null) ? length() : length() + prip1 + prip2;
             spcRec.height = artiklRec.getDbl(eArtikl.height);
 
-            //ElemJoin elemJoin = winc.listJoin.stream().filter(join -> join.type() == TypeJoin.ANG1 && join.elem1);
-            //Object param = Par5s.joiningFind(rascRec.getInt(eArtikl.id), owner.artiklRec.getInt(eArtikl.id), 40, "4044");
-            //double paramDw = (param != null && param instanceof Double) ? Double.parseDouble(param.toString()) : 0.0;
             //Test.init(this.area);
         } catch (Exception e) {
             System.err.println("Error: ElemFrame.setSpecific() " + e);

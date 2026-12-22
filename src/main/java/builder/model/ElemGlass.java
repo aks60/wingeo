@@ -64,15 +64,14 @@ public class ElemGlass extends ElemSimple {
         //Цвет стекла
         if (UPar.isFinite(gson.param, PKjson.colorID1)) {
             colorID1 = gson.param.get(PKjson.colorID1).getAsInt();
-            colorID2 = colorID1;
-            colorID3 = colorID1;
+
         } else {
             Record artdetRec = eArtdet.find(artiklRec.getInt(eArtikl.id));
             Record colorRec = eColor.find3(artdetRec.getInt(eArtdet.color_fk));
             colorID1 = colorRec.getInt(eColor.id);
-            colorID2 = colorID1;
-            colorID3 = colorID1;
         }
+        colorID2 = colorID1;
+        colorID3 = colorID1;
 
         //Раскладка
         if (UPar.isFinite(gson.param, PKjson.artiklRasc)) {

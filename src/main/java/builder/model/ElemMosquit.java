@@ -25,7 +25,7 @@ public class ElemMosquit extends ElemSimple {
 
     @Override
     public void initArtikle() {
-        //Артикл
+
         if (UPar.isFinite(gson.param, PKjson.artiklID)) {
             this.artiklRec = eArtikl.find(gson.param.get(PKjson.artiklID).getAsInt(), false);
         } else {
@@ -41,6 +41,8 @@ public class ElemMosquit extends ElemSimple {
             Record colorRec = eColor.find3(artdetRec.getInt(eArtdet.color_fk));
             colorID1 = colorRec.getInt(eColor.id);
         }
+        colorID2 = colorID1;
+        colorID3 = colorID1;
 
         //Состав москитки. ВНИМАЕИЕ! elementID подменён на sysprofRec
         if (UPar.isFinite(gson.param, PKjson.elementID)) {

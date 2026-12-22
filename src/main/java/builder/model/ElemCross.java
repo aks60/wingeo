@@ -58,7 +58,7 @@ public class ElemCross extends ElemSimple {
         artiklRecAn = eArtikl.find(sysprofRec.getInt(eSysprof.artikl_id), true);
 
         //Сделано для коррекции ширины импостов
-        if (artiklRecAn.getDbl(eArtikl.id) == -3) {
+        if (artiklRecAn.getInt(eArtikl.id) == -3) {
             artiklRec.setNo(eArtikl.height, artiklRec.getDbl(eArtikl.height) + 16);
             artiklRecAn.setNo(eArtikl.height, artiklRec.getDbl(eArtikl.height) + 16);
         }
