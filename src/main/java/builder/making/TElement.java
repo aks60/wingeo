@@ -23,6 +23,10 @@ import java.util.stream.Collectors;
  */
 public class TElement extends Cal5e {
 
+    public List<Record> elementLst = new ArrayList<Record>();
+    public List<Record> elemvarLst = null;
+    public List<Record> elemparLst = null;
+    
     private ElementVar elementVar = null;
     private ElementDet elementDet = null;
 
@@ -32,6 +36,11 @@ public class TElement extends Cal5e {
         elementDet = new ElementDet(winc);
     }
 
+    //Только список профилей системы и аналогов
+    public void prepare() {
+        
+    }
+            
     //Идем по списку профилей, смотрим, есть аналог, работаем с ним.
     public void variant() {
         ArrayList<ElemSimple> listElem = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE,
