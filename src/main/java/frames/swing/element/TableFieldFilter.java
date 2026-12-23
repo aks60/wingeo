@@ -83,7 +83,7 @@ public class TableFieldFilter extends javax.swing.JPanel {
                 if (table.getValueAt(i, column) != null) {
                     set1.add(String.valueOf(table.getValueAt(i, column)).substring(0, 1));
                     String val = String.valueOf(table.getValueAt(i, column));
-                    
+
                     if (val.length() > 1) {
                         set2.add(val.substring(0, 2));
                     }
@@ -307,6 +307,11 @@ public class TableFieldFilter extends javax.swing.JPanel {
                 btn2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b041.gif")));
                 Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(txtFilter.getText()), null);
                 txtFilter.setText("");
+                //int index = UGui.getIndexRec(table);
+                //int row = table.convertRowIndexToView(index);
+                int row = table.getSelectedRow(); 
+                UGui.scrollRectToRow(row, table);
+                
             }
         } catch (Exception e) {
             System.err.println("Error: TableFilter.btn2ActiPerf()");

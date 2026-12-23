@@ -401,7 +401,7 @@ public class PSConvert {
             deleteSql(eElempar1.up, "psss", eElement.up, "vnumb");//element_id   
             deleteSql(eElempar2.up, "psss", eElemdet.up, "aunic");//elemdet_id
             //¬ключить в продакшине!!!  deleteSql(eJoining.up, "anum1", eArtikl.up, "code");//artikl_id1
-            //¬ключить в продакшине!!!  deleteSql(eJoining.up, "anum2", eArtikl.up, "code");//artikl_id2
+            //¬ключить в продакшине!!!  deleteSql(eJoining.up, "anum2", eArtikl.up, "code");//artikl_id2            
             deleteSql(eJoinvar.up, "cconn", eJoining.up, "cconn");//joining_id
             deleteSql(eJoindet.up, "cunic", eJoinvar.up, "cunic");//joinvar_id
             executeSql("delete from joindet where not exists (select id from color a where a.cnumb = joindet.color_fk) and joindet.color_fk > 0 and joindet.color_fk != 100000"); //color_fk  
@@ -607,6 +607,7 @@ public class PSConvert {
             alterTable("elempar2", "fk_elempar2", "elemdet_id", "elemdet");
             alterTable("joining", "fk_joining1", "artikl_id1", "artikl");
             alterTable("joining", "fk_joining2", "artikl_id2", "artikl");
+            executeSql("delete from joining a where not exists (select * from artikl b where a.artikl_id1 = b.id) or not exists (select * from artikl b where a.artikl_id2 = b.id)");
             alterTable("joinvar", "fk_joinvar1", "joining_id", "joining");
             alterTable("joindet", "fk_joindet1", "joinvar_id", "joinvar");
             alterTable("joindet", "fk_joindet2", "artikl_id", "artikl");
@@ -978,13 +979,13 @@ public class PSConvert {
             if (que != null) {
                 que.add(new Object[]{obj[0], obj[1]});
             } else {
-                System.out.println(UGui.consoleColor(obj[0]) + obj[1].toString() + "\u001B[0m");
+                System.err.println(UGui.consoleColor(obj[0]) + obj[1].toString() + "\u001B[0m");
             }
         } else {
             if (que != null) {
                 que.add(new Object[]{obj[0], obj[1], obj[2], obj[3]});
             } else {
-                System.out.println(UGui.consoleColor(obj[0]) + obj[1].toString() + UGui.consoleColor(obj[2]) + obj[3].toString() + "\u001B[0m");
+                System.err.println(UGui.consoleColor(obj[0]) + obj[1].toString() + UGui.consoleColor(obj[2]) + obj[3].toString() + "\u001B[0m");
             }
         }
     }

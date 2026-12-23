@@ -456,7 +456,6 @@ public class Test {
                 java.sql.Connection connection = connect2();
                 java.sql.Statement statement = connection.createStatement();
 
-                //statement.executeUpdate("delete from joining a where not exists (select * from joinvar b where a.id = b.joining_id)");
                 statement.executeUpdate("delete from joining a where not exists (select * from artikl b where a.artikl_id1 = b.id) or "
                         + "not exists (select * from artikl b where a.artikl_id2 = b.id)");
 

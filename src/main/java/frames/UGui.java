@@ -616,7 +616,7 @@ public class UGui {
             return recordClon;
 
         } catch (Exception e) {
-            System.out.println("Error:cloneRecord() " + e);
+            System.err.println("Error:cloneRecord() " + e);
             return null;
         }
     }

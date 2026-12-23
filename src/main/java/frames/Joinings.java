@@ -127,9 +127,9 @@ public class Joinings extends javax.swing.JFrame {
                 int result = JOptionPane.showConfirmDialog(this, "Соединение в базе не создано. "
                         + "Создать соединение?", "Неудача", JOptionPane.YES_NO_OPTION);
                 if (result == 0) {
-                    System.out.println("OK");
+                    System.err.println("OK");
                 } else {
-                    System.out.println("NO");
+                    System.err.println("NO");
                 }
             }
         }
@@ -900,8 +900,8 @@ public class Joinings extends javax.swing.JFrame {
             tab2.getColumnModel().getColumn(1).setPreferredWidth(120);
             tab2.getColumnModel().getColumn(2).setMinWidth(100);
             tab2.getColumnModel().getColumn(2).setPreferredWidth(360);
-            tab2.getColumnModel().getColumn(3).setPreferredWidth(60);
-            tab2.getColumnModel().getColumn(4).setPreferredWidth(80);
+            tab2.getColumnModel().getColumn(3).setPreferredWidth(40);
+            tab2.getColumnModel().getColumn(4).setPreferredWidth(100);
             tab2.getColumnModel().getColumn(5).setPreferredWidth(40);
             tab2.getColumnModel().getColumn(5).setMaxWidth(60);
         }

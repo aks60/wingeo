@@ -70,7 +70,7 @@ public class TElement extends Cal5e {
                 }
             }
         } catch (Exception e) {
-            System.err.println("Error: TElement.elem() " + e);
+            System.err.println("Error: TElement.variant() " + e);
         }
     }
 
@@ -80,7 +80,7 @@ public class TElement extends Cal5e {
             return elementVar.filter(elem5e, elementRec);
 
         } catch (Exception e) {
-            System.err.println("Error: TElement.elem() " + e);
+            System.err.println("Error: TElement.variant() " + e);
             return false;
         }
     }
@@ -141,7 +141,7 @@ public class TElement extends Cal5e {
                 }
             }
         } catch (Exception e) {
-            System.err.println("Error: TElement.detail() " + e);
+            System.err.println("Error: TElement.details() " + e);
         }
     }
 

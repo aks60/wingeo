@@ -50,6 +50,13 @@ public enum eJoinvar implements Field {
         return new Query(values()).select(up, "where", joining_id, "=", _id, "order by", prio);
     }
     
+    public static List<Record> filter2(int _id) {
+        if (Query.conf.equals("NET")) {
+            return data().stream().filter(rec -> rec.getInt(joining_id) == _id && rec.getInt(mirr) == 1).collect(toList());
+        }
+        return new Query(values()).select(up, "where", joining_id, "=", _id, "order by", prio);
+    }
+    
     public String toString() {
         return meta.descr();
     }
