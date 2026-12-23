@@ -7,7 +7,7 @@ import metadb.domain.eJoinpar2;
 import java.util.HashMap;
 import java.util.List;
 import builder.Wincalc;
-import builder.model.ElemJoining;
+import builder.model.ElemJoin;
 import builder.model.ElemSimple;
 import common.UCom;
 import metadb.enums.Type;
@@ -20,7 +20,7 @@ public class JoiningDet extends Par5s {
         super(winc);
     }
 
-    public boolean filter(HashMap<Integer, String> mapParam, ElemJoining elemJoin, Record joindetRec) {
+    public boolean filter(HashMap<Integer, String> mapParam, ElemJoin elemJoin, Record joindetRec) {
 
         List<Record> paramList = eJoinpar2.filter(joindetRec.getInt(eJoindet.id));
         if (filterParamDef(paramList) == false) {
@@ -35,7 +35,7 @@ public class JoiningDet extends Par5s {
         return true;
     }
 
-    public boolean check(HashMap<Integer, String> mapParam, ElemJoining elemJoin, Record rec) {
+    public boolean check(HashMap<Integer, String> mapParam, ElemJoin elemJoin, Record rec) {
 
         int grup = rec.getInt(GRUP);
         try {

@@ -126,8 +126,8 @@ public class ElemFrame extends ElemSimple {
                 for (int i = 0; i < cooSh.length - 1; i++) {
                     if (cooSh[i].z == this.id) {
 
-                        ElemJoining elemJoin1 = TJoining.findJoin(winc.listJoin, cooSh[i].x, cooSh[i].y);
-                        ElemJoining elemJoin2 = TJoining.findJoin(winc.listJoin, cooSh[i + 1].x, cooSh[i + 1].y);
+                        ElemJoin elemJoin1 = TJoining.findJoin(winc.listJoin, cooSh[i].x, cooSh[i].y);
+                        ElemJoin elemJoin2 = TJoining.findJoin(winc.listJoin, cooSh[i + 1].x, cooSh[i + 1].y);
 
                         //L - соединение
                         if (elemJoin1.type() != TypeJoin.ANGL || elemJoin2.type() != TypeJoin.ANGL) {

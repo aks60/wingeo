@@ -2,7 +2,7 @@ package frames;
 
 import frames.swing.element.ProgressBar;
 import builder.making.UColor;
-import builder.model.ElemJoining;
+import builder.model.ElemJoin;
 import frames.dialog.ParName;
 import frames.dialog.ParSysVal;
 import frames.dialog.ParColor;
@@ -82,7 +82,7 @@ public class Joinings extends javax.swing.JFrame {
     }
 
     //Запуск из Systree
-    public Joinings(ElemJoining join) {
+    public Joinings(ElemJoin join) {
         this.joiningID = join.joiningRec.getInt(1);
 //        if (this.joiningID == -1) {
 //            dispose();

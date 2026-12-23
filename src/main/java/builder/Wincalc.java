@@ -14,7 +14,7 @@ import builder.model.AreaArch;
 import builder.model.AreaDoor;
 import builder.model.AreaTrapeze;
 import builder.model.ElemBlinds;
-import builder.model.ElemJoining;
+import builder.model.ElemJoin;
 import builder.model.ElemMosquit;
 import builder.model.UGeo;
 import builder.model.UPar;
@@ -83,7 +83,7 @@ public class Wincalc {
     public HashMap<Integer, Record> mapPardef = new HashMap<>(); //пар. по умолчанию + наложенные пар. клиента
     public ArrayList<AreaSimple> listArea = new ArrayList<AreaSimple>(); //список ареа.
     public ArrayList<ElemSimple> listElem = new ArrayList<ElemSimple>(); //список элем.
-    public ArrayList<ElemJoining> listJoin = new ArrayList<ElemJoining>(); //список соед.
+    public ArrayList<ElemJoin> listJoin = new ArrayList<ElemJoin>(); //список соед.
     public ArrayList<Com5t> listAll = new ArrayList<Com5t>(); //список всех компонентов (area + joiningElem)
     public ArrayList<TRecord> listSpec = new ArrayList<TRecord>(); //спецификация
     public ArrayList<TRecord> listKit = new ArrayList<TRecord>(); //комплектация

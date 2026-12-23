@@ -8,7 +8,7 @@ import builder.Wincalc;
 import builder.model.AreaSimple;
 import builder.model.Com5t;
 import static builder.model.Com5t.gf;
-import builder.model.ElemJoining;
+import builder.model.ElemJoin;
 import builder.model.ElemSimple;
 import builder.model.UGeo;
 import builder.param.JoiningDet;
@@ -106,7 +106,7 @@ public class TJoining extends Cal5e {
     public void variant() {
         try {
             //Цикл по списку соединений
-            for (ElemJoining elemJoin : winc.listJoin) {
+            for (ElemJoin elemJoin : winc.listJoin) {
 
                 int id1 = elemJoin.elem1.artiklRecAn.getInt(eArtikl.id);
                 int id2 = elemJoin.elem2.artiklRecAn.getInt(eArtikl.id);
@@ -135,9 +135,9 @@ public class TJoining extends Cal5e {
         }
     }
 
-    public boolean variant2(ElemJoining elemJoin, List<Record> joinvarList) {
+    public boolean variant2(ElemJoin elemJoin, List<Record> joinvarList) {
         try {
-                HashMap<ElemJoining, Integer> mapJoinvar = new HashMap<ElemJoining, Integer>();
+                HashMap<ElemJoin, Integer> mapJoinvar = new HashMap<ElemJoin, Integer>();
                 Collections.sort(joinvarList, (connvar1, connvar2) -> Integer.compare(connvar1.getInt(eJoinvar.prio), connvar2.getInt(eJoinvar.prio)));
                 
                 //Цикл по вариантам соединения
@@ -158,11 +158,11 @@ public class TJoining extends Cal5e {
         return false;
     }
 
-    protected boolean detals(HashMap<ElemJoining, Integer> mapJoinvar ) {
+    protected boolean detals(HashMap<ElemJoin, Integer> mapJoinvar ) {
 
-        for (Map.Entry<ElemJoining, Integer> entry : mapJoinvar.entrySet()) {
+        for (Map.Entry<ElemJoin, Integer> entry : mapJoinvar.entrySet()) {
 
-            ElemJoining elemJoin = entry.getKey();
+            ElemJoin elemJoin = entry.getKey();
             Integer key = entry.getValue();
             List<Record> joindetList = eJoindet.filter(key);
 
@@ -214,7 +214,7 @@ public class TJoining extends Cal5e {
                     ElemSimple elem1 = hmElem.get(coo[k - 1].z);
                     ElemSimple elem2 = hmElem.get(coo[k].z);
 
-                    joinDispatcDB(new ElemJoining(TypeJoin.ANGL, elem1, elem2, coo[k].x, coo[k].y));
+                    joinDispatcDB(new ElemJoin(TypeJoin.ANGL, elem1, elem2, coo[k].x, coo[k].y));
                 }
             }
         } catch (Exception e) {
@@ -252,10 +252,10 @@ public class TJoining extends Cal5e {
                     Geometry line = frm.line();
 
                     if (line.distance(p1) <= 1e-6) { //левая сторона
-                        joinDispatcDB(new ElemJoining(TypeJoin.TIMP, imp, frm, imp.x1(), imp.y1()));
+                        joinDispatcDB(new ElemJoin(TypeJoin.TIMP, imp, frm, imp.x1(), imp.y1()));
                     }
                     if (line.distance(p2) <= 1e-6) { //правая сторона
-                        joinDispatcDB(new ElemJoining(TypeJoin.TIMP, imp, frm, imp.x2(), imp.y2()));
+                        joinDispatcDB(new ElemJoin(TypeJoin.TIMP, imp, frm, imp.x2(), imp.y2()));
                     }
                 }
             }
@@ -281,7 +281,7 @@ public class TJoining extends Cal5e {
                     ElemSimple elemFrm = hmElem.get(coo2[j].z);;
                     Coordinate c = elemStv.segm().pointAlong(0.5);
 
-                    joinDispatcDB(new ElemJoining(TypeJoin.FLAT, elemStv, elemFrm, c.x, c.y));
+                    joinDispatcDB(new ElemJoin(TypeJoin.FLAT, elemStv, elemFrm, c.x, c.y));
                 }
             }
         } catch (Exception e) {
@@ -290,7 +290,7 @@ public class TJoining extends Cal5e {
     }
 
     //Диспедчер соед.
-    public void joinDispatcDB(ElemJoining elemJoining) {
+    public void joinDispatcDB(ElemJoin elemJoining) {
 
         winc.listJoin.add(elemJoining);
 
@@ -325,7 +325,7 @@ public class TJoining extends Cal5e {
     }
 
     //Прямое соед.
-    public boolean joinDirectFA(ElemJoining elemJoin, int artID1, int artID2) {
+    public boolean joinDirectFA(ElemJoin elemJoin, int artID1, int artID2) {
         try {
             boolean go = true;
             //Цыкл по соединениям
@@ -360,7 +360,7 @@ public class TJoining extends Cal5e {
     }
 
     //Зеркальное соед.
-    public boolean joinReflectFA(ElemJoining elemJoin, int artID1, int artID2) {
+    public boolean joinReflectFA(ElemJoin elemJoin, int artID1, int artID2) {
         try {
             boolean go = true;
             //Цыкл по соединениям
@@ -396,7 +396,7 @@ public class TJoining extends Cal5e {
     }
 
     //Аналог соед.
-    public boolean joinDirectAN(ElemJoining elemJoin, int artID1, int artID2) {
+    public boolean joinDirectAN(ElemJoin elemJoin, int artID1, int artID2) {
         try {
             String analogStr = joiningLst.stream().filter(rec -> artID1 == rec.getInt(eJoining.artikl_id1)
                     && artID2 == rec.getInt(eJoining.artikl_id2) && rec.get(eJoining.analog) != null)
@@ -436,7 +436,7 @@ public class TJoining extends Cal5e {
         return false;
     }
 
-    public boolean joinReflectAN(ElemJoining elemJoin, int artID1, int artID2) {
+    public boolean joinReflectAN(ElemJoin elemJoin, int artID1, int artID2) {
         try {
             String analogStr = joiningLst.stream().filter(rec -> artID1 == rec.getInt(eJoining.artikl_id1)
                     && artID2 == rec.getInt(eJoining.artikl_id2) && rec.get(eJoining.analog) != null)
@@ -477,9 +477,9 @@ public class TJoining extends Cal5e {
     /**
      * Получить элемент соединения профилей по координатам точки соединения
      */
-    public static ElemJoining findJoin(List<ElemJoining> listJoin, double x, double y) {
+    public static ElemJoin findJoin(List<ElemJoin> listJoin, double x, double y) {
 
-        for (ElemJoining join : listJoin) {
+        for (ElemJoin join : listJoin) {
             double p[] = join.getXY();
             if (p[0] == x && p[1] == y) {
                 return join;
@@ -490,11 +490,11 @@ public class TJoining extends Cal5e {
 
     //Получить элемент соединения профилей.
     //0-пред.артикул, 1-след.артикл,2-прилег.артикл
-    public static ElemJoining findJoin(ElemSimple elem, int side) {
+    public static ElemJoin findJoin(ElemSimple elem, int side) {
         try {
             //elem.winc.listJoin.forEach(el -> System.out.println(el.elem1.id));
             boolean imp = Type.isCross(elem.type);
-            for (ElemJoining join : elem.winc.listJoin) {
+            for (ElemJoin join : elem.winc.listJoin) {
                 //Угл.соединение
                 if (imp == false && (side == 0 || side == 1)) {
                     if (side == 0 && elem.x1() == join.elem1.x2() && elem.y1() == join.elem1.y2()) { //0-пред.артикул
@@ -542,7 +542,7 @@ public class TJoining extends Cal5e {
     public static ElemSimple findElem(ElemSimple elem, int side) {
         try {
             boolean imp = Type.isCross(elem.type);
-            for (ElemJoining join : elem.winc.listJoin) {
+            for (ElemJoin join : elem.winc.listJoin) {
                 //Угл.соединение
                 if (imp == false && (side == 0 || side == 1)) {
                     if (side == 0 && elem.x1() == join.elem1.x2() && elem.y1() == join.elem1.y2()) { //0-пред.артикул
@@ -586,13 +586,13 @@ public class TJoining extends Cal5e {
     }
     
     public void print() {
-        for(ElemJoining join: winc.listJoin) {
+        for(ElemJoin join: winc.listJoin) {
             
         }
     }
 //<editor-fold defaultstate="collapsed" desc="XLAM"> 
     //Назначение типа из конструктива DB
-    public void joinFromDB(ElemJoining elemJoin) {
+    public void joinFromDB(ElemJoin elemJoin) {
         try {
             //if (elemJoin.type() == TypeJoin.TIMP)  System.out.println(elemJoin.type() + " id1=" + elemJoin.elem1.id + "  id2=" + elemJoin.elem2.id);
             winc.listJoin.add(elemJoin);

@@ -1,7 +1,7 @@
 package common;
 
 import builder.model.Com5t;
-import builder.model.ElemJoining;
+import builder.model.ElemJoin;
 import builder.model.ElemSimple;
 import builder.model.UGeo;
 import builder.script.GsonElem;

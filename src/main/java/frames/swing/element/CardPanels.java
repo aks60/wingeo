@@ -8,7 +8,7 @@ import builder.model.AreaSimple;
 import builder.model.AreaStvorka;
 import builder.model.Com5t;
 import builder.model.ElemGlass;
-import builder.model.ElemJoining;
+import builder.model.ElemJoin;
 import builder.model.ElemMosquit;
 import builder.model.ElemSimple;
 import builder.model.UPar;
@@ -241,8 +241,8 @@ public class CardPanels extends javax.swing.JPanel {
                     DefMutableTreeNode nodeParent = (DefMutableTreeNode) winNode.getParent();
                     ElemSimple elem5e = (ElemSimple) nodeParent.com5t();
                     new TJoining(winc, true).variant();//заполним соединения из конструктива                                        
-                    ElemJoining ej2 = TJoining.findJoin(winc.listJoin, elem5e.x2(), elem5e.y2());
-                    ElemJoining ej3 = TJoining.findJoin(elem5e, 2);
+                    ElemJoin ej2 = TJoining.findJoin(winc.listJoin, elem5e.x2(), elem5e.y2());
+                    ElemJoin ej3 = TJoining.findJoin(elem5e, 2);
                     List.of(lab56, lab57).forEach(it -> it.setIcon(null));
                     List.of(txt37, txt39, txt40, txt41, txt43, txt44).forEach(it -> it.setText(""));
                     if (ej2 != null) {
@@ -3030,7 +3030,7 @@ public class CardPanels extends javax.swing.JPanel {
                 ElemSimple elem5e = (ElemSimple) nodeParent.com5t();
                 JButton btn = (JButton) evt.getSource();
                 int numSide = (btn.getName().equals("btn26")) ? 0 : (btn.getName().equals("btn27")) ? 1 : 2;
-                ElemJoining elemJoin = TJoining.findJoin(elem5e, numSide);
+                ElemJoin elemJoin = TJoining.findJoin(elem5e, numSide);
                 App.Joining.createFrame(thiz, elemJoin);
             }
         } catch (Exception e) {
