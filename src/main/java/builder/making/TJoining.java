@@ -48,7 +48,7 @@ public class TJoining extends Cal5e {
 
     public JoiningVar joiningVar = null;
     public JoiningDet joiningDet = null;
-    
+
     public TJoining(Wincalc winc, boolean shortPass) {
         super(winc);
         joiningVar = new JoiningVar(winc);
@@ -121,14 +121,14 @@ public class TJoining extends Cal5e {
                     joiningRec = eJoining.find2(joiningRec.getStr(eJoining.analog));
                     joinvarList = eJoinvar.filter(joiningRec.getInt(eJoining.id));
                     go = variant2(elemJoin, joinvarList);
-                }  
-                
+                }
+
                 //Если неудача то ищем зеркальность
                 if (go == false) {
                     joiningRec = eJoining.find(id2, id1);
                     joinvarList = eJoinvar.filter2(joiningRec.getInt(eJoining.id));
                     go = variant2(elemJoin, joinvarList);
-                }             
+                }
             }
         } catch (Exception e) {
             System.err.println("Error: Joining.variant() " + e);
@@ -137,20 +137,20 @@ public class TJoining extends Cal5e {
 
     public boolean variant2(ElemJoin elemJoin, List<Record> joinvarList) {
         try {
-                HashMap<ElemJoin, Integer> mapJoinvar = new HashMap<ElemJoin, Integer>();
-                Collections.sort(joinvarList, (connvar1, connvar2) -> Integer.compare(connvar1.getInt(eJoinvar.prio), connvar2.getInt(eJoinvar.prio)));
-                
-                //Цикл по вариантам соединения
-                for (Record joinvarRec : joinvarList) {
-                    
-                    //ФИЛЬТР вариантов  
-                    if (joiningVar.filter(elemJoin, joinvarRec) == true) {                       
-                        joiningVar.listenerFire(); //выполним установочные параметры
-                        mapJoinvar.put(elemJoin, joinvarRec.getInt(eJoinvar.id));
-                    }
+            HashMap<ElemJoin, Integer> mapJoinvar = new HashMap<ElemJoin, Integer>();
+            Collections.sort(joinvarList, (connvar1, connvar2) -> Integer.compare(connvar1.getInt(eJoinvar.prio), connvar2.getInt(eJoinvar.prio)));
+
+            //Цикл по вариантам соединения
+            for (Record joinvarRec : joinvarList) {
+
+                //ФИЛЬТР вариантов  
+                if (joiningVar.filter(elemJoin, joinvarRec) == true) {
+                    joiningVar.listenerFire(); //выполним установочные параметры
+                    mapJoinvar.put(elemJoin, joinvarRec.getInt(eJoinvar.id));
                 }
-                //Детализация
-                return detals(mapJoinvar );
+            }
+            //Детализация
+            return detals(mapJoinvar);
 
         } catch (Exception e) {
             System.err.println("Error: Joining.variant2() " + e);
@@ -158,7 +158,7 @@ public class TJoining extends Cal5e {
         return false;
     }
 
-    protected boolean detals(HashMap<ElemJoin, Integer> mapJoinvar ) {
+    protected boolean detals(HashMap<ElemJoin, Integer> mapJoinvar) {
 
         for (Map.Entry<ElemJoin, Integer> entry : mapJoinvar.entrySet()) {
 
@@ -584,14 +584,15 @@ public class TJoining extends Cal5e {
         }
         return null;
     }
-    
+
     public void print() {
-        for(ElemJoin join: winc.listJoin) {
-            
+        for (ElemJoin join : winc.listJoin) {
+            System.out.println("ElemJoin.type=" + join.type() + "  elem1.id=" + join.elem1.id + "  elem2.id=" + join.elem2.id);
         }
     }
 //<editor-fold defaultstate="collapsed" desc="XLAM"> 
     //Назначение типа из конструктива DB
+
     public void joinFromDB(ElemJoin elemJoin) {
         try {
             //if (elemJoin.type() == TypeJoin.TIMP)  System.out.println(elemJoin.type() + " id1=" + elemJoin.elem1.id + "  id2=" + elemJoin.elem2.id);

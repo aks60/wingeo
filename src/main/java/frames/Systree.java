@@ -2008,6 +2008,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
 
     private void btnTestActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTestActionPerformed
         System.err.println(new GsonBuilder().setPrettyPrinting().create().toJson(JsonParser.parseString(wincalc().gson.toJson())));
+        //wincalc().connect.print();
     }//GEN-LAST:event_btnTestActionPerformed
 
     private void btnMove(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMove

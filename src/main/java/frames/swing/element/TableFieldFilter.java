@@ -149,7 +149,7 @@ public class TableFieldFilter extends javax.swing.JPanel {
         labFilter.setPreferredSize(new java.awt.Dimension(100, 18));
 
         txtFilter.setFont(frames.UGui.getFont(0,0));
-        txtFilter.setBorder(null);
+        txtFilter.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
         txtFilter.setMaximumSize(new java.awt.Dimension(60, 19));
         txtFilter.setMinimumSize(new java.awt.Dimension(60, 19));
         txtFilter.setName(""); // NOI18N
@@ -168,7 +168,7 @@ public class TableFieldFilter extends javax.swing.JPanel {
         btn2.setBackground(new java.awt.Color(204, 204, 204));
         btn2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b041.gif"))); // NOI18N
         btn2.setToolTipText(bundle.getString("Вставить из буфера обмена / Удалить")); // NOI18N
-        btn2.setBorder(null);
+        btn2.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
         btn2.setMaximumSize(new java.awt.Dimension(30, 18));
         btn2.setMinimumSize(new java.awt.Dimension(30, 18));
         btn2.setPreferredSize(new java.awt.Dimension(30, 18));
@@ -181,7 +181,7 @@ public class TableFieldFilter extends javax.swing.JPanel {
         btn3.setBackground(new java.awt.Color(204, 204, 204));
         btn3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b010.gif"))); // NOI18N
         btn3.setToolTipText(bundle.getString("Поиск")); // NOI18N
-        btn3.setBorder(null);
+        btn3.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
         btn3.setMaximumSize(new java.awt.Dimension(30, 18));
         btn3.setMinimumSize(new java.awt.Dimension(30, 18));
         btn3.setPreferredSize(new java.awt.Dimension(30, 18));
