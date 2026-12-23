@@ -585,7 +585,7 @@ public class UGeo {
 
     public static void moveGson(GsonElem gson) {
         double dx = 0, dy = 0;
-        
+
         for (GsonElem e : gson.childs) {
             if (e.x1 != null && e.x1 == 0) {
                 dx = 1;
@@ -599,8 +599,18 @@ public class UGeo {
                 if (e.x1 != null) {
                     e.x1 += dx;
                 }
+                if (e.type != Type.BOX_SIDE && e.type != Type.STV_SIDE) {
+                    if (e.x2 != null) {
+                        e.x2 += dy;
+                    }
+                }
                 if (e.y1 != null) {
                     e.y1 += dy;
+                }
+                if (e.type != Type.BOX_SIDE && e.type != Type.STV_SIDE) {
+                    if (e.y2 != null) {
+                        e.y2 += dy;
+                    }
                 }
             }
         }

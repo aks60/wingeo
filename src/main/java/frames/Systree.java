@@ -342,7 +342,8 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
         try {
             DefMutableTreeNode root = UTree.loadWinTree(winc);
             winTree.setModel(new DefaultTreeModel(root));
-            IntStream.range(0, winTree.getRowCount()).boxed().toList().forEach(i -> winTree.expandRow(i));
+            //ntStream.range(0, winTree.getRowCount()).boxed().toList().forEach(i -> winTree.expandRow(i));
+            winTree.expandRow(1);
             winTree.setRootVisible(false);
 
         } catch (Exception e) {
@@ -1101,7 +1102,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
         });
 
         btnSort.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img24/c050.gif"))); // NOI18N
-        btnSort.setToolTipText(bundle.getString("Переместить вниз")); // NOI18N
+        btnSort.setToolTipText(bundle.getString("Сортировка")); // NOI18N
         btnSort.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
         btnSort.setFocusable(false);
         btnSort.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
@@ -2043,7 +2044,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
                         Collections.swap(qSysprof, index, ++index2);
                         Collections.swap(qSysprof.table(eArtikl.up), index, index2);
 
-                    } else if (btn == btnSort && tab2.getSelectedRow() > 0) {
+                    } else if (btn == btnSort && tab2.getSelectedRow() >= 0) {
                         Collections.sort(qSysprof, (o1, o2)
                                 -> Integer.compare(o1.getInt(eSysprof.use_type), o2.getInt(eSysprof.use_type)));
 
@@ -2151,7 +2152,7 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
             JTree tree = (JTree) evt.getSource();
             UGui.stopCellEditing(tab2, tab3, tab4, tab5, tab7);
             List.of(tab2, tab3, tab4, tab5, tab7).forEach(tab -> tab.setBorder(null));
-            List.of( btnMoveU, btnMoveD).forEach(btn -> btn.setEnabled(true));
+            List.of(btnMoveU, btnMoveD).forEach(btn -> btn.setEnabled(true));
             if ("sysTree".equals(tree.getName())) {
                 sysTree.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 255, 255)));
             } else if ("winTree".equals(tree.getName())) {
