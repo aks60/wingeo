@@ -14,7 +14,7 @@ public enum eFurnpar1 implements Field {
     id("4", "10", "0", "Идентификатор", "id"),
     text("12", "64", "1", "Значения параметра", "PTEXT"),
     groups_id("4", "10", "0", "Название группы параметров", "PNUMB"),
-    furnside_id("4", "10", "0", "Фурнитура", "furnside_id");
+    furniture_id("4", "10", "0", "Фурнитура", "furnside_id");
 
     private MetaField meta = new MetaField(this);
     private static Query query = new Query(values());
@@ -45,9 +45,9 @@ public enum eFurnpar1 implements Field {
     
     public static List<Record> filter(int _furnside_id) {
         if (Query.conf.equals("NET")) {
-            return data().stream().filter(rec -> rec.getInt(furnside_id) == _furnside_id).collect(Collectors.toList());
+            return data().stream().filter(rec -> rec.getInt(furniture_id) == _furnside_id).collect(Collectors.toList());
         }
-        Query recordList = new Query(values()).select(up, "where", furnside_id, "=", _furnside_id);
+        Query recordList = new Query(values()).select(up, "where", furniture_id, "=", _furnside_id);
         return (recordList.isEmpty() == true) ? new ArrayList<Record>() : recordList;
     }
 

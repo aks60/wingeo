@@ -8,9 +8,8 @@ import metadb.domain.eFurndet;
 import metadb.domain.eFurniture;
 import metadb.domain.eFurnpar1;
 import metadb.domain.eFurnpar2;
-import metadb.domain.eFurnside1;
 import metadb.domain.eColor;
-import metadb.domain.eFurnside2;
+import metadb.domain.eFurnside;
 import javax.swing.JTable;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
@@ -77,8 +76,7 @@ public class Furniture extends javax.swing.JFrame {
     private Query qFurndet2a = new Query(eFurndet.values());
     private Query qFurndet2b = new Query(eFurndet.values());
     private Query qFurndet2c = new Query(eFurndet.values());
-    private Query qFurnside1 = new Query(eFurnside1.values());
-    private Query qFurnside2 = new Query(eFurnside2.values());
+    private Query qFurnside = new Query(eFurnside.values());
     private Query qFurnpar1 = new Query(eFurnpar1.values());
     private Query qFurnpar2 = new Query(eFurnpar2.values());
     private ListenerRecord listenerArtikl, listenerPar1, listenerPar2, listenerTypset, listenerColor,
@@ -295,11 +293,11 @@ public class Furniture extends javax.swing.JFrame {
                 return val;
             }
         };
-        new DefTableModel(tab5, qFurnside2, eFurnside2.side_num, eFurnside2.len_min, eFurnside2.len_max, eFurnside2.ang_min, eFurnside2.ang_max) {
+        new DefTableModel(tab5, qFurnside, eFurnside.side_num, eFurnside.len_min, eFurnside.len_max, eFurnside.ang_min, eFurnside.ang_max) {
 
             public Object getValueAt(int col, int row, Object val) {
                 Field field = columns[col];
-                if (val != null && eFurnside2.side_num == field) {
+                if (val != null && eFurnside.side_num == field) {
                     int v = Integer.valueOf(String.valueOf(val));
                     if (v > -3 && v < 5) {
                         return Stream.of(LayoutFurn3.values()).filter(en -> en.id == v).findFirst().get().name;  //orElse(null).name;
@@ -343,12 +341,9 @@ public class Furniture extends javax.swing.JFrame {
             Record record = qFurniture.table(eFurniture.up).get(index);
             Integer id = record.getInt(eFurniture.id);
 
-            qFurnpar1.sql(eFurnpar1.data(), eFurnpar1.furnside_id, id).sort(eFurnpar1.id);
+            qFurnpar1.sql(eFurnpar1.data(), eFurnpar1.furniture_id, id).sort(eFurnpar1.id);
             ((DefaultTableModel) tab4.getModel()).fireTableDataChanged();
             UGui.setSelectedRow(tab4);            
-            //qFurnside1.sql(eFurnside1.data(), eFurnside1.furniture_id, id).sort(eFurnside1.side_num);
-            //((DefaultTableModel) tab3.getModel()).fireTableDataChanged();
-            //UGui.setSelectedRow(tab3);
             
             
             qFurndet2a.sql(eFurndet.data(), eFurndet.furniture_id1, id, eFurndet.furndet_id, eFurndet.id);
@@ -367,7 +362,7 @@ public class Furniture extends javax.swing.JFrame {
             qFurndet2b.sq2(eFurndet.data(), eFurndet.furndet_id, id, eFurndet.id, eFurndet.furndet_id);
             ((DefaultTableModel) tab2b.getModel()).fireTableDataChanged();
 
-            qFurnside2.sql(eFurnside2.data(), eFurnside2.furndet_id, id).sort(eFurnside2.side_num);
+            qFurnside.sql(eFurnside.data(), eFurnside.furndet_id, id).sort(eFurnside.side_num);
             ((DefaultTableModel) tab5.getModel()).fireTableDataChanged();
             UGui.setSelectedRow(tab5);
 
@@ -387,7 +382,7 @@ public class Furniture extends javax.swing.JFrame {
             qFurndet2c.sql(eFurndet.data(), eFurndet.furndet_id, id);
             ((DefaultTableModel) tab2c.getModel()).fireTableDataChanged();
 
-            qFurnside2.sql(eFurnside2.data(), eFurnside2.furndet_id, id).sort(eFurnside2.side_num);
+            qFurnside.sql(eFurnside.data(), eFurnside.furndet_id, id).sort(eFurnside.side_num);
             ((DefaultTableModel) tab5.getModel()).fireTableDataChanged();
             UGui.setSelectedRow(tab5);
 
@@ -404,7 +399,7 @@ public class Furniture extends javax.swing.JFrame {
             Record record = qFurndet2c.get(index);
             Integer id = record.getInt(eFurndet.id);
 
-            qFurnside2.sql(eFurnside2.data(), eFurnside2.furndet_id, id).sort(eFurnside2.side_num);
+            qFurnside.sql(eFurnside.data(), eFurnside.furndet_id, id).sort(eFurnside.side_num);
             ((DefaultTableModel) tab5.getModel()).fireTableDataChanged();
             UGui.setSelectedRow(tab5);
 
@@ -565,7 +560,7 @@ public class Furniture extends javax.swing.JFrame {
 //        };
 
         listenerSide3 = (record) -> {
-            UGui.cellParamEnum(record, tab5, eFurnside2.side_num, tab1, tab2a, tab2b, tab2c, tab4, tab5, tab6);
+            UGui.cellParamEnum(record, tab5, eFurnside.side_num, tab1, tab2a, tab2b, tab2c, tab4, tab5, tab6);
         };
 
         listenerSide4 = (record) -> {
@@ -1450,8 +1445,8 @@ public class Furniture extends javax.swing.JFrame {
             }
         } else if (tab4.getBorder() != null) {
             UGui.insertRecordCur(tab4, eFurnpar1.up, (record) -> {
-                int id = qFurniture.getAs(UGui.getIndexRec(tab1), eFurnside1.id);
-                record.set(eFurnpar1.furnside_id, id);
+                int id = qFurniture.getAs(UGui.getIndexRec(tab1), eFurniture.id);
+                record.set(eFurnpar1.furniture_id, id);
             });
             DefCellEditorBtn defCellEditorBtn = (DefCellEditorBtn) tab4.getColumnModel().getColumn(0).getCellEditor();
             defCellEditorBtn.getButton().getActionListeners()[0].actionPerformed(null);
@@ -1461,11 +1456,11 @@ public class Furniture extends javax.swing.JFrame {
                     : (UGui.getIndexRec(tab2b) != -1) ? tab2b : tab2a; //ВАЖНО! Поиск выделения строки снизу вверх.
             Query query = ((DefTableModel) table.getModel()).getQuery();
             if (UGui.getIndexRec(table) != -1) {
-                UGui.insertRecordCur(tab5, eFurnside2.up, (record) -> {
+                UGui.insertRecordCur(tab5, eFurnside.up, (record) -> {
                     int id = query.getAs(UGui.getIndexRec(table), eFurndet.id);
-                    record.set(eFurnside2.furndet_id, id);
-                    record.set(eFurnside2.ang_min, 0);
-                    record.set(eFurnside2.ang_max, 360);
+                    record.set(eFurnside.furndet_id, id);
+                    record.set(eFurnside.ang_min, 0);
+                    record.set(eFurnside.ang_max, 360);
                 });
             }
         } else if (tab6.getBorder() != null) {
@@ -1660,14 +1655,14 @@ public class Furniture extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_btnFind2
 
-    private void cloneRecord(Map<Record, Integer> furnside2Map, Map<Record, Integer> furnpar2Map) {
-        for (Map.Entry<Record, Integer> it : furnside2Map.entrySet()) {
-            Record furnside2Rec = it.getKey();
-            Record furnside2Clon = (Record) furnside2Rec.clone();
-            furnside2Clon.setNo(eFurnside2.up, Query.INS);
-            furnside2Clon.setNo(eFurnside2.id, Connect.genId(eFurnside2.up));
-            furnside2Clon.setNo(eFurnside2.furndet_id, it.getValue());
-            qFurnside2.add(furnside2Clon);
+    private void cloneRecord(Map<Record, Integer> furnsideMap, Map<Record, Integer> furnpar2Map) {
+        for (Map.Entry<Record, Integer> it : furnsideMap.entrySet()) {
+            Record furnsideRec = it.getKey();
+            Record furnsideClon = (Record) furnsideRec.clone();
+            furnsideClon.setNo(eFurnside.up, Query.INS);
+            furnsideClon.setNo(eFurnside.id, Connect.genId(eFurnside.up));
+            furnsideClon.setNo(eFurnside.furndet_id, it.getValue());
+            qFurnside.add(furnsideClon);
         }
         for (Map.Entry<Record, Integer> it : furnpar2Map.entrySet()) {
             Record furnpar2Rec = it.getKey();
@@ -1691,7 +1686,6 @@ public class Furniture extends javax.swing.JFrame {
             if (tab1.getBorder() != null) {
                 int types = (btnTab1.isSelected()) ? 0 : (btnTab2.isSelected()) ? 1 : -1;
                 List<Record> dataDet2a = new ArrayList(qFurndet2a);
-                List<Record> dataSide1 = new ArrayList(qFurnside1);
 
                 Record masterClon = UGui.cloneMaster(qFurniture, tab1, eFurniture.up, (clon) -> {
                     clon.set(eFurniture.name, clon.getStr(eFurniture.name) + "-clon");
@@ -1705,7 +1699,7 @@ public class Furniture extends javax.swing.JFrame {
                 }
             } else if (tab2a.getBorder() != null) {
                 List<Record> dataDet2b = new ArrayList(qFurndet2b);
-                List<Record> dataSide2 = new ArrayList(qFurnside2);
+                List<Record> dataSide2 = new ArrayList(qFurnside);
                 List<Record> dataPar2 = new ArrayList(qFurnpar2);
 
                 Record masterClon = qFurniture.get(UGui.getIndexRec(tab1));
@@ -1717,8 +1711,8 @@ public class Furniture extends javax.swing.JFrame {
                         clon.setNo(eFurndet.furniture_id1, masterClon.getInt(eFurniture.id));
                         clon.setNo(eFurndet.furndet_id, masterClonA.getInt(eFurndet.id));
                     });
-                    UGui.cloneSlave(qFurnside2, tab5, eFurnside2.up, dataSide2, (clon) -> {
-                        clon.setNo(eFurnside2.furndet_id, masterClonA.getInt(eFurndet.id));
+                    UGui.cloneSlave(qFurnside, tab5, eFurnside.up, dataSide2, (clon) -> {
+                        clon.setNo(eFurnside.furndet_id, masterClonA.getInt(eFurndet.id));
                     });
                     UGui.cloneSlave(qFurnpar2, tab6, eFurnpar2.up, dataPar2, (clon) -> {
                         clon.setNo(eFurnpar2.furndet_id, masterClonA.getInt(eFurndet.id));
@@ -1726,7 +1720,7 @@ public class Furniture extends javax.swing.JFrame {
                 }
             } else if (tab2b.getBorder() != null) {
                 List<Record> dataDet2c = new ArrayList(qFurndet2c);
-                List<Record> dataSide2 = new ArrayList(qFurnside2);
+                List<Record> dataSide2 = new ArrayList(qFurnside);
                 List<Record> dataPar2 = new ArrayList(qFurnpar2);
 
                 Record masterClon = qFurniture.get(UGui.getIndexRec(tab1));
@@ -1740,8 +1734,8 @@ public class Furniture extends javax.swing.JFrame {
                         clon.setNo(eFurndet.furniture_id1, masterClon.getInt(eFurniture.id));
                         clon.setNo(eFurndet.furndet_id, masterClonB.getInt(eFurndet.id));
                     });
-                    UGui.cloneSlave(qFurnside2, tab5, eFurnside2.up, dataSide2, (clon) -> {
-                        clon.setNo(eFurnside2.furndet_id, masterClonB.getInt(eFurndet.id));
+                    UGui.cloneSlave(qFurnside, tab5, eFurnside.up, dataSide2, (clon) -> {
+                        clon.setNo(eFurnside.furndet_id, masterClonB.getInt(eFurndet.id));
                     });
                     UGui.cloneSlave(qFurnpar2, tab6, eFurnpar2.up, dataPar2, (clon) -> {
                         clon.setNo(eFurnpar2.furndet_id, masterClonB.getInt(eFurndet.id));

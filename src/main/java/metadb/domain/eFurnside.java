@@ -8,17 +8,20 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public enum eFurnside1 implements Field {
-    up("0", "0", "0", "Описание сторон фурнитуры", "FURNLEN"),
+public enum eFurnside implements Field {
+    up("0", "0", "0", "Ограничения сторон для спецификации фурнитуры", "FURNLES"),
     id("4", "10", "0", "Идентификатор", "id"),
-    side_num("5", "5", "1", "Сторона", "FNUMB"),
-    side_use("4", "10", "0", "Назначение", "side_use"), //1-сторона, 2-ось поворота, 3-крепление петель
-    furniture_id("4", "10", "0", "Фурнитура", "furniture_id");
-   
+    side_num("5", "5", "1", "Номер стороны", "LNUMB"), //-2 - горизонтальная, -1 - вертикальная, 1 - нижняя, 2 - правая, 3 - верхняя, 4 - левая, 5 - нижняя(для трапеции), 6 - Нижняя(для арки)"
+    len_min("8", "15", "1", "Мин.длина, мм", "LMINL"),
+    len_max("8", "15", "1", "Макс.длина, мм", "LMAXL"),
+    ang_min("8", "15", "1", "Мин.угол, градусы", "LMINU"),
+    ang_max("8", "15", "1", "Макс.угол, градусы", "LMAXU"),
+    furndet_id("4", "10", "0", "Детализация", "furndet_id");
+
     private MetaField meta = new MetaField(this);
     private static Query query = new Query(values());
 
-    eFurnside1(Object... p) {
+    eFurnside(Object... p) {
         meta.init(p);
     }
 
@@ -42,11 +45,11 @@ public enum eFurnside1 implements Field {
         return query;
     }
     
-    public static List<Record> filter(int _furniture_id) {
+    public static List<Record> filter(int _furndet_id) {
         if (Query.conf.equals("NET")) {
-            return data().stream().filter(rec -> rec.getInt(furniture_id) == _furniture_id).collect(Collectors.toList());
+            return data().stream().filter(rec -> rec.getInt(furndet_id) == _furndet_id).collect(Collectors.toList());
         }
-        Query recordList = new Query(values()).select(up, "where", furniture_id, "=", _furniture_id);
+        Query recordList = new Query(values()).select(up, "where", furndet_id, "=", _furndet_id);
         return (recordList.isEmpty() == true) ? new ArrayList<Record>() : recordList;
     }
 
