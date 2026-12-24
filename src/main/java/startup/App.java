@@ -57,7 +57,7 @@ import frames.Colors;
 import frames.PSCompare;
 import frames.Elements;
 import frames.Fillings;
-import frames.Furniturs;
+import frames.Furniture;
 import frames.Groups;
 import frames.Joinings;
 import frames.Kits;
@@ -188,9 +188,9 @@ public enum App {
                     break;
                 case Furniture:
                     if (param.length == 0) {
-                        frame = new Furniturs();
+                        frame = new Furniture();
                     } else if (param.length == 1) {
-                        frame = new Furniturs((int) param[0]);
+                        frame = new Furniture((int) param[0]);
                     }
                     break;
                 case Kits:

@@ -67,7 +67,7 @@ import report.sup.ExecuteCmd;
 import report.sup.RTable;
 
 //TODO Протестировать параметр соответствия текстур
-public class Furniturs extends javax.swing.JFrame {
+public class Furniture extends javax.swing.JFrame {
 
     private Query qGroups = new Query(eGroups.values());
     private Query qColor = new Query(eColor.id, eColor.groups_id, eColor.name);
@@ -86,7 +86,7 @@ public class Furniturs extends javax.swing.JFrame {
     private JTable tab2X = null; //активная таблица спецификации
     private int indexT1 = 0;
 
-    public Furniturs() {
+    public Furniture() {
         initComponents();
         initElements();
         loadingData();
@@ -95,7 +95,7 @@ public class Furniturs extends javax.swing.JFrame {
         listenerSet();
     }
 
-    public Furniturs(int recordID) {
+    public Furniture(int recordID) {
         initComponents();
         initElements();
         loadingData();
@@ -812,10 +812,9 @@ public class Furniturs extends javax.swing.JFrame {
         setIconImage((new javax.swing.ImageIcon(getClass().getResource("/img32/d033.gif")).getImage()));
         setMinimumSize(new java.awt.Dimension(800, 600));
         setName(""); // NOI18N
-        setPreferredSize(new java.awt.Dimension(900, 640));
         addWindowListener(new java.awt.event.WindowAdapter() {
             public void windowClosed(java.awt.event.WindowEvent evt) {
-                Furniturs.this.windowClosed(evt);
+                Furniture.this.windowClosed(evt);
             }
         });
 
@@ -1035,7 +1034,7 @@ public class Furniturs extends javax.swing.JFrame {
                 tabMouseClicked(evt);
             }
             public void mousePressed(java.awt.event.MouseEvent evt) {
-                Furniturs.this.mousePressed(evt);
+                Furniture.this.mousePressed(evt);
             }
         });
         scr1.setViewportView(tab1);
@@ -1142,7 +1141,7 @@ public class Furniturs extends javax.swing.JFrame {
                 tabMouseClicked(evt);
             }
             public void mousePressed(java.awt.event.MouseEvent evt) {
-                Furniturs.this.mousePressed(evt);
+                Furniture.this.mousePressed(evt);
             }
         });
         scr3.setViewportView(tab3);
@@ -1172,7 +1171,7 @@ public class Furniturs extends javax.swing.JFrame {
                 tabMouseClicked(evt);
             }
             public void mousePressed(java.awt.event.MouseEvent evt) {
-                Furniturs.this.mousePressed(evt);
+                Furniture.this.mousePressed(evt);
             }
         });
         scr4.setViewportView(tab4);
@@ -1230,7 +1229,7 @@ public class Furniturs extends javax.swing.JFrame {
                 tabMouseClicked(evt);
             }
             public void mousePressed(java.awt.event.MouseEvent evt) {
-                Furniturs.this.mousePressed(evt);
+                Furniture.this.mousePressed(evt);
             }
         });
         scr2a.setViewportView(tab2a);
@@ -1275,7 +1274,7 @@ public class Furniturs extends javax.swing.JFrame {
                 tabMouseClicked(evt);
             }
             public void mousePressed(java.awt.event.MouseEvent evt) {
-                Furniturs.this.mousePressed(evt);
+                Furniture.this.mousePressed(evt);
             }
         });
         scr2c.setViewportView(tab2c);
@@ -1325,7 +1324,7 @@ public class Furniturs extends javax.swing.JFrame {
                 tabMouseClicked(evt);
             }
             public void mousePressed(java.awt.event.MouseEvent evt) {
-                Furniturs.this.mousePressed(evt);
+                Furniture.this.mousePressed(evt);
             }
         });
         scr2b.setViewportView(tab2b);
@@ -1380,7 +1379,7 @@ public class Furniturs extends javax.swing.JFrame {
                 tabMouseClicked(evt);
             }
             public void mousePressed(java.awt.event.MouseEvent evt) {
-                Furniturs.this.mousePressed(evt);
+                Furniture.this.mousePressed(evt);
             }
         });
         scr5.setViewportView(tab5);
@@ -1410,7 +1409,7 @@ public class Furniturs extends javax.swing.JFrame {
                 tabMouseClicked(evt);
             }
             public void mousePressed(java.awt.event.MouseEvent evt) {
-                Furniturs.this.mousePressed(evt);
+                Furniture.this.mousePressed(evt);
             }
         });
         scr6.setViewportView(tab6);
@@ -1604,7 +1603,7 @@ public class Furniturs extends javax.swing.JFrame {
         Record record2 = qArtikl.stream().filter(rec -> rec.getInt(eArtikl.id) == record.getInt(eFurndet.artikl_id)).findFirst().orElse(eFurndet.up.newRecord(Query.SEL));
         ProgressBar.create(this, new ListenerFrame() {
             public void actionRequest(Object obj) {
-                App.Artikles.createFrame(Furniturs.this, record2);
+                App.Artikles.createFrame(Furniture.this, record2);
             }
         });
     }//GEN-LAST:event_btnFind1
@@ -1655,7 +1654,7 @@ public class Furniturs extends javax.swing.JFrame {
                     list.add(record.getStr(eFurniture.name));
                 }
             }
-            Object result = JOptionPane.showInputDialog(Furniturs.this, "Выбор набора",
+            Object result = JOptionPane.showInputDialog(Furniture.this, "Выбор набора",
                     "Наборы", JOptionPane.QUESTION_MESSAGE, null, list.toArray(), list.toArray()[0]);
             if (result != null) {
                 for (Record record2 : qFurnall) {
@@ -1689,7 +1688,7 @@ public class Furniturs extends javax.swing.JFrame {
 
             }
         } catch (Exception e) {
-            System.err.println("Error: Furniturs.btnInser2()");
+            System.err.println("Error: Furniture.btnInser2()");
         }
     }//GEN-LAST:event_btnInser2
 
@@ -1721,23 +1720,23 @@ public class Furniturs extends javax.swing.JFrame {
             for (int i = pathList.size(); i < 21; ++i) {
                 pathList.add(null);
             }
-            Object result = JOptionPane.showInputDialog(Furniturs.this, "Фурнитура в ветках систем профилей", "Ветки систем профилей",
+            Object result = JOptionPane.showInputDialog(Furniture.this, "Фурнитура в ветках систем профилей", "Ветки систем профилей",
                     JOptionPane.QUESTION_MESSAGE, new ImageIcon(getClass().getResource("/img24/c066.gif")), pathArr, pathArr[0]);
 
             if (result != null || result instanceof Integer) {
                 for (int i = 0; i < pathList.size(); ++i) {
                     if (result.equals(pathList.get(i))) {
                         Object id = keyList.get(i);
-                        ProgressBar.create(Furniturs.this, new ListenerFrame() {
+                        ProgressBar.create(Furniture.this, new ListenerFrame() {
                             public void actionRequest(Object obj) {
-                                App.Systree.createFrame(Furniturs.this, id, 2);
+                                App.Systree.createFrame(Furniture.this, id, 2);
                             }
                         });
                     }
                 }
             }
         } else {
-            JOptionPane.showMessageDialog(Furniturs.this, "В системе профилей фурнитура не найдена", "Сообщение", JOptionPane.NO_OPTION);
+            JOptionPane.showMessageDialog(Furniture.this, "В системе профилей фурнитура не найдена", "Сообщение", JOptionPane.NO_OPTION);
         }
     }//GEN-LAST:event_btnFind2
 
