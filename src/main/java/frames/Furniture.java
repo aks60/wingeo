@@ -279,24 +279,6 @@ public class Furniture extends javax.swing.JFrame {
                 return val;
             }
         };
-        new DefTableModel(tab3, qFurnside1, eFurnside1.side_num, eFurnside1.side_use) {
-
-            public Object getValueAt(int col, int row, Object val) {
-                Field field = columns[col];
-                if (val != null && eFurnside1.side_num == field) {
-                    int v = Integer.valueOf(String.valueOf(val));
-                    if (v > 0 && v < 5) {
-                        return LayoutFurn1.values()[v - 1].name;
-                    }
-                } else if (val != null && eFurnside1.side_use == field) {
-                    int v = Integer.valueOf(String.valueOf(val));
-                    if (v > 0 && v < 4) {
-                        return UseFurn3.values()[v - 1].name;
-                    }
-                }
-                return val;
-            }
-        };
         new DefTableModel(tab4, qFurnpar1, eFurnpar1.groups_id, eFurnpar1.text) {
 
             public Object getValueAt(int col, int row, Object val) {
@@ -354,16 +336,21 @@ public class Furniture extends javax.swing.JFrame {
     }
 
     public void selectionTab1(ListSelectionEvent event) {
-        UGui.clearTable(tab2a, tab2b, tab2c, tab3, tab4, tab5, tab6);
+        UGui.clearTable(tab2a, tab2b, tab2c, tab4, tab5, tab6);
         int index = UGui.getIndexRec(tab1);
         if (index != -1) {
             indexT1 = (btnTab1.isSelected()) ? index : indexT1;
             Record record = qFurniture.table(eFurniture.up).get(index);
             Integer id = record.getInt(eFurniture.id);
 
-            qFurnside1.sql(eFurnside1.data(), eFurnside1.furniture_id, id).sort(eFurnside1.side_num);
-            ((DefaultTableModel) tab3.getModel()).fireTableDataChanged();
-            UGui.setSelectedRow(tab3);
+            qFurnpar1.sql(eFurnpar1.data(), eFurnpar1.furnside_id, id).sort(eFurnpar1.id);
+            ((DefaultTableModel) tab4.getModel()).fireTableDataChanged();
+            UGui.setSelectedRow(tab4);            
+            //qFurnside1.sql(eFurnside1.data(), eFurnside1.furniture_id, id).sort(eFurnside1.side_num);
+            //((DefaultTableModel) tab3.getModel()).fireTableDataChanged();
+            //UGui.setSelectedRow(tab3);
+            
+            
             qFurndet2a.sql(eFurndet.data(), eFurndet.furniture_id1, id, eFurndet.furndet_id, eFurndet.id);
             ((DefaultTableModel) tab2a.getModel()).fireTableDataChanged();
             UGui.setSelectedRow(tab2a);
@@ -427,18 +414,6 @@ public class Furniture extends javax.swing.JFrame {
         }
     }
 
-    public void selectionTab3(ListSelectionEvent event) {
-        UGui.clearTable(tab4);
-        int index = UGui.getIndexRec(tab3);
-        if (index != -1) {
-            Record record = qFurnside1.table(eFurnside1.up).get(index);
-            Integer id = record.getInt(eFurnside1.id);
-            qFurnpar1.sql(eFurnpar1.data(), eFurnpar1.furnside_id, id).sort(eFurnpar1.id);
-            ((DefaultTableModel) tab4.getModel()).fireTableDataChanged();
-            UGui.setSelectedRow(tab4);
-        }
-    }
-
     public void listenerAdd() {
         UGui.buttonCellEditor(tab1, 1).addActionListener(event -> {
             new DicEnums(this, listenerVariant1, UseFurn1.values());
@@ -480,14 +455,6 @@ public class Furniture extends javax.swing.JFrame {
                 new DicColvar(this, listenerColvar, colorFk);
             });
         }
-
-        UGui.buttonCellEditor(tab3, 0).addActionListener(event -> {
-            new DicEnums(this, listenerSide1, LayoutFurn1.values());
-        });
-
-        UGui.buttonCellEditor(tab3, 1).addActionListener(event -> {
-            new DicEnums(this, listenerSide2, UseFurn3.values());
-        });
 
         UGui.buttonCellEditor(tab4, 0).addActionListener(event -> {
             new ParName(this, listenerPar1, eParams.joint, 21000);
@@ -553,7 +520,7 @@ public class Furniture extends javax.swing.JFrame {
     public void listenerSet() {
 
         listenerArtikl = (record) -> {
-            UGui.stopCellEditing(tab1, tab2a, tab2b, tab2c, tab3, tab4, tab5, tab6);
+            UGui.stopCellEditing(tab1, tab2a, tab2b, tab2c, tab4, tab5, tab6);
             if (qArtikl.find(eArtikl.data(), eArtikl.id, record.getInt(eArtikl.id)).get(eArtikl.id) == null) {
                 qArtikl.sql(eArtikl.data(), eArtikl.up);
             }
@@ -577,13 +544,13 @@ public class Furniture extends javax.swing.JFrame {
 
         listenerColor = (record) -> {
             JTable tab = (tab2a.getBorder() != null) ? tab2a : (tab2b.getBorder() != null) ? tab2b : tab2c;
-            UGui.cellParamColor(record, tab, eFurndet.color_fk, eFurndet.color_us, tab1, tab2a, tab2b, tab2c, tab6, tab3, tab4);
+            UGui.cellParamColor(record, tab, eFurndet.color_fk, eFurndet.color_us, tab1, tab2a, tab2b, tab2c, tab6, tab4);
         };
 
         listenerColvar = (record) -> {
             JTable tab = (tab2a.getBorder() != null) ? tab2a : (tab2b.getBorder() != null) ? tab2b : tab2c;
             Query query = (tab2a.getBorder() != null) ? qFurndet2a : (tab2b.getBorder() != null) ? qFurndet2b : qFurndet2c;
-            UGui.stopCellEditing(tab1, tab2a, tab2b, tab2c, tab3, tab4, tab5, tab6);
+            UGui.stopCellEditing(tab1, tab2a, tab2b, tab2c, tab4, tab5, tab6);
             int index = UGui.getIndexRec(tab);
             Record furndetRec = query.get(UGui.getIndexRec(tab));
             int types = (furndetRec.getInt(eFurndet.color_us) == -1) ? 0 : furndetRec.getInt(eFurndet.color_us);
@@ -593,38 +560,34 @@ public class Furniture extends javax.swing.JFrame {
             UGui.setSelectedIndex(tab, index);
         };
 
-        listenerSide1 = (record) -> {
-            UGui.cellParamEnum(record, tab3, eFurnside1.side_num, tab1, tab2a, tab2b, tab2c, tab3, tab4, tab5, tab6);
-        };
-
-        listenerSide2 = (record) -> {
-            UGui.cellParamEnum(record, tab3, eFurnside1.side_use, tab1, tab2a, tab2b, tab2c, tab3, tab4, tab5, tab6);
-        };
+//        listenerSide2 = (record) -> {
+//            UGui.cellParamEnum(record, tab3, eFurnside1.side_use, tab1, tab2a, tab2b, tab2c, tab4, tab5, tab6);
+//        };
 
         listenerSide3 = (record) -> {
-            UGui.cellParamEnum(record, tab5, eFurnside2.side_num, tab1, tab2a, tab2b, tab2c, tab3, tab4, tab5, tab6);
+            UGui.cellParamEnum(record, tab5, eFurnside2.side_num, tab1, tab2a, tab2b, tab2c, tab4, tab5, tab6);
         };
 
         listenerSide4 = (record) -> {
-            UGui.cellParamEnum(record, tab1, eFurniture.hand_side, tab1, tab2a, tab2b, tab2c, tab3, tab4, tab5, tab6);
+            UGui.cellParamEnum(record, tab1, eFurniture.hand_side, tab1, tab2a, tab2b, tab2c, tab4, tab5, tab6);
         };
 
         listenerPar1 = (record) -> {
-            UGui.stopCellEditing(tab1, tab2a, tab2b, tab2c, tab3, tab4, tab5, tab6);
+            UGui.stopCellEditing(tab1, tab2a, tab2b, tab2c, tab4, tab5, tab6);
             UGui.cellParamNameOrValue(record, tab4, eFurnpar1.groups_id, eFurnpar1.text);
         };
 
         listenerPar2 = (record) -> {
-            UGui.stopCellEditing(tab1, tab2a, tab2b, tab2c, tab3, tab4, tab5, tab6);
+            UGui.stopCellEditing(tab1, tab2a, tab2b, tab2c, tab4, tab5, tab6);
             UGui.cellParamNameOrValue(record, tab6, eFurnpar2.groups_id, eFurnpar2.text);
         };
 
         listenerVariant1 = (record) -> {
-            UGui.cellParamEnum(record, tab1, eFurniture.view_open, tab1, tab2a, tab2b, tab2c, tab3, tab4, tab5, tab6);
+            UGui.cellParamEnum(record, tab1, eFurniture.view_open, tab1, tab2a, tab2b, tab2c, tab4, tab5, tab6);
         };
 
         listenerVariant2 = (record) -> {
-            UGui.cellParamEnum(record, tab1, eFurniture.ways_use, tab1, tab2a, tab2b, tab2c, tab3, tab4, tab5, tab6);
+            UGui.cellParamEnum(record, tab1, eFurniture.ways_use, tab1, tab2a, tab2b, tab2c, tab4, tab5, tab6);
         };
 
 //        listenerPpmCrud = (evt) -> {
@@ -762,8 +725,6 @@ public class Furniture extends javax.swing.JFrame {
         btnSet = new javax.swing.JButton();
         pan5 = new javax.swing.JPanel();
         lab2 = new javax.swing.JLabel();
-        scr3 = new javax.swing.JScrollPane();
-        tab3 = new javax.swing.JTable();
         scr4 = new javax.swing.JScrollPane();
         tab4 = new javax.swing.JTable();
         pan2 = new javax.swing.JPanel();
@@ -1115,41 +1076,11 @@ public class Furniture extends javax.swing.JFrame {
         pan5.setLayout(new javax.swing.BoxLayout(pan5, javax.swing.BoxLayout.PAGE_AXIS));
 
         lab2.setFont(frames.UGui.getFont(0,0));
-        lab2.setText("                  Описание сторон");
+        lab2.setText("                                Параметры");
         lab2.setMaximumSize(new java.awt.Dimension(300, 46));
         lab2.setMinimumSize(new java.awt.Dimension(170, 26));
         lab2.setPreferredSize(new java.awt.Dimension(200, 26));
         pan5.add(lab2);
-
-        scr3.setBorder(null);
-        scr3.setPreferredSize(new java.awt.Dimension(0, 100));
-
-        tab3.setFont(frames.UGui.getFont(0,0));
-        tab3.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-
-            },
-            new String [] {
-                "Сторона", "Назначение"
-            }
-        ));
-        tab3.setFillsViewportHeight(true);
-        tab3.setName("tab3"); // NOI18N
-        tab3.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
-        tab3.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                tabMouseClicked(evt);
-            }
-            public void mousePressed(java.awt.event.MouseEvent evt) {
-                Furniture.this.mousePressed(evt);
-            }
-        });
-        scr3.setViewportView(tab3);
-        if (tab3.getColumnModel().getColumnCount() > 0) {
-            tab3.getColumnModel().getColumn(0).setPreferredWidth(80);
-        }
-
-        pan5.add(scr3);
 
         scr4.setBorder(null);
         scr4.setPreferredSize(new java.awt.Dimension(452, 100));
@@ -1348,7 +1279,7 @@ public class Furniture extends javax.swing.JFrame {
         lab1.setText("                  Ограничения сторон");
         lab1.setMaximumSize(new java.awt.Dimension(300, 46));
         lab1.setMinimumSize(new java.awt.Dimension(170, 26));
-        lab1.setPreferredSize(new java.awt.Dimension(200, 26));
+        lab1.setPreferredSize(new java.awt.Dimension(200, 24));
         pan10.add(lab1);
 
         scr5.setBorder(null);
@@ -1442,7 +1373,7 @@ public class Furniture extends javax.swing.JFrame {
     private void btnDelete(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDelete
 
         if (tab1.getBorder() != null) {
-            if (UGui.isDeleteRecord(tab1, this, tab2a, tab2b, tab2c, tab3) == 0) {
+            if (UGui.isDeleteRecord(tab1, this, tab2a, tab2b, tab2c) == 0) {
                 UGui.deleteRecord(tab1);
             }
         } else if (tab2a.getBorder() != null) {
@@ -1456,10 +1387,6 @@ public class Furniture extends javax.swing.JFrame {
         } else if (tab2c.getBorder() != null) {
             if (UGui.isDeleteRecord(tab2c, this, tab5, tab6) == 0) {
                 UGui.deleteRecord(tab2c);
-            }
-        } else if (tab3.getBorder() != null) {
-            if (UGui.isDeleteRecord(tab3, this, tab4) == 0) {
-                UGui.deleteRecord(tab3);
             }
         } else if (tab4.getBorder() != null) {
             if (UGui.isDeleteRecord(tab4, this) == 0) {
@@ -1521,16 +1448,9 @@ public class Furniture extends javax.swing.JFrame {
             } else {
                 JOptionPane.showMessageDialog(this, "Сначала заполните основную таблицу", "Предупреждение", JOptionPane.NO_OPTION);
             }
-
-        } else if (tab3.getBorder() != null) {
-            UGui.insertRecordCur(tab3, eFurnside1.up, (record) -> {
-                int id = qFurniture.getAs(UGui.getIndexRec(tab1), eFurniture.id);
-                record.set(eFurnside1.furniture_id, id);
-            });
-
         } else if (tab4.getBorder() != null) {
             UGui.insertRecordCur(tab4, eFurnpar1.up, (record) -> {
-                int id = qFurnside1.getAs(UGui.getIndexRec(tab3), eFurnside1.id);
+                int id = qFurniture.getAs(UGui.getIndexRec(tab1), eFurnside1.id);
                 record.set(eFurnpar1.furnside_id, id);
             });
             DefCellEditorBtn defCellEditorBtn = (DefCellEditorBtn) tab4.getColumnModel().getColumn(0).getCellEditor();
@@ -1575,7 +1495,7 @@ public class Furniture extends javax.swing.JFrame {
     private void mousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_mousePressed
         JTable table = (JTable) evt.getSource();
         //UGui.setSelectionBackground(table, tab1, tab2a, tab2b, tab2c, tab3, tab4, tab5, tab6);
-        UGui.updateBorderAndSql(table, List.of(tab1, tab2a, tab2b, tab2c, tab3, tab4, tab5, tab6));
+        UGui.updateBorderAndSql(table, List.of(tab1, tab2a, tab2b, tab2c, tab4, tab5, tab6));
         btnClone.setEnabled(false);
         btnSet.setEnabled(false);
         if (table == tab1) {
@@ -1619,7 +1539,7 @@ public class Furniture extends javax.swing.JFrame {
         }
         int index = (table == null) ? -1 : UGui.getIndexRec(table);
         Integer furnitureId = (index == -1) ? null : ((DefTableModel) table.getModel()).getQuery().getAs(index, eFurndet.furniture_id2);
-        List.of(tab1, tab2a, tab2b, tab2c, tab3, tab4, tab5, tab6).forEach(tab -> ((DefTableModel) tab.getModel()).getQuery().execsql());
+        List.of(tab1, tab2a, tab2b, tab2c, tab4, tab5, tab6).forEach(tab -> ((DefTableModel) tab.getModel()).getQuery().execsql());
 
         loadingData();
 
@@ -1778,13 +1698,10 @@ public class Furniture extends javax.swing.JFrame {
                     clon.set(eFurniture.types, types);
                 });
                 if (result == JOptionPane.NO_OPTION) {
-                    //UGui.cloneSlave(qFurndet2a, tab3, eFurndet.up, dataDet2a, (clon) -> {
-                    //    clon.setNo(eFurndet.furniture_id1, masterClon.getInt(eFurniture.id));
-                    //    clon.setNo(eFurndet.furndet_id, clon.getInt(eFurndet.id));
+
+                    //UGui.cloneSlave(qFurnside1, tab3, eFurnside1.up, dataSide1, (clon) -> {
+                    //    clon.setNo(eFurnside1.furniture_id, masterClon.getInt(eFurniture.id));
                     //});
-                    UGui.cloneSlave(qFurnside1, tab3, eFurnside1.up, dataSide1, (clon) -> {
-                        clon.setNo(eFurnside1.furniture_id, masterClon.getInt(eFurniture.id));
-                    });
                 }
             } else if (tab2a.getBorder() != null) {
                 List<Record> dataDet2b = new ArrayList(qFurndet2b);
@@ -1845,8 +1762,8 @@ public class Furniture extends javax.swing.JFrame {
     private void tabMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tabMouseClicked
 
         if (evt.getButton() == MouseEvent.BUTTON3) {
-            JTable table = List.of(tab1, tab2a, tab2b, tab2c, tab3, tab4, tab5, tab6).stream().filter(it -> it == evt.getSource()).findFirst().get();
-            List.of(tab1, tab2a, tab2b, tab2c, tab3, tab4, tab5, tab6).forEach(tab -> tab.setBorder(null));
+            JTable table = List.of(tab1, tab2a, tab2b, tab2c, tab4, tab5, tab6).stream().filter(it -> it == evt.getSource()).findFirst().get();
+            List.of(tab1, tab2a, tab2b, tab2c, tab4, tab5, tab6).forEach(tab -> tab.setBorder(null));
             table.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 255, 255)));
             ppmCrud.show(table, evt.getX(), evt.getY());
 
@@ -1905,7 +1822,6 @@ public class Furniture extends javax.swing.JFrame {
     private javax.swing.JScrollPane scr2a;
     private javax.swing.JScrollPane scr2b;
     private javax.swing.JScrollPane scr2c;
-    private javax.swing.JScrollPane scr3;
     private javax.swing.JScrollPane scr4;
     private javax.swing.JScrollPane scr5;
     private javax.swing.JScrollPane scr6;
@@ -1914,7 +1830,6 @@ public class Furniture extends javax.swing.JFrame {
     private javax.swing.JTable tab2a;
     private javax.swing.JTable tab2b;
     private javax.swing.JTable tab2c;
-    private javax.swing.JTable tab3;
     private javax.swing.JTable tab4;
     private javax.swing.JTable tab5;
     private javax.swing.JTable tab6;
@@ -1932,7 +1847,7 @@ public class Furniture extends javax.swing.JFrame {
         south.add(filterTable, 0);
         filterTable.getTxt().grabFocus();
 
-        List.of(btnIns, btnDel).forEach(b -> b.addActionListener(l -> UGui.stopCellEditing(tab1, tab2a, tab2b, tab2c, tab3, tab4, tab5, tab6)));
+        List.of(btnIns, btnDel).forEach(b -> b.addActionListener(l -> UGui.stopCellEditing(tab1, tab2a, tab2b, tab2c, tab4, tab5, tab6)));
         DefaultTableColumnModel columnModel = (DefaultTableColumnModel) tab1.getColumnModel();
         for (int i = 1; i < 6; ++i) {
             columnModel.getColumn(i).setMinWidth(0);
@@ -1969,13 +1884,13 @@ public class Furniture extends javax.swing.JFrame {
                 }
             }
         });
-        tab3.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
-            public void valueChanged(ListSelectionEvent event) {
-                if (event.getValueIsAdjusting() == false) {
-                    selectionTab3(event);
-                }
-            }
-        });
+//        tab3.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
+//            public void valueChanged(ListSelectionEvent event) {
+//                if (event.getValueIsAdjusting() == false) {
+//                    selectionTab3(event);
+//                }
+//            }
+//        });
 
         if ("Nimbus".equals(eProp.lookandfeel.getProp())) {
             lab1.setPreferredSize(new java.awt.Dimension(200, 34));
