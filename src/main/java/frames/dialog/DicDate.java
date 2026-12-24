@@ -94,9 +94,9 @@ public class DicDate extends javax.swing.JDialog {
     public static void main(String[] args) throws IOException {
 
         String serverUrl = args.length > 0 ? args[0] : "https://www.google.co.in";
-        System.out.println(getServerHttpDate(serverUrl));
+        System.err.println(getServerHttpDate(serverUrl));
         Timestamp ts = new Timestamp(System.currentTimeMillis());
-        System.out.println(ts);
+        System.err.println(ts);
 
         //formatter = new SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss z", Locale.US)    Tue, 24 Jul 2018 13:25:37 GMT
         SimpleDateFormat sdf = new SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss z", Locale.US);
@@ -115,7 +115,7 @@ public class DicDate extends javax.swing.JDialog {
         System.err.println("date2 : " + sdf2.format(date2));
 
         if (date1.compareTo(date2) > 0) {
-            System.out.println("Date1 is after Date2");
+            System.err.println("Date1 is after Date2");
 
 //        List<String> cmd = new ArrayList<String>();
 //        cmd.add("hg rollback");

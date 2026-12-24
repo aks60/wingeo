@@ -31,7 +31,7 @@ public class Main {
                 try {
                     runRussifier();
                     if (System.getProperty("os.name").equals("Windows 10")) {
-                        System.setOut(new PrintStream(System.out, true, "UTF-8"));
+                        System.setOut(new PrintStream(System.err, true, "UTF-8"));
                     }
                     String lafname = eProp.lookandfeel.getProp();
                     UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());

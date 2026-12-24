@@ -1392,7 +1392,7 @@ public class Adm extends javax.swing.JFrame {
                 thread.join();
             }
         } catch (InterruptedException e) {
-            System.out.println("Error:Adm.windowClosed()");
+            System.err.println("Error:Adm.windowClosed()");
         }
     }//GEN-LAST:event_windowClosed
 

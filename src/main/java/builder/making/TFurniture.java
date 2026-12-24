@@ -320,13 +320,13 @@ public class TFurniture extends Cal5e {
         }
         return area5e.frames.getFirst();  //первая попавшаяся        
     }
-    
+
     public static String getDirectionFromCentroid(Geometry geom, Coordinate targetPoint) {
         Coordinate centroid = geom.getCentroid().getCoordinate();
-        
+
         // Угол вектора (centroid -> targetPoint) против часовой стрелки в радианах (-PI .. PI)
         double rad = Angle.angle(centroid, targetPoint);
-        
+
         double pi4 = Angle.PI_OVER_4;      // PI / 4 (45 градусов)
         double pi3_4 = 3 * Angle.PI_OVER_4; // 3 * PI / 4 (135 градусов)
 
@@ -341,7 +341,7 @@ public class TFurniture extends Cal5e {
         }
     }
 
-        public static void analyzeEdges(Polygon polygon) {
+    public static void analyzeEdges(Polygon polygon) {
         // 1. Вычисляем центроид (для невыпуклых полигонов можно рассмотреть getInteriorPoint())
         Point centroid = polygon.getCentroid();
         Coordinate center = centroid.getCoordinate();

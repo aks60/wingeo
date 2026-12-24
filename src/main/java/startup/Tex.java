@@ -1192,7 +1192,7 @@ private void mn94(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mn94
                 e.printStackTrace();
             }
         } else {
-            System.out.println("Операция открытия браузера не поддерживается на этой системе.");
+            System.err.println("Операция открытия браузера не поддерживается на этой системе.");
         }
     }//GEN-LAST:event_mnWebSite
 
