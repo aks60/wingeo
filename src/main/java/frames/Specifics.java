@@ -812,8 +812,6 @@ public class Specifics extends javax.swing.JFrame {
     }
 
     private void setText(JMenuItem comp, Object txt) {
-        //String str = (txt == null) ? "" : txt.toString();
-        //System.out.println(txt);
         comp.setText(txt.toString());
         ppmTab1.add(comp);
     }

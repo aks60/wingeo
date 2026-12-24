@@ -58,7 +58,7 @@ public class ElemCross extends ElemSimple {
         artiklRecAn = eArtikl.find(sysprofRec.getInt(eSysprof.artikl_id), true);
 
         //Сделано для коррекции ширины импостов
-        if (artiklRecAn.getDbl(eArtikl.id) == -3) {
+        if (artiklRecAn.getInt(eArtikl.id) == -3) {
             artiklRec.setNo(eArtikl.height, artiklRec.getDbl(eArtikl.height) + 16);
             artiklRecAn.setNo(eArtikl.height, artiklRec.getDbl(eArtikl.height) + 16);
         }
@@ -114,8 +114,8 @@ public class ElemCross extends ElemSimple {
     @Override
     public void setJoining() {
         try {
-            ElemJoining elemJoin1 = TJoining.findJoin(winc.listJoin, this.x1(), this.y1());
-            ElemJoining elemJoin2 = TJoining.findJoin(winc.listJoin, this.x2(), this.y2());
+            ElemJoin elemJoin1 = TJoining.findJoin(winc.listJoin, this.x1(), this.y1());
+            ElemJoin elemJoin2 = TJoining.findJoin(winc.listJoin, this.x2(), this.y2());
 
             if (this.type == Type.IMPOST) {
                 if (elemJoin1.type() == TypeJoin.TCON && elemJoin2.type() == TypeJoin.TCON) { //Т-на конус 

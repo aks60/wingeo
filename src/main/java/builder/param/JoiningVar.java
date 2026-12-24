@@ -9,7 +9,7 @@ import metadb.domain.eSystree;
 import java.util.List;
 import builder.Wincalc;
 import builder.model.AreaStvorka;
-import builder.model.ElemJoining;
+import builder.model.ElemJoin;
 import builder.model.ElemSimple;
 import builder.model.UGeo;
 import common.UCom;
@@ -34,7 +34,7 @@ public class JoiningVar extends Par5s {
     }
 
     //1000 - прилегающее соединение, 2000 - угловое на ус, 3000 - угловое (левое, правое), 4000 - Т образное соединение
-    public boolean filter(ElemJoining elemJoin, Record joinvarRec) {
+    public boolean filter(ElemJoin elemJoin, Record joinvarRec) {
 
         listenerList.clear();
         List<Record> paramList = eJoinpar1.filter(joinvarRec.getInt(eJoinvar.id));
@@ -50,7 +50,7 @@ public class JoiningVar extends Par5s {
         return true;
     }
 
-    public boolean check(ElemJoining elemJoin, Record rec, Record var) {
+    public boolean check(ElemJoin elemJoin, Record rec, Record var) {
 
         int grup = rec.getInt(GRUP);
         try {
@@ -403,7 +403,7 @@ public class JoiningVar extends Par5s {
         return true;
     }
 
-    public boolean check(ElemJoining elemJoin, Record rec) {
+    public boolean check(ElemJoin elemJoin, Record rec) {
         return check(elemJoin, rec, null);
     }
 }

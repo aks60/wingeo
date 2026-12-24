@@ -14,8 +14,9 @@ import builder.model.AreaArch;
 import builder.model.AreaDoor;
 import builder.model.AreaTrapeze;
 import builder.model.ElemBlinds;
-import builder.model.ElemJoining;
+import builder.model.ElemJoin;
 import builder.model.ElemMosquit;
+import builder.model.UGeo;
 import builder.model.UPar;
 import builder.script.GsonElem;
 import builder.script.GsonRoot;
@@ -82,7 +83,7 @@ public class Wincalc {
     public HashMap<Integer, Record> mapPardef = new HashMap<>(); //пар. по умолчанию + наложенные пар. клиента
     public ArrayList<AreaSimple> listArea = new ArrayList<AreaSimple>(); //список ареа.
     public ArrayList<ElemSimple> listElem = new ArrayList<ElemSimple>(); //список элем.
-    public ArrayList<ElemJoining> listJoin = new ArrayList<ElemJoining>(); //список соед.
+    public ArrayList<ElemJoin> listJoin = new ArrayList<ElemJoin>(); //список соед.
     public ArrayList<Com5t> listAll = new ArrayList<Com5t>(); //список всех компонентов (area + joiningElem)
     public ArrayList<TRecord> listSpec = new ArrayList<TRecord>(); //спецификация
     public ArrayList<TRecord> listKit = new ArrayList<TRecord>(); //комплектация
@@ -108,7 +109,10 @@ public class Wincalc {
             gson = new GsonBuilder().create().fromJson(script, GsonRoot.class);
             gson.setOwner(this);
             nuni = (gson.nuni == null) ? -3 : gson.nuni;
-
+            
+            //Сдвиг от нулевой координаты
+            UGeo.moveGson(gson);
+            
             //Главное окно
             if (Type.RECTANGL == gson.type) {
                 root = new AreaRectangl(this, gson);
@@ -122,7 +126,6 @@ public class Wincalc {
             } else if (Type.DOOR == gson.type) {
                 root = new AreaDoor(this, gson);
             }
-
             root.sysprofRec = eSysprof.find2(nuni, UseType.FRAME); //первая.запись коробки
             root.artiklRec = eArtikl.find(root.sysprofRec.getInt(eSysprof.artikl_id), false); //первый артикул из сист. профилей
             root.artiklRecAn = eArtikl.find(root.sysprofRec.getInt(eSysprof.artikl_id), true); //аналог
@@ -133,11 +136,11 @@ public class Wincalc {
             creator(root, gson); //элементы 
 
             connect.prepare(); //соединения
-            
+
             artikle(); //артикулы 
 
             location(); //координаты  
-            
+
             joining(); //соединения  
 
         } catch (JsonSyntaxException e) {
@@ -243,7 +246,7 @@ public class Wincalc {
     public void artikle() {
         try {
             listArea.forEach(e -> e.initArtikle());
-            listElem.forEach(e -> e.initArtikle());            
+            listElem.forEach(e -> e.initArtikle());
 
         } catch (JsonSyntaxException e) {
             System.err.println("Error: Wincalc.artikle()");
@@ -256,21 +259,21 @@ public class Wincalc {
             root.setLocation();
 
             //Исключая импосты в створке т.к. ств. ещё не создана 
-            listElem.stream().filter(el -> el instanceof ElemGlass == false 
-                    && el.owner instanceof AreaStvorka == false).toList().forEach(el -> el.setLocation());            
+            listElem.stream().filter(el -> el instanceof ElemGlass == false
+                    && el.owner instanceof AreaStvorka == false).toList().forEach(el -> el.setLocation());
 
             //Створки
             UCom.filter(listArea, Type.STVORKA).forEach(e -> ((AreaStvorka) e).initStvorka());
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.initArtikle());
-            UCom.filter(listArea, Type.STVORKA).forEach(e -> e.setLocation());    
+            UCom.filter(listArea, Type.STVORKA).forEach(e -> e.setLocation());
             UCom.filter(listElem, Type.STV_SIDE).forEach(e -> e.setLocation());
 
             //Импосты в створке
             listElem.stream().filter(el -> el.owner instanceof AreaStvorka).toList().forEach(el -> el.setLocation());
-            
+
             //Стеклопакеты 
             listElem.stream().filter(el -> el instanceof ElemGlass).toList().forEach(el -> el.setLocation());
-            
+
         } catch (Exception e) {
             System.err.println("Error: Wincalc.location() " + e);
             throw e;
@@ -279,19 +282,19 @@ public class Wincalc {
 
     //Соединения
     public void joining() {
-        try {     
+        try {
             listJoin.clear();
             connect.joiningL();
             connect.joiningT();
             connect.joiningF();
             listElem.forEach(el -> el.setJoining());
- 
+
         } catch (Exception e) {
             System.err.println("Error: Wincalc.joining() " + e);
             throw e;
-        }        
+        }
     }
-    
+
     //Спецификация и тарификация 
     public void specific(boolean norm_otx) {
         int projectID = Integer.valueOf(eProp.projectID.getProp());

@@ -111,8 +111,8 @@ public class DicDate extends javax.swing.JDialog {
             e.printStackTrace();
         }
 
-        System.out.println("date1 : " + sdf2.format(date1));
-        System.out.println("date2 : " + sdf2.format(date2));
+        System.err.println("date1 : " + sdf2.format(date1));
+        System.err.println("date2 : " + sdf2.format(date2));
 
         if (date1.compareTo(date2) > 0) {
             System.out.println("Date1 is after Date2");
@@ -124,11 +124,11 @@ public class DicDate extends javax.swing.JDialog {
 //        pb.directory(new File("C:\\Windows\\SysWOW64\\"));
 //        Process p = pb.start();
         } else if (date1.compareTo(date2) < 0) {
-            System.out.println("Date1 is before Date2");
+            System.err.println("Date1 is before Date2");
         } else if (date1.compareTo(date2) == 0) {
-            System.out.println("Date1 is equal to Date2");
+            System.err.println("Date1 is equal to Date2");
         } else {
-            System.out.println("How to get here?");
+            System.err.println("How to get here?");
         }
 
     }

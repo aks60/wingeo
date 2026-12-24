@@ -7,7 +7,7 @@ import metadb.domain.eJoinpar2;
 import java.util.HashMap;
 import java.util.List;
 import builder.Wincalc;
-import builder.model.ElemJoining;
+import builder.model.ElemJoin;
 import builder.model.ElemSimple;
 import common.UCom;
 import metadb.enums.Type;
@@ -20,7 +20,7 @@ public class JoiningDet extends Par5s {
         super(winc);
     }
 
-    public boolean filter(HashMap<Integer, String> mapParam, ElemJoining elemJoin, Record joindetRec) {
+    public boolean filter(HashMap<Integer, String> mapParam, ElemJoin elemJoin, Record joindetRec) {
 
         List<Record> paramList = eJoinpar2.filter(joindetRec.getInt(eJoindet.id));
         if (filterParamDef(paramList) == false) {
@@ -35,7 +35,7 @@ public class JoiningDet extends Par5s {
         return true;
     }
 
-    public boolean check(HashMap<Integer, String> mapParam, ElemJoining elemJoin, Record rec) {
+    public boolean check(HashMap<Integer, String> mapParam, ElemJoin elemJoin, Record rec) {
 
         int grup = rec.getInt(GRUP);
         try {
@@ -65,7 +65,7 @@ public class JoiningDet extends Par5s {
                         return false;
                     }
                     break;
-                case 11005:  //Контейнер типа 
+                case 11005:  //2005	Контейнер имеет тип Артикула1/Артикула2
                 case 12005:  //Контейнер типа 
                     if (UPar.is_1005x6_2005x6_3005_4005_11005_12005_31050_33071_34071(rec.getStr(TEXT), elemJoin.elem1) == false) {
                         return false;

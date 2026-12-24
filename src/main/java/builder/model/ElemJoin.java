@@ -14,7 +14,7 @@ import static org.locationtech.jts.algorithm.Angle.angle;
 import static org.locationtech.jts.algorithm.Angle.diff;
 import org.locationtech.jts.geom.Coordinate;
 
-public class ElemJoining {
+public class ElemJoin {
 
     public Record joiningRec = eJoining.up.newRecord(Query.SEL); //для рассчёта тарификации
     public Record joinvarRec = eJoinvar.up.newRecord(Query.SEL); //для рассчёта тарификации    
@@ -25,7 +25,7 @@ public class ElemJoining {
     public ElemSimple elem1 = null;  //элемент соединения 1
     public ElemSimple elem2 = null;  //элемент соединения 2
 
-    public ElemJoining(ElemSimple elem1, ElemSimple elem2) {
+    public ElemJoin(ElemSimple elem1, ElemSimple elem2) {
         this.elem1 = elem1;
         this.elem2 = elem2;
         if (this.type != TypeJoin.FLAT) {
@@ -42,12 +42,12 @@ public class ElemJoining {
 //        this.reflect = reflect;
 //    }
 
-    public ElemJoining(TypeJoin type, ElemSimple elem1, ElemSimple elem2) {
+    public ElemJoin(TypeJoin type, ElemSimple elem1, ElemSimple elem2) {
         this(elem1, elem2);
         this.type = type; //угол варианта вычисл. динамически см. type();         
     }
 
-    public ElemJoining(TypeJoin type, ElemSimple elem1, ElemSimple elem2, double x, double y) {
+    public ElemJoin(TypeJoin type, ElemSimple elem1, ElemSimple elem2, double x, double y) {
         this.elem1 = elem1;
         this.elem2 = elem2;
         this.type = type; //угол варианта вычисл. динамически см. type();

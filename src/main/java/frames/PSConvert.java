@@ -122,15 +122,15 @@ public class PSConvert {
             }
 
             //Удаляем триггеры, таблицы, генераторы
-            println(Color.GREEN, "Удаление триггеров, таблиц, генераторов");
+            println(Color.MAGENTA, "Удаление триггеров, таблиц, генераторов");
             executeSql("delete from rdb$triggers where rdb$trigger_source is not null and ((rdb$system_flag = 0) or (rdb$system_flag is null))");
             List.of(App.db).forEach(s -> executeSql("DROP TABLE " + s.tname() + ";"));
             executeSql("delete from rdb$generators where rdb$system_flag = 0");
 
-            println(Color.GREEN, "Перенос данных");
+            println(Color.MAGENTA, "Перенос данных");
             //Цикл по доменам приложения
             for (Field fieldUp : App.db) {
-                println(Color.GREEN, " *** Секция " + fieldUp.tname() + " ***");
+                println(Color.MAGENTA, " *** Секция " + fieldUp.tname() + " ***");
 
                 //Поля не вошедшие в eEnum.values()
                 HashMap<String, String[]> hmDeltaCol = deltaColumn(mdb1, fieldUp);//в последствии будут использоваться для sql update
@@ -183,12 +183,12 @@ public class PSConvert {
                 executeSql("ALTER TABLE " + fieldUp.tname() + " ADD CONSTRAINT PK_" + fieldUp.tname() + " PRIMARY KEY (ID);");
             }
 
-            println(Color.GREEN, "Добавление комментариев к полям");
+            println(Color.MAGENTA, "Добавление комментариев к полям");
             for (Field field : App.db) {
                 executeSql("COMMENT ON TABLE " + field.tname() + " IS '" + field.meta().descr() + "'"); //DDL описание таблиц
             }
 
-            println(Color.GREEN, "Секция создания ролей");
+            println(Color.MAGENTA, "Секция создания ролей");
             Set<String> set = new HashSet<String>();
             ResultSet rs = st2.executeQuery("select a.rdb$role_name from rdb$roles a where a.rdb$role_name != 'RDB$ADMIN'");
             while (rs.next()) {
@@ -220,7 +220,7 @@ public class PSConvert {
             metaPart(cn2, st2);
             loadModels();
 
-            println(Color.GREEN, "Удаление лищних столбцов");
+            println(Color.MAGENTA, "Удаление лищних столбцов");
             for (Field fieldUp : App.db) {
                 HashMap<String, String[]> hmDeltaCol = deltaColumn(mdb1, fieldUp);
                 for (Map.Entry<String, String[]> entry : hmDeltaCol.entrySet()) {
@@ -387,7 +387,7 @@ public class PSConvert {
     //Секция удаления потеренных ссылок (фантомов)
     public static void deletePart(Connection cn2, Statement st2) {
         try {
-            println(Color.GREEN, "Секция удаления потеренных ссылок (фантомов) и удаления записей в зависимых таблицах");
+            println(Color.MAGENTA, "Секция удаления потеренных ссылок (фантомов) и удаления записей в зависимых таблицах");
             executeSql("delete from params where pnumb > 0");  //group > 0  
             deleteSql(eParmap.up, "psss", eColor.up, "cnumb"); //color_id1 
             deleteSql(eArtdet.up, "anumb", eArtikl.up, "code");//artikl_id
@@ -401,7 +401,7 @@ public class PSConvert {
             deleteSql(eElempar1.up, "psss", eElement.up, "vnumb");//element_id   
             deleteSql(eElempar2.up, "psss", eElemdet.up, "aunic");//elemdet_id
             //Включить в продакшине!!!  deleteSql(eJoining.up, "anum1", eArtikl.up, "code");//artikl_id1
-            //Включить в продакшине!!!  deleteSql(eJoining.up, "anum2", eArtikl.up, "code");//artikl_id2
+            //Включить в продакшине!!!  deleteSql(eJoining.up, "anum2", eArtikl.up, "code");//artikl_id2            
             deleteSql(eJoinvar.up, "cconn", eJoining.up, "cconn");//joining_id
             deleteSql(eJoindet.up, "cunic", eJoinvar.up, "cunic");//joinvar_id
             executeSql("delete from joindet where not exists (select id from color a where a.cnumb = joindet.color_fk) and joindet.color_fk > 0 and joindet.color_fk != 100000"); //color_fk  
@@ -441,7 +441,7 @@ public class PSConvert {
     //Секция коррекции внешних ключей
     public static void updatePart(Connection cn2, Statement st2) {
         try {
-            println(Color.GREEN, "Секция коррекции внешних ключей");
+            println(Color.MAGENTA, "Секция коррекции внешних ключей");
             loadGroups("Функция loadGroups()");
             executeSql("3", "update " + eSetting.up.tname() + " set val = 'ps3' where id = 2");
             executeSql("insert into groups (grup, name) select distinct " + TypeGrup.SERI_ELEM.id + ", aseri from artikl");
@@ -494,6 +494,7 @@ public class PSConvert {
             updateSql(eJoinvar.up, eJoinvar.joining_id, "cconn", eJoining.up, "cconn");
             updateSql(eJoindet.up, eJoindet.joinvar_id, "cunic", eJoinvar.up, "cunic");
             updateSql(eJoindet.up, eJoindet.artikl_id, "anumb", eArtikl.up, "code");
+            executeSql("update joining set is_main = is_main / 256");
             executeSql("update joining set groups_id = (select id from groups a where grup = 13 and a.name = joining.cpref)");
             executeSql("update joinvar set types = types * 10 + cnext");
             executeSql("update joindet set color_fk = (select id from color a where a.cnumb = joindet.color_fk) where joindet.color_fk > 0 and joindet.color_fk != 100000");
@@ -579,7 +580,7 @@ public class PSConvert {
     //Секция ссылочной целостности
     public static void metaPart(Connection cn2, Statement st2) {
         try {
-            println(Color.GREEN, "Секция создания внешних ключей");
+            println(Color.MAGENTA, "Секция создания внешних ключей и уникальных индексов");
             alterTable("color", "fk_color1", "groups_id", "groups");
             alterTable("alter table color add constraint unq1_color unique (code, groups_id)");
             alterTable("alter table color add constraint unq2_color unique (name, groups_id)");
@@ -606,6 +607,7 @@ public class PSConvert {
             alterTable("elempar2", "fk_elempar2", "elemdet_id", "elemdet");
             alterTable("joining", "fk_joining1", "artikl_id1", "artikl");
             alterTable("joining", "fk_joining2", "artikl_id2", "artikl");
+            executeSql("delete from joining a where not exists (select * from artikl b where a.artikl_id1 = b.id) or not exists (select * from artikl b where a.artikl_id2 = b.id)");
             alterTable("joinvar", "fk_joinvar1", "joining_id", "joining");
             alterTable("joindet", "fk_joindet1", "joinvar_id", "joinvar");
             alterTable("joindet", "fk_joindet2", "artikl_id", "artikl");
@@ -704,6 +706,10 @@ public class PSConvert {
             executeSql("create or alter trigger project_bd for project active before delete position 0 as begin "
                     + "delete from prjkit a where a.project_id = old.id; "
                     + "delete from prjprod a where a.project_id = old.id; end");
+            executeSql("create or alter trigger joining_biu for joining active before insert or update position 1 "
+                    + "as begin if (inserting or (new.artikl_id1 is distinct from old.artikl_id1) or (new.artikl_id2 is "
+                    + "distinct from old.artikl_id2)) then begin if (exists(select 1 from joining where (artikl_id1 || '-' "
+                    + "|| artikl_id2) = (new.artikl_id1 || '-' || new.artikl_id2))) then begin exception ex_duplicate_concat; end end end");
 
         } catch (Exception e) {
             println(Color.RED, "Error: metaPart().  " + e);
@@ -713,7 +719,7 @@ public class PSConvert {
     //Секция загрузки тестовых моделей"
     public static void loadModels() {
         try {
-            println(Color.GREEN, "Секция загрузки тестовых моделей");
+            println(Color.MAGENTA, "Секция загрузки тестовых моделей");
             cn2.commit();
             int index = 0;
             List<Integer> prjList = GsonScript.modelList("min");
@@ -937,7 +943,7 @@ public class PSConvert {
             st2.execute(str);
             cn2.commit();
         } catch (SQLException e) {
-            println(Color.BLUE, "НЕУДАЧА-SQL: executeSql(). " + str);
+            println(Color.BLUE, "НЕУДАЧА-SQL: executeSql(). <" + str + ">  " + e);
         }
     }
 
@@ -947,7 +953,7 @@ public class PSConvert {
             st2.execute(str);
             cn2.commit();
         } catch (SQLException e) {
-            println(Color.BLUE, "НЕУДАЧА-SQL: checkUniqueKeyColor(). Связь не установлена");
+            println(Color.BLUE, "НЕУДАЧА-SQL: executeSql(). <" + str + ">  " + e);
         }
     }
 
@@ -973,13 +979,13 @@ public class PSConvert {
             if (que != null) {
                 que.add(new Object[]{obj[0], obj[1]});
             } else {
-                System.out.println(UGui.consoleColor(obj[0]) + obj[1].toString() + "\u001B[0m");
+                System.err.println(UGui.consoleColor(obj[0]) + obj[1].toString() + "\u001B[0m");
             }
         } else {
             if (que != null) {
                 que.add(new Object[]{obj[0], obj[1], obj[2], obj[3]});
             } else {
-                System.out.println(UGui.consoleColor(obj[0]) + obj[1].toString() + UGui.consoleColor(obj[2]) + obj[3].toString() + "\u001B[0m");
+                System.err.println(UGui.consoleColor(obj[0]) + obj[1].toString() + UGui.consoleColor(obj[2]) + obj[3].toString() + "\u001B[0m");
             }
         }
     }

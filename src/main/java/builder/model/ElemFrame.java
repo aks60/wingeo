@@ -21,6 +21,7 @@ import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
 import dataset.Record;
 import metadb.enums.TypeJoin;
+import metadb.enums.UseType;
 import org.locationtech.jts.algorithm.Intersection;
 import startup.Test;
 
@@ -50,12 +51,21 @@ public class ElemFrame extends ElemSimple {
             colorID1 = (UPar.isFinite(gson.param, PKjson.colorID1)) ? gson.param.get(PKjson.colorID1).getAsInt() : owner.colorID1;
             colorID2 = (UPar.isFinite(gson.param, PKjson.colorID2)) ? gson.param.get(PKjson.colorID2).getAsInt() : owner.colorID2;
             colorID3 = (UPar.isFinite(gson.param, PKjson.colorID3)) ? gson.param.get(PKjson.colorID3).getAsInt() : owner.colorID3;
+            UseType useType = (this.owner instanceof AreaStvorka) ? UseType.STVORKA : UseType.FRAME;
 
-            if (UPar.isFinite(gson.param, PKjson.sysprofID)) { //профили через параметр
+            //Профили через параметр
+            if (UPar.isFinite(gson.param, PKjson.sysprofID)) {
                 sysprofRec = eSysprof.find3(gson.param.get(PKjson.sysprofID).getAsInt());
+                artiklRec = eArtikl.find(sysprofRec.getInt(eSysprof.artikl_id), false); //артикул
+                artiklRecAn = eArtikl.find(sysprofRec.getInt(eSysprof.artikl_id), true); //аналог                 
 
-            } else if (owner.sysprofRec != null) { //профили через параметр рамы, створки
+                //Профили через параметр рамы или створки
+            } else if (owner.sysprofRec.getInt(eSysprof.id) != eSysprof.find2(winc.nuni, useType).getInt(eSysprof.id)) {
                 sysprofRec = owner.sysprofRec;
+                artiklRec = owner.artiklRec;
+                artiklRecAn = owner.artiklRec;
+
+                //Подбор по стороне использ.
             } else {
                 if (Layout.BOT.equals(layout())) {
                     sysprofRec = eSysprof.find5(winc.nuni, type.id2, UseSide.BOT, UseSide.HORIZ);
@@ -68,10 +78,9 @@ public class ElemFrame extends ElemSimple {
                 } else {
                     sysprofRec = eSysprof.find5(winc.nuni, type.id2, UseSide.ANY, UseSide.ANY);
                 }
+                artiklRec = eArtikl.find(sysprofRec.getInt(eSysprof.artikl_id), false); //артикул
+                artiklRecAn = eArtikl.find(sysprofRec.getInt(eSysprof.artikl_id), true); //аналог                 
             }
-
-            artiklRec = eArtikl.find(sysprofRec.getInt(eSysprof.artikl_id), false); //артикул
-            artiklRecAn = eArtikl.find(sysprofRec.getInt(eSysprof.artikl_id), true); //аналог 
 
         } catch (Exception e) {
             System.err.println("Error: ElemFrame.initArtikle() " + e);
@@ -117,8 +126,8 @@ public class ElemFrame extends ElemSimple {
                 for (int i = 0; i < cooSh.length - 1; i++) {
                     if (cooSh[i].z == this.id) {
 
-                        ElemJoining elemJoin1 = TJoining.findJoin(winc.listJoin, cooSh[i].x, cooSh[i].y);
-                        ElemJoining elemJoin2 = TJoining.findJoin(winc.listJoin, cooSh[i + 1].x, cooSh[i + 1].y);
+                        ElemJoin elemJoin1 = TJoining.findJoin(winc.listJoin, cooSh[i].x, cooSh[i].y);
+                        ElemJoin elemJoin2 = TJoining.findJoin(winc.listJoin, cooSh[i + 1].x, cooSh[i + 1].y);
 
                         //L - соединение
                         if (elemJoin1.type() != TypeJoin.ANGL || elemJoin2.type() != TypeJoin.ANGL) {
@@ -173,15 +182,9 @@ public class ElemFrame extends ElemSimple {
             Record syssizRec2 = eSyssize.find(artiklRec2);
             double prip1 = (syssizRec1.getDbl(eSyssize.prip) == 0) ? 0 : syssizRec1.getDbl(eSyssize.prip);
             double prip2 = (syssizRec2.getDbl(eSyssize.prip) == 0) ? 0 : syssizRec2.getDbl(eSyssize.prip);
-//            Envelope env = this.area.getEnvelopeInternal();
-//            Object o1 = env.getWidth();
-//            Object o2 = env.getHeight();
             spcRec.width = (winc.syssizRec == null) ? length() : length() + prip1 + prip2;
             spcRec.height = artiklRec.getDbl(eArtikl.height);
 
-            //ElemJoin elemJoin = winc.listJoin.stream().filter(join -> join.type() == TypeJoin.ANG1 && join.elem1);
-            //Object param = Par5s.joiningFind(rascRec.getInt(eArtikl.id), owner.artiklRec.getInt(eArtikl.id), 40, "4044");
-            //double paramDw = (param != null && param instanceof Double) ? Double.parseDouble(param.toString()) : 0.0;
             //Test.init(this.area);
         } catch (Exception e) {
             System.err.println("Error: ElemFrame.setSpecific() " + e);

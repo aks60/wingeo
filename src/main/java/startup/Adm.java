@@ -717,8 +717,9 @@ public class Adm extends javax.swing.JFrame {
         lab2.setText("База источник");
         lab2.setAlignmentX(0.5F);
         lab2.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
+        lab2.setMaximumSize(new java.awt.Dimension(100, 18));
         lab2.setMinimumSize(new java.awt.Dimension(100, 18));
-        lab2.setPreferredSize(new java.awt.Dimension(84, 19));
+        lab2.setPreferredSize(new java.awt.Dimension(100, 19));
 
         lab3.setFont(frames.UGui.getFont(0,0));
         lab3.setText("Пользователь");
@@ -732,7 +733,8 @@ public class Adm extends javax.swing.JFrame {
         lab4.setText("Пароль");
         lab4.setAlignmentX(0.5F);
         lab4.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
-        lab4.setPreferredSize(new java.awt.Dimension(46, 19));
+        lab4.setMaximumSize(new java.awt.Dimension(80, 18));
+        lab4.setPreferredSize(new java.awt.Dimension(60, 19));
 
         edServer.setFont(frames.UGui.getFont(0,0));
         edServer.setText("localhost");
@@ -761,9 +763,9 @@ public class Adm extends javax.swing.JFrame {
         lab5.setText("Порт");
         lab5.setAlignmentX(0.5F);
         lab5.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
-        lab5.setMaximumSize(new java.awt.Dimension(40, 18));
+        lab5.setMaximumSize(new java.awt.Dimension(80, 18));
         lab5.setMinimumSize(new java.awt.Dimension(40, 18));
-        lab5.setPreferredSize(new java.awt.Dimension(46, 19));
+        lab5.setPreferredSize(new java.awt.Dimension(60, 19));
 
         edPort.setFont(frames.UGui.getFont(0,0));
         edPort.setText("3050");
@@ -789,7 +791,8 @@ public class Adm extends javax.swing.JFrame {
         lab6.setText("База приемник");
         lab6.setAlignmentX(0.5F);
         lab6.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
-        lab6.setPreferredSize(new java.awt.Dimension(84, 19));
+        lab6.setMaximumSize(new java.awt.Dimension(100, 18));
+        lab6.setPreferredSize(new java.awt.Dimension(100, 19));
 
         btn10.setText("...");
         btn10.setToolTipText(bundle.getString("Печать")); // NOI18N
@@ -853,7 +856,7 @@ public class Adm extends javax.swing.JFrame {
                         .addGap(18, 18, 18)
                         .addComponent(lab2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(edPath, javax.swing.GroupLayout.DEFAULT_SIZE, 446, Short.MAX_VALUE)
+                        .addComponent(edPath, javax.swing.GroupLayout.DEFAULT_SIZE, 418, Short.MAX_VALUE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btn10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pan6Layout.createSequentialGroup()
@@ -863,7 +866,7 @@ public class Adm extends javax.swing.JFrame {
                         .addGap(18, 18, 18)
                         .addComponent(lab6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(labPath2, javax.swing.GroupLayout.DEFAULT_SIZE, 310, Short.MAX_VALUE)
+                        .addComponent(labPath2, javax.swing.GroupLayout.DEFAULT_SIZE, 284, Short.MAX_VALUE)
                         .addGap(18, 18, 18)
                         .addComponent(btnTest, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)

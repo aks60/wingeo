@@ -22,9 +22,12 @@ import metadb.enums.Type;
 import java.util.ArrayList;
 import java.util.HashMap;
 import static java.util.stream.Collectors.toList;
-import javax.swing.JOptionPane;
-import org.locationtech.jts.geom.Envelope;
-import startup.App;
+import org.locationtech.jts.algorithm.Angle;
+import org.locationtech.jts.geom.Coordinate;
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.LineSegment;
+import org.locationtech.jts.geom.Point;
+import org.locationtech.jts.geom.Polygon;
 
 /**
  * Фурнитура
@@ -44,8 +47,7 @@ public class TFurniture extends Cal5e {
     }
 
     /**
-     * 0-полный расчёт.
-     * 1-короткий расчёт
+     * 0-полный расчёт. 1-короткий расчёт
      */
     public void variant() {
         ArrayList<AreaSimple> stvorkaList = UCom.filter(winc.listArea, Type.STVORKA);
@@ -58,12 +60,10 @@ public class TFurniture extends Cal5e {
                 for (AreaSimple areaSimple : stvorkaList) {
                     AreaStvorka areaStv = (AreaStvorka) areaSimple;
 
-                    if (areaStv.sysfurnRec == null) {  //то первая по умолч.
-                        areaStv.sysfurnRec = sysfurnList.get(0); //значение по умолчанию, первая SYSFURN в списке системы
-                    }
-                    Record furnitureRec = eFurniture.find(areaStv.sysfurnRec.getInt(eSysfurn.furniture_id));
+                    if (areaStv.sysfurnRec != null) {
+                        Record furnitureRec = eFurniture.find(areaStv.sysfurnRec.getInt(eSysfurn.furniture_id));
 
-                    //Проверка с предупреждением на max высоту, ширину, периметр
+                        //Проверка с предупреждением на max высоту, ширину, периметр
 //                    Envelope env = areaStv.area.getEnvelopeInternal();
 //                    double stv_width = env.getWidth();
 //                    double stv_height = env.getHeight();
@@ -76,12 +76,13 @@ public class TFurniture extends Cal5e {
 //                            return;
 //                        }
 //                    }
-                    //Основная фурнитура
-                    TFurniture.this.variant(areaStv, furnitureRec, 1);
+                        //Основная фурнитура
+                        variant(areaStv, furnitureRec, 1);
+                    }
                 }
             }
         } catch (Exception e) {
-            System.err.println("Error: Furniture.furn() " + e);
+            System.err.println("Error: Furniture.variant() " + e);
         }
     }
 
@@ -223,7 +224,7 @@ public class TFurniture extends Cal5e {
             return true;
 
         } catch (Exception e) {
-            System.err.println("Error: Furniture.detail() " + e);
+            System.err.println("Error: Furniture.details() " + e);
             return false;
         }
     }
@@ -319,5 +320,68 @@ public class TFurniture extends Cal5e {
             }
         }
         return area5e.frames.getFirst();  //первая попавшаяся        
+    }
+    
+    public static String getDirectionFromCentroid(Geometry geom, Coordinate targetPoint) {
+        Coordinate centroid = geom.getCentroid().getCoordinate();
+        
+        // Угол вектора (centroid -> targetPoint) против часовой стрелки в радианах (-PI .. PI)
+        double rad = Angle.angle(centroid, targetPoint);
+        
+        double pi4 = Angle.PI_OVER_4;      // PI / 4 (45 градусов)
+        double pi3_4 = 3 * Angle.PI_OVER_4; // 3 * PI / 4 (135 градусов)
+
+        if (rad >= -pi4 && rad < pi4) {
+            return "ПРАВЫЙ";
+        } else if (rad >= pi4 && rad < pi3_4) {
+            return "ВЕРХНИЙ";
+        } else if (rad >= -pi3_4 && rad < -pi4) {
+            return "НИЖНИЙ";
+        } else {
+            return "ЛЕВЫЙ";
+        }
+    }
+
+        public static void analyzeEdges(Polygon polygon) {
+        // 1. Вычисляем центроид (для невыпуклых полигонов можно рассмотреть getInteriorPoint())
+        Point centroid = polygon.getCentroid();
+        Coordinate center = centroid.getCoordinate();
+
+        // 2. Берем координаты внешнего контура
+        Coordinate[] coords = polygon.getExteriorRing().getCoordinates();
+
+        // Проходим по всем сегментам (последняя точка равна первой, поэтому length - 1)
+        for (int i = 0; i < coords.length - 1; i++) {
+            Coordinate p1 = coords[i];
+            Coordinate p2 = coords[i + 1];
+
+            // 3. Находим середину текущего ребра (грани)
+            LineSegment segment = new LineSegment(p1, p2);
+            Coordinate midPoint = segment.midPoint();
+
+            // 4. Вычисляем угол от центроида к середине ребра.
+            // Angle.angle возвращает значение в радианах от -PI до PI:
+            // 0 = вправо (восток), PI/2 = вверх (север), ±PI = влево (запад), -PI/2 = вниз (юг)
+            double angleRad = Angle.angle(center, midPoint);
+            double angleDeg = Math.toDegrees(angleRad);
+
+            String side = getSideByAngle(angleDeg);
+
+            System.out.printf("Грань %d [%s -> %s]: Угол = %.1f°, Сторона = %s%n",
+                    i, p1, p2, angleDeg, side);
+        }
+    }
+
+    private static String getSideByAngle(double deg) {
+        // Разбиваем круг на 4 сектора по 90 градусов
+        if (deg >= -45 && deg < 45) {
+            return "IGHT";
+        } else if (deg >= 45 && deg < 135) {
+            return "TOP";
+        } else if (deg >= -135 && deg < -45) {
+            return "BOTTOM";
+        } else {
+            return "LEFT"; // от 135 до 180 и от -180 до -135
+        }
     }
 }

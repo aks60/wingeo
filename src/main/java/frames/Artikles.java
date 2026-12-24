@@ -534,11 +534,6 @@ public class Artikles extends javax.swing.JFrame {
         btnTest = new javax.swing.JButton();
         btnClone = new javax.swing.JButton();
         btnChoice = new javax.swing.JButton();
-        south = new javax.swing.JPanel();
-        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(4, 0), new java.awt.Dimension(4, 32767));
-        lab1 = new javax.swing.JLabel();
-        filler2 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(4, 0), new java.awt.Dimension(4, 32767));
-        lab2 = new javax.swing.JLabel();
         centr = new javax.swing.JSplitPane();
         pan9 = new javax.swing.JPanel();
         pan4 = new javax.swing.JPanel();
@@ -738,6 +733,11 @@ public class Artikles extends javax.swing.JFrame {
         pan10 = new javax.swing.JPanel();
         lab11 = new javax.swing.JLabel();
         lab12 = new javax.swing.JLabel();
+        south = new javax.swing.JPanel();
+        filler1 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(4, 0), new java.awt.Dimension(4, 32767));
+        lab1 = new javax.swing.JLabel();
+        filler2 = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(4, 0), new java.awt.Dimension(4, 32767));
+        lab2 = new javax.swing.JLabel();
 
         mInsert.setFont(frames.UGui.getFont(1,0));
         mInsert.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img24/c033.gif"))); // NOI18N
@@ -1042,38 +1042,6 @@ public class Artikles extends javax.swing.JFrame {
         );
 
         getContentPane().add(north, java.awt.BorderLayout.NORTH);
-
-        south.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
-        south.setMaximumSize(new java.awt.Dimension(2902, 20));
-        south.setMinimumSize(new java.awt.Dimension(100, 20));
-        south.setPreferredSize(new java.awt.Dimension(900, 22));
-        south.setLayout(new javax.swing.BoxLayout(south, javax.swing.BoxLayout.LINE_AXIS));
-
-        filler1.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
-        south.add(filler1);
-
-        lab1.setFont(frames.UGui.getFont(0,0));
-        lab1.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        lab1.setText("___");
-        lab1.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
-        lab1.setMaximumSize(new java.awt.Dimension(120, 14));
-        lab1.setPreferredSize(new java.awt.Dimension(120, 14));
-        lab1.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
-        south.add(lab1);
-
-        filler2.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
-        south.add(filler2);
-
-        lab2.setFont(frames.UGui.getFont(0,0));
-        lab2.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        lab2.setText("___");
-        lab2.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
-        lab2.setMaximumSize(new java.awt.Dimension(80, 14));
-        lab2.setPreferredSize(new java.awt.Dimension(80, 14));
-        lab2.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
-        south.add(lab2);
-
-        getContentPane().add(south, java.awt.BorderLayout.SOUTH);
 
         centr.setDividerLocation(400);
         centr.setDividerSize(2);
@@ -2398,6 +2366,36 @@ public class Artikles extends javax.swing.JFrame {
         centr.setBottomComponent(pan3);
 
         getContentPane().add(centr, java.awt.BorderLayout.CENTER);
+
+        south.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
+        south.setMaximumSize(new java.awt.Dimension(2902, 20));
+        south.setMinimumSize(new java.awt.Dimension(100, 20));
+        south.setPreferredSize(new java.awt.Dimension(900, 22));
+        south.setLayout(new javax.swing.BoxLayout(south, javax.swing.BoxLayout.LINE_AXIS));
+
+        filler1.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
+        south.add(filler1);
+
+        lab1.setFont(frames.UGui.getFont(0,0));
+        lab1.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        lab1.setText("___");
+        lab1.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
+        lab1.setMaximumSize(new java.awt.Dimension(160, 14));
+        lab1.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        south.add(lab1);
+
+        filler2.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
+        south.add(filler2);
+
+        lab2.setFont(frames.UGui.getFont(0,0));
+        lab2.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        lab2.setText("___");
+        lab2.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
+        lab2.setMaximumSize(new java.awt.Dimension(180, 14));
+        lab2.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        south.add(lab2);
+
+        getContentPane().add(south, java.awt.BorderLayout.SOUTH);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents

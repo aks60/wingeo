@@ -83,7 +83,7 @@ public class TableFieldFilter extends javax.swing.JPanel {
                 if (table.getValueAt(i, column) != null) {
                     set1.add(String.valueOf(table.getValueAt(i, column)).substring(0, 1));
                     String val = String.valueOf(table.getValueAt(i, column));
-                    
+
                     if (val.length() > 1) {
                         set2.add(val.substring(0, 2));
                     }
@@ -124,8 +124,9 @@ public class TableFieldFilter extends javax.swing.JPanel {
         btn3 = new javax.swing.JButton();
         checkFilter = new javax.swing.JCheckBox();
 
-        setMaximumSize(new java.awt.Dimension(420, 19));
-        setPreferredSize(new java.awt.Dimension(420, 19));
+        setMaximumSize(new java.awt.Dimension(380, 19));
+        setPreferredSize(new java.awt.Dimension(380, 19));
+        setRequestFocusEnabled(false);
 
         btn1.setBackground(new java.awt.Color(204, 204, 204));
         btn1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img24/c054.gif"))); // NOI18N
@@ -144,15 +145,15 @@ public class TableFieldFilter extends javax.swing.JPanel {
         labFilter.setFont(frames.UGui.getFont(0,0));
         labFilter.setText("Поле не выбрано");
         labFilter.setMaximumSize(new java.awt.Dimension(120, 18));
-        labFilter.setMinimumSize(new java.awt.Dimension(120, 18));
-        labFilter.setPreferredSize(new java.awt.Dimension(120, 18));
+        labFilter.setMinimumSize(new java.awt.Dimension(100, 18));
+        labFilter.setPreferredSize(new java.awt.Dimension(100, 18));
 
         txtFilter.setFont(frames.UGui.getFont(0,0));
-        txtFilter.setBorder(null);
-        txtFilter.setMaximumSize(new java.awt.Dimension(100, 19));
-        txtFilter.setMinimumSize(new java.awt.Dimension(100, 19));
+        txtFilter.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
+        txtFilter.setMaximumSize(new java.awt.Dimension(60, 19));
+        txtFilter.setMinimumSize(new java.awt.Dimension(60, 19));
         txtFilter.setName(""); // NOI18N
-        txtFilter.setPreferredSize(new java.awt.Dimension(100, 19));
+        txtFilter.setPreferredSize(new java.awt.Dimension(60, 19));
         txtFilter.addCaretListener(new javax.swing.event.CaretListener() {
             public void caretUpdate(javax.swing.event.CaretEvent evt) {
                 txtCaretUpdate(evt);
@@ -167,7 +168,7 @@ public class TableFieldFilter extends javax.swing.JPanel {
         btn2.setBackground(new java.awt.Color(204, 204, 204));
         btn2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b041.gif"))); // NOI18N
         btn2.setToolTipText(bundle.getString("Вставить из буфера обмена / Удалить")); // NOI18N
-        btn2.setBorder(null);
+        btn2.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
         btn2.setMaximumSize(new java.awt.Dimension(30, 18));
         btn2.setMinimumSize(new java.awt.Dimension(30, 18));
         btn2.setPreferredSize(new java.awt.Dimension(30, 18));
@@ -180,7 +181,7 @@ public class TableFieldFilter extends javax.swing.JPanel {
         btn3.setBackground(new java.awt.Color(204, 204, 204));
         btn3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b010.gif"))); // NOI18N
         btn3.setToolTipText(bundle.getString("Поиск")); // NOI18N
-        btn3.setBorder(null);
+        btn3.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
         btn3.setMaximumSize(new java.awt.Dimension(30, 18));
         btn3.setMinimumSize(new java.awt.Dimension(30, 18));
         btn3.setPreferredSize(new java.awt.Dimension(30, 18));
@@ -192,9 +193,9 @@ public class TableFieldFilter extends javax.swing.JPanel {
 
         checkFilter.setFont(frames.UGui.getFont(0,0));
         checkFilter.setText("в конце строки");
-        checkFilter.setMaximumSize(new java.awt.Dimension(120, 18));
-        checkFilter.setMinimumSize(new java.awt.Dimension(103, 18));
-        checkFilter.setPreferredSize(new java.awt.Dimension(120, 18));
+        checkFilter.setMaximumSize(new java.awt.Dimension(100, 18));
+        checkFilter.setMinimumSize(new java.awt.Dimension(100, 18));
+        checkFilter.setPreferredSize(new java.awt.Dimension(100, 18));
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
@@ -211,20 +212,16 @@ public class TableFieldFilter extends javax.swing.JPanel {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btn3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(checkFilter, javax.swing.GroupLayout.PREFERRED_SIZE, 114, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap())
+                .addComponent(checkFilter, javax.swing.GroupLayout.PREFERRED_SIZE, 114, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(btn1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(labFilter, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(checkFilter, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtFilter, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btn2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btn3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addComponent(btn1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(labFilter, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(checkFilter, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(txtFilter, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(btn2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(btn3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -310,6 +307,11 @@ public class TableFieldFilter extends javax.swing.JPanel {
                 btn2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img16/b041.gif")));
                 Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(txtFilter.getText()), null);
                 txtFilter.setText("");
+                //int index = UGui.getIndexRec(table);
+                //int row = table.convertRowIndexToView(index);
+                int row = table.getSelectedRow(); 
+                UGui.scrollRectToRow(row, table);
+                
             }
         } catch (Exception e) {
             System.err.println("Error: TableFilter.btn2ActiPerf()");

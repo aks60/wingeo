@@ -89,7 +89,7 @@ public class UPar {
     }
 
     //Расчёт количества ед. с шагом
-    public static double to_11050(TRecord spcAdd, ElemJoining elemJoin) {
+    public static double to_11050(TRecord spcAdd, ElemJoin elemJoin) {
 
         int step = Integer.valueOf(spcAdd.getParam(-1, 11050)); //Шаг, мм
         if (step != -1) {
