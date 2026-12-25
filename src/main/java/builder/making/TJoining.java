@@ -93,11 +93,11 @@ public class TJoining extends Cal5e {
                 joiningLst.addAll(joiningLstConn);
             }
 
-            final List<Integer> fkKeys = joiningLst.stream().map(rec -> rec.getInt(eJoining.id)).toList();
+            final Set<Integer> fkKeys = joiningLst.stream().map(rec -> rec.getInt(eJoining.id)).collect(Collectors.toSet());
             joinvarLst = eJoinvar.data().stream().filter(rec -> fkKeys.contains(rec.getInt(eJoinvar.joining_id))).collect(Collectors.toList());
             Collections.sort(joinvarLst, (connvar1, connvar2) -> connvar1.getInt(eJoinvar.prio) - connvar2.getInt(eJoinvar.prio));
 
-            final List<Integer> pkVar = joinvarLst.stream().map(rec -> rec.getInt(eJoinvar.id)).toList();
+            final Set<Integer> pkVar = joinvarLst.stream().map(rec -> rec.getInt(eJoinvar.id)).collect(Collectors.toSet());
             joinparLst = eJoinpar1.data().stream().filter(rec -> pkVar.contains(rec.getInt(eJoinpar1.joinvar_id))).collect(Collectors.toList());
         }
     }

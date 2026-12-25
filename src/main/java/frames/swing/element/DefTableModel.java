@@ -19,8 +19,11 @@ import javax.swing.table.TableColumn;
 import javax.swing.table.TableRowSorter;
 import startup.App;
 import common.listener.ListenerFrame;
+import java.awt.Rectangle;
 import java.awt.event.MouseEvent;
 import java.util.List;
+import javax.swing.SwingUtilities;
+import javax.swing.event.RowSorterEvent;
 
 public class DefTableModel extends DefaultTableModel implements ListenerFrame {
 
@@ -63,6 +66,23 @@ public class DefTableModel extends DefaultTableModel implements ListenerFrame {
         table.setModel(this);
         sorter = new TableRowSorter<DefTableModel>((DefTableModel) table.getModel());
         table.setRowSorter(sorter);
+        table.getRowSorter().addRowSorterListener(e -> {
+            // ∆дем именно завершени€ сортировки
+            if (e.getType() == RowSorterEvent.Type.SORTED) {
+
+                // ќборачиваем в invokeLater, чтобы Swing успел перерисовать 
+                // и обновить размеры/координаты €чеек после изменени€ пор€дка строк
+                SwingUtilities.invokeLater(() -> {
+                    int selectedRow = table.getSelectedRow(); // Ќапример, прокручиваем к выделенной строке
+
+                    if (selectedRow != -1) {
+                        // ѕолучаем пр€моугольник €чейки (0 Ч перва€ колонка)
+                        Rectangle cellRect = table.getCellRect(selectedRow, 0, true);
+                        table.scrollRectToVisible(cellRect);
+                    }
+                });
+            }
+        });
         JTableHeader header = table.getTableHeader();
         header.setFont(UGui.getFont(0, 0));
 

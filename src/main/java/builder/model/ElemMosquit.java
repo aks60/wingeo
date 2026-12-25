@@ -55,6 +55,7 @@ public class ElemMosquit extends ElemSimple {
     //Установка координат элементов окна
     public void setLocation() {
         spcRec.place = "ВСТ." + layout().name.substring(0, 1).toLowerCase();
+        
     }
 
     //Главная спецификация    
