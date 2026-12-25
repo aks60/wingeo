@@ -584,7 +584,6 @@ public class UGui {
     //Клонировать запись    
     public static Record cloneMaster(Record record, Field up, ListenerRecord listener) {
         try {
-
             Record recordClon = (Record) record.clone();
             recordClon.setNo(up, Query.INS);
             recordClon.setNo(up.fields()[1], Connect.genId(up));
@@ -593,7 +592,6 @@ public class UGui {
             }
             up.query().add(recordClon);  //добавим запись в кэш
             up.query().insert(recordClon);
-
             return recordClon;
 
         } catch (Exception e) {
