@@ -189,7 +189,7 @@ public class CardPanels extends javax.swing.JPanel {
 //                        lab4.setText("DY: " + s1 + " - " + s2 + " - " + s3 + " + "
 //                                + UCom.format(joiningElem.deltaDY, 2) + " = " 
 //                                + UCom.format(s1 - s2 - s3 + joiningElem.deltaDY, 2) + " мм.");
-//                        System.out.println("frames.Systree.selectionTree()");
+//                        System.err.println("frames.Systree.selectionTree()");
 //                    }
 
                     //Створка

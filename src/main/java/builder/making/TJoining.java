@@ -492,7 +492,6 @@ public class TJoining extends Cal5e {
     //0-пред.артикул, 1-след.артикл,2-прилег.артикл
     public static ElemJoin findJoin(ElemSimple elem, int side) {
         try {
-            //elem.winc.listJoin.forEach(el -> System.out.println(el.elem1.id));
             boolean imp = Type.isCross(elem.type);
             for (ElemJoin join : elem.winc.listJoin) {
                 //Угл.соединение
@@ -595,7 +594,6 @@ public class TJoining extends Cal5e {
 
     public void joinFromDB(ElemJoin elemJoin) {
         try {
-            //if (elemJoin.type() == TypeJoin.TIMP)  System.out.println(elemJoin.type() + " id1=" + elemJoin.elem1.id + "  id2=" + elemJoin.elem2.id);
             winc.listJoin.add(elemJoin);
 
             int artiklID1 = elemJoin.elem1.artiklRec.getInt(eArtikl.id);

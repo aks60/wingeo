@@ -91,7 +91,7 @@ public class Query extends Table {
             sql = sql.replace("' ", "'");
             sql = sql.replace(" '", "'");
         }
-        //System.out.println("SQL-SELECT:" + tName + " - " + sql);
+        //Sytem.out.println("SQL-SELECT:" + tName + " - " + sql);
         try {
             Connection connection = Connect.getConnection();
             Statement statement = connection.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);

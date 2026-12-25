@@ -20,8 +20,7 @@ import metadb.domain.eFurndet;
 import metadb.domain.eFurniture;
 import metadb.domain.eFurnpar1;
 import metadb.domain.eFurnpar2;
-import metadb.domain.eFurnside1;
-import metadb.domain.eFurnside2;
+import metadb.domain.eFurnside;
 import metadb.domain.eGlasdet;
 import metadb.domain.eGlasgrp;
 import metadb.domain.eGlaspar1;
@@ -414,13 +413,12 @@ public class PSConvert {
             deleteSql(eGlasdet.up, "anumb", eArtikl.up, "code");//artikl_id 
             deleteSql(eGlaspar1.up, "psss", eGlasgrp.up, "gnumb");//glasgrp_id
             deleteSql(eGlaspar2.up, "psss", eGlasdet.up, "gunic");//glasdet_id           
-            deleteSql(eFurnside1.up, "funic", eFurniture.up, "funic");//furniture_id
-            deleteSql(eFurnside2.up, "fincs", eFurndet.up, "id");
-            deleteSql(eFurnpar1.up, "psss", eFurnside1.up, "fincr");//furnside_id
+            deleteSql(eFurnside.up, "fincs", eFurndet.up, "id");
+            deleteSql(eFurnpar1.up, "psss", eFurniture.up, "funic");//furnside_id
             deleteSql(eFurndet.up, "funic", eFurniture.up, "funic");//furniture_id            
             //исключение незаконченной транзакции deleteSql(eFurndet.up, "anumb", eArtikl.up, "code");//artikl_id
-            //теряется ссылка в furnside2 executeSql("delete from furndet where not exists (select id from artikl a where a.code = furndet.anumb and furndet.anumb != 'НАБОР')");  //artikl_id
-            //теряется ссылка в furnside2 executeSql("delete from furndet where not exists (select id from color a where a.cnumb = furndet.color_fk) and furndet.color_fk > 0 and furndet.color_fk != 100000"); //color_fk           
+            //теряется ссылка в furnside executeSql("delete from furndet where not exists (select id from artikl a where a.code = furndet.anumb and furndet.anumb != 'НАБОР')");  //artikl_id
+            //теряется ссылка в furnside executeSql("delete from furndet where not exists (select id from color a where a.cnumb = furndet.color_fk) and furndet.color_fk > 0 and furndet.color_fk != 100000"); //color_fk           
             deleteSql(eFurnpar2.up, "psss", eFurndet.up, "id");//furndet_id           
             deleteSql(eSysprof.up, "anumb", eArtikl.up, "code");//artikl_id 
             deleteSql(eSysprof.up, "nuni", eSystree.up, "id");//systree_id 
@@ -521,10 +519,9 @@ public class PSConvert {
             executeSql("update glaspar2 b set b.groups_id = (select id from groups a where a.grup in (1, 7) and b.groups_id = a.npp) where b.groups_id < 0");
             executeSql("4", "update furniture set hand_set1 = cast(bin_and(thand, 1) as varchar(5)), hand_set2 = cast(bin_shr(bin_and(thand, 2), 1) as varchar(5)), hand_set3 = cast(bin_shr(bin_and(thand, 4), 2) as varchar(5))");
             executeSql("update furniture set view_open = case fview when 'поворотная' then 1  when 'раздвижная' then 2 when 'раздвижная <=>' then 3 when 'раздвижная |^|' then 4  else null  end;");
-            updateSql(eFurnside1.up, eFurnside1.furniture_id, "funic", eFurniture.up, "funic");
-            executeSql("update furnside1 set side_use = ( CASE  WHEN (FTYPE = 'сторона') THEN 1 WHEN (FTYPE = 'ось поворота') THEN 2 WHEN (FTYPE = 'крепление петель') THEN 3 ELSE  (1) END )");
-            updateSql(eFurnside2.up, eFurnside2.furndet_id, "fincs", eFurndet.up, "id");
-            updateSql(eFurnpar1.up, eFurnpar1.furnside_id, "psss", eFurnside1.up, "fincr");
+            executeSql("update furnside set side_use = ( CASE  WHEN (FTYPE = 'сторона') THEN 1 WHEN (FTYPE = 'ось поворота') THEN 2 WHEN (FTYPE = 'крепление петель') THEN 3 ELSE  (1) END )");
+            updateSql(eFurnside.up, eFurnside.furndet_id, "fincs", eFurndet.up, "id");
+            updateSql(eFurnpar1.up, eFurnpar1.furniture_id, "psss", eFurniture.up, "funic");
             updateSql(eFurnpar2.up, eFurnpar2.furndet_id, "psss", eFurndet.up, "id");
             executeSql("update furnpar1 b set b.groups_id = (select id from groups a where a.grup in (1, 7) and b.groups_id = a.npp) where b.groups_id < 0");
             executeSql("update furnpar2 b set b.groups_id = (select id from groups a where a.grup in (1, 7) and b.groups_id = a.npp) where b.groups_id < 0");
@@ -619,9 +616,9 @@ public class PSConvert {
             alterTable("glasdet", "fk_glasdet2", "artikl_id", "artikl");
             alterTable("glaspar1", "fk_glaspar1", "glasgrp_id", "glasgrp");
             alterTable("glaspar2", "fk_glaspar2", "glasdet_id", "glasdet");
-            alterTable("furnside1", "fk_furnside1", "furniture_id", "furniture");
-            alterTable("furnside2", "fk_furnside2", "furndet_id", "furndet");
-            alterTable("furnpar1", "fk_furnpar1", "furnside_id", "furnside1");
+            alterTable("furnside", "fk_furnside", "furniture_id", "furniture");
+            alterTable("furnside", "fk_furnside", "furndet_id", "furndet");
+            alterTable("furnpar1", "fk_furnpar1", "furnside_id", "furnside");
             alterTable("furndet", "fk_furndet1", "furniture_id1", "furniture");
             alterTable("furndet", "fk_furndet2", "artikl_id", "artikl");
             alterTable("furnpar2", "fk_furnpar2", "furndet_id", "furndet");
@@ -692,14 +689,14 @@ public class PSConvert {
             executeSql("create or alter trigger glasdet_bd for glasdet active before delete position 0 as begin "
                     + "delete from glaspar2 a where a.glasdet_id = old.id; end");
             executeSql("create or alter trigger furniture_bd for furniture active before delete position 0 as begin "
-                    + "delete from furnside1 a where a.furniture_id = old.id; "
+                    + "delete from furnside a where a.furniture_id = old.id; "
                     + "delete from sysfurn a where a.furniture_id = old.id; "
                     + "delete from furndet a where a.furniture_id1 = old.id; end");
-            executeSql("create or alter trigger furnside1_bd for furnside1 active before delete position 0 as begin "
+            executeSql("create or alter trigger furnside_bd for furnside active before delete position 0 as begin "
                     + "delete from furnpar1 a where a.furnside_id = old.id; end");
             executeSql("create or alter trigger furndet_bd for furndet active before delete position 0 as begin "
                     + "delete from furnpar2 a where a.furndet_id = old.id; "
-                    + "delete from furnside2 a where a.furndet_id = old.id; end");
+                    + "delete from furnside a where a.furndet_id = old.id; end");
             executeSql("create or alter trigger prjpart_bd for prjpart active before delete position 0 as begin "
                     + "update project a set a.prjpart1_id = null where a.prjpart1_id = old.id; "
                     + "update project a set a.prjpart2_id = null where a.prjpart2_id = old.id; end");

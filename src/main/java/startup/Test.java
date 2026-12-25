@@ -14,6 +14,7 @@ import dataset.Connect;
 import dataset.Field;
 import dataset.Query;
 import dataset.Record;
+import frames.PSConvert;
 import metadb.domain.eColor;
 import metadb.enums.Type;
 import java.awt.Color;
@@ -98,7 +99,7 @@ public class Test {
         try {
             //clearDB();
             //phantomDB();
-            //PSConvert.exec();
+            PSConvert.exec();
             //frame();
             //wincalc("min");
             //param();

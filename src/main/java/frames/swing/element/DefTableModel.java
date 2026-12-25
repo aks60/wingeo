@@ -199,7 +199,7 @@ public class DefTableModel extends DefaultTableModel implements ListenerFrame {
                     if (evt.getButton() == MouseEvent.BUTTON3) {
 
                         int index = UGui.getIndexRec(table);
-                        //System.out.println(query.fields().get(0).tname());
+                        //System.err.println(query.fields().get(0).tname());
                         for (Field f : query.fields()) {
 
                             if ("ID".equals(f.name().toUpperCase())) {

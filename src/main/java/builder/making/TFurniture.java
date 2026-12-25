@@ -4,8 +4,7 @@ import dataset.Record;
 import metadb.domain.eArtikl;
 import metadb.domain.eFurndet;
 import metadb.domain.eFurniture;
-import metadb.domain.eFurnside1;
-import metadb.domain.eFurnside2;
+import metadb.domain.eFurnside;
 import metadb.domain.eSysfurn;
 import metadb.enums.Layout;
 import java.util.List;
@@ -94,16 +93,16 @@ public class TFurniture extends Cal5e {
 
             //TODO Реализовать описание сторон фурнитуры
             //Цикл по описанию сторон фурнитуры
-            List<Record> furnsidetList = eFurnside1.filter(furnitureRec.getInt(eFurniture.id)); //список описания сторон
-            for (Record furnside1Rec : furnsidetList) {
-                Layout layout = (Layout) Layout.ANY.find(furnside1Rec.getInt(eFurnside1.side_num));
-                ElemSimple elemFrame = areaStv.frames.stream().filter(e -> e.layout() == layout).findFirst().get();
-
-                //ФИЛЬТР вариантов с учётом стороны
-                if (furnitureVar.filter(elemFrame, furnside1Rec) == false) {
-                    return;
-                }
-            }
+//            List<Record> furnsidetList = eFurnpar1.filter(furnitureRec.getInt(eFurniture.id)); //список описания сторон
+//            for (Record furnsideRec : furnsidetList) {
+//                Layout layout = (Layout) Layout.ANY.find(furnsideRec.getInt(eFurnside.side_num));
+//                ElemSimple elemFrame = areaStv.frames.stream().filter(e -> e.layout() == layout).findFirst().get();
+//
+//                //ФИЛЬТР вариантов с учётом стороны
+//                if (furnitureVar.filter(elemFrame, furnsideRec) == false) {
+//                    return;
+//                }
+//            }
             //Цикл по детализации (первый уровень)        
             for (Record furndetRec1 : furndetList1) {
                 if (furndetRec1.getInt(eFurndet.furndet_id) == furndetRec1.getInt(eFurndet.id)) {
@@ -155,11 +154,11 @@ public class TFurniture extends Cal5e {
 
             //Проверка по ограничению сторон
             //Цикл по ограничению сторон фурнитуры
-            List<Record> furnside2List = eFurnside2.filter(furndetRec.getInt(eFurndet.id));
-            for (Record furnside2Rec : furnside2List) {
+            List<Record> furnsideList = eFurnside.filter(furndetRec.getInt(eFurndet.id));
+            for (Record furnsideRec : furnsideList) {
                 ElemSimple el;
                 double length = 0;
-                int side = furnside2Rec.getInt(eFurnside2.side_num);
+                int side = furnsideRec.getInt(eFurnside.side_num);
 
                 if (side < 0) {
                     String txt = (furnitureDet.mapParamTmp.getOrDefault(24038, null) == null)
@@ -185,7 +184,7 @@ public class TFurniture extends Cal5e {
                     el = UCom.layout(areaStv.frames, Layout.LEF);
                     length = el.length() - 2 * el.artiklRec.getDbl(eArtikl.size_falz);
                 }
-                if (length >= furnside2Rec.getDbl(eFurnside2.len_max) || (length < furnside2Rec.getDbl(eFurnside2.len_min))) {
+                if (length >= furnsideRec.getDbl(eFurnside.len_max) || (length < furnsideRec.getDbl(eFurnside.len_min))) {
                     return false; //не прошли ограничение сторон
                 }
             }
@@ -321,13 +320,13 @@ public class TFurniture extends Cal5e {
         }
         return area5e.frames.getFirst();  //первая попавшаяся        
     }
-    
+
     public static String getDirectionFromCentroid(Geometry geom, Coordinate targetPoint) {
         Coordinate centroid = geom.getCentroid().getCoordinate();
-        
+
         // Угол вектора (centroid -> targetPoint) против часовой стрелки в радианах (-PI .. PI)
         double rad = Angle.angle(centroid, targetPoint);
-        
+
         double pi4 = Angle.PI_OVER_4;      // PI / 4 (45 градусов)
         double pi3_4 = 3 * Angle.PI_OVER_4; // 3 * PI / 4 (135 градусов)
 
@@ -342,7 +341,7 @@ public class TFurniture extends Cal5e {
         }
     }
 
-        public static void analyzeEdges(Polygon polygon) {
+    public static void analyzeEdges(Polygon polygon) {
         // 1. Вычисляем центроид (для невыпуклых полигонов можно рассмотреть getInteriorPoint())
         Point centroid = polygon.getCentroid();
         Coordinate center = centroid.getCoordinate();

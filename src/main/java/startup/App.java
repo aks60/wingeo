@@ -21,8 +21,7 @@ import metadb.domain.eFurndet;
 import metadb.domain.eFurniture;
 import metadb.domain.eFurnpar1;
 import metadb.domain.eFurnpar2;
-import metadb.domain.eFurnside1;
-import metadb.domain.eFurnside2;
+import metadb.domain.eFurnside;
 import metadb.domain.eGlasdet;
 import metadb.domain.eGlasgrp;
 import metadb.domain.eGlaspar1;
@@ -57,7 +56,7 @@ import frames.Colors;
 import frames.PSCompare;
 import frames.Elements;
 import frames.Fillings;
-import frames.Furniturs;
+import frames.Furniture;
 import frames.Groups;
 import frames.Joinings;
 import frames.Kits;
@@ -188,9 +187,9 @@ public enum App {
                     break;
                 case Furniture:
                     if (param.length == 0) {
-                        frame = new Furniturs();
+                        frame = new Furniture();
                     } else if (param.length == 1) {
-                        frame = new Furniturs((int) param[0]);
+                        frame = new Furniture((int) param[0]);
                     }
                     break;
                 case Kits:
@@ -445,7 +444,7 @@ public enum App {
         eJoinpar2.up, eJoinpar1.up, eJoindet.up, eJoinvar.up, eJoining.up,
         eElempar1.up, eElempar2.up, eElemdet.up, eElement.up,
         eGlaspar1.up, eGlaspar2.up, eGlasdet.up, eGlasprof.up, eGlasgrp.up,
-        eFurnpar1.up, eFurnpar2.up, eFurnside1.up, eFurnside2.up, eFurndet.up, eFurniture.up,
+        eFurnpar1.up, eFurnpar2.up, eFurnside.up, eFurndet.up, eFurniture.up,
         eParmap.up, eParams.up, eColor.up,
         ePrjkit.up, ePrjprod.up, eProject.up, ePrjpart.up,
         eRulecalc.up, eSystree.up,

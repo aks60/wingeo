@@ -851,7 +851,7 @@ public class Groups extends javax.swing.JFrame {
     }//GEN-LAST:event_btnInsert
 
     private void btnReport(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReport
-        UGui.findComponents(getRootPane(), JTable.class).stream().forEach(System.out::println);
+        UGui.findComponents(getRootPane(), JTable.class).stream().forEach(System.err::println);
     }//GEN-LAST:event_btnReport
 
     private void windowClosed(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_windowClosed

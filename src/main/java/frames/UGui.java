@@ -582,6 +582,25 @@ public class UGui {
     }
 
     //Клонировать запись    
+    public static Record cloneMaster(Record record, Field up, ListenerRecord listener) {
+        try {
+            Record recordClon = (Record) record.clone();
+            recordClon.setNo(up, Query.INS);
+            recordClon.setNo(up.fields()[1], Connect.genId(up));
+            if (listener != null) {
+                listener.action(recordClon);
+            }
+            up.query().add(recordClon);  //добавим запись в кэш
+            up.query().insert(recordClon);
+            return recordClon;
+
+        } catch (Exception e) {
+            System.err.println("Error:UGui.cloneMaster() " + e);
+            return null;
+        }
+    }
+
+    //Клонировать запись    
     public static Record cloneMaster(Query query, JTable table, Field up, ListenerRecord listener) {
         try {
             int index = UGui.getIndexRec(table);
@@ -616,30 +635,34 @@ public class UGui {
             return recordClon;
 
         } catch (Exception e) {
-            System.err.println("Error:cloneRecord() " + e);
+            System.err.println("Error:UGui.cloneMaster() " + e);
             return null;
         }
     }
 
     //Клонировать запись
-    public static List<Record> cloneSlave(Query query, JTable table, Field up, List<Record> dataList, ListenerRecord listener) {
+    public static List<Record> cloneSlave(Query clonList, JTable table, Field up, List<Record> oldList, ListenerRecord listener) {
+        try {
+            clonList.clear();
+            for (int i = 0; i < oldList.size(); ++i) {
+                Record detailRec = oldList.get(i);
+                Record recordClon = (Record) detailRec.clone();
 
-        query.clear();
-        for (int i = 0; i < dataList.size(); ++i) {
-            Record detailRec = dataList.get(i);
-            Record recordClon = (Record) detailRec.clone();
-
-            recordClon.setNo(0, Query.INS);
-            recordClon.setNo(up.fields()[1], Connect.genId(up));
-            if (listener != null) {
-                listener.action(recordClon);
+                recordClon.setNo(0, Query.INS);
+                recordClon.setNo(up.fields()[1], Connect.genId(up));
+                if (listener != null) {
+                    listener.action(recordClon);
+                }
+                up.query().add(recordClon);  //добавим запись в кэш
+                clonList.add(recordClon);
+                clonList.insert(recordClon);
             }
-            up.query().add(recordClon);  //добавим запись в кэш
-            query.add(recordClon);
-            query.insert(recordClon);
+            UGui.setSelectedRow(table);
+            
+        } catch (Exception e) {
+            System.err.println("Error:UGui.cloneSlave() " + e);
         }
-        UGui.setSelectedRow(table);
-        return query;
+        return clonList;
     }
 
     //Изменить запись

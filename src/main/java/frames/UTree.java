@@ -339,7 +339,7 @@ public class UTree {
     //Поиск в дереве GsonElem по ID
     public static GsonElem findTreeID(GsonElem gs, double ID) {
         for (GsonElem gson : gs.childs) {
-            System.out.println("gson.id = " + gson.id);
+            //System.err.println("gson.id = " + gson.id);
             if (ID == gson.id) {
                 return gson;
             } else {
