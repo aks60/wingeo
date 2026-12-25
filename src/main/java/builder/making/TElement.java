@@ -15,7 +15,16 @@ import builder.model.ElemSimple;
 import common.UCom;
 import metadb.enums.Type;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Set;
 import java.util.stream.Collectors;
+import static metadb.domain.eElement.artikl_id;
+import static metadb.domain.eElement.groups1_id;
+import static metadb.domain.eElement.todef;
+import metadb.domain.eElempar1;
+import metadb.domain.eJoining;
+import metadb.domain.eJoinvar;
+import metadb.domain.eSysprof;
 
 //TODO Сделать составы для заполнений
 /**
@@ -24,9 +33,8 @@ import java.util.stream.Collectors;
 public class TElement extends Cal5e {
 
     public List<Record> elementLst = new ArrayList<Record>();
-    public List<Record> elemvarLst = null;
-    public List<Record> elemparLst = null;
-    
+    public List<Record> elempar1Lst = null;
+
     private ElementVar elementVar = null;
     private ElementDet elementDet = null;
 
@@ -38,14 +46,41 @@ public class TElement extends Cal5e {
 
     //Только список профилей системы и аналогов
     public void prepare() {
-        
+        //Основной список ключей
+        final Set<Integer> pkKeys = eSysprof.data().stream().filter(rec
+                -> rec.getInt(eSysprof.systree_id) == winc.nuni).toList()
+                .stream().map(rec -> rec.getInt(eSysprof.artikl_id)).collect(Collectors.toSet());
+
+        //Аналоги профиля
+        final Set<Integer> anKeys = eArtikl.data().stream().filter(rec
+                -> rec.get(eArtikl.analog_id) != null && pkKeys.contains(rec.getInt(eArtikl.id)))
+                .map(rec -> rec.getInt(eArtikl.analog_id)).collect(Collectors.toSet());
+        pkKeys.addAll(anKeys);
+
+        //Конструктив системы без серий
+        final List<Record> elementLstMain = eElement.data().stream().filter(rec
+                -> pkKeys.contains(rec.getInt(eElement.artikl_id))).toList();
+        elementLst.addAll(elementLstMain);
+
+        //Серии профилей
+        final Set<Integer> serKeys = elementLst.stream().filter(rec
+                -> rec.get(eElement.groups1_id) != null).map(rec -> rec.getInt(eElement.groups1_id)).collect(Collectors.toSet());
+        if (serKeys.isEmpty() == false) {
+            final List<Record> elementLstSer = eElement.data().stream().filter(rec -> serKeys.contains(rec.getInt(eElement.groups1_id))).toList();
+            elementLst.addAll(elementLstSer);
+        }
+
+        final Set<Integer> fkKeys = elementLst.stream().map(rec -> rec.getInt(eElement.id)).collect(Collectors.toSet());
+        elempar1Lst = eElempar1.data().stream().filter(rec -> fkKeys.contains(rec.getInt(eElempar1.element_id))).collect(Collectors.toList());
     }
-            
+
     //Идем по списку профилей, смотрим, есть аналог, работаем с ним.
     public void variant() {
         ArrayList<ElemSimple> listElem = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE,
                 Type.IMPOST, Type.SHTULP, Type.STOIKA, Type.GLASS, Type.MOSQUIT); //список элементов конструкции
         try {
+            prepare();
+
             //Цикл по списку элементов конструкции
             for (ElemSimple elem5e : listElem) {
 
@@ -61,11 +96,16 @@ public class TElement extends Cal5e {
                 } else {
                     //По artikl_id - артикула профилей
                     int artiklID = elem5e.artiklRecAn.getInt(eArtikl.id);
-                    List<Record> elementList3 = filterCheckMark(artiklID);
+                    List<Record> elementList3 = elementLst.stream().filter(rec
+                            -> artiklID == rec.getInt(eElement.artikl_id) && rec.getInt(eElement.todef) > 0).collect(Collectors.toList());
                     details(elementList3, elem5e);
 
                     //По groups1_id - серии профилей
-                    List<Record> elementList2 = eElement.filter4(elem5e.artiklRecAn); //список элементов в серии
+                    Record recordSer = elem5e.artiklRecAn;
+                    int artID = recordSer.getInt(eArtikl.id);
+                    int serID = recordSer.getInt(eArtikl.groups4_id);
+                    List<Record> elementList2 = elementLst.stream().filter(rec -> serID == rec.getInt(groups1_id)
+                            && artID != rec.getInt(artikl_id) && rec.getInt(todef) > 0).collect(Collectors.toList());
                     details(elementList2, elem5e);
                 }
             }
@@ -117,9 +157,7 @@ public class TElement extends Cal5e {
                                 if (TypeArt.isType(artiklRec, TypeArt.X101, TypeArt.X102,
                                         TypeArt.X103, TypeArt.X104, TypeArt.X105)) {
                                     elem5e.spcRec.artiklRec(spcAdd.artiklRec); //подмена артикула в осн.спец.
-                                    elem5e.spcRec.colorID1 = spcAdd.colorID1;
-                                    elem5e.spcRec.colorID2 = spcAdd.colorID2;
-                                    elem5e.spcRec.colorID3 = spcAdd.colorID3;
+                                    elem5e.spcRec.color(spcAdd.colorID1, spcAdd.colorID2, spcAdd.colorID3);
                                     elem5e.addSpecific(elem5e.spcRec); //в спецификацию 
 
                                     //Контейнер маскитка не учавствует в цикле сторон
@@ -127,9 +165,7 @@ public class TElement extends Cal5e {
                                     ElemMosquit alemMosq = (ElemMosquit) elem5e;
                                     if (alemMosq.anglHoriz == 0) {
                                         elem5e.spcRec.artiklRec(spcAdd.artiklRec); //подмена артикула в осн.спец.
-                                        elem5e.spcRec.colorID1 = spcAdd.colorID1;
-                                        elem5e.spcRec.colorID2 = spcAdd.colorID2;
-                                        elem5e.spcRec.colorID3 = spcAdd.colorID3;
+                                        elem5e.spcRec.color(spcAdd.colorID1, spcAdd.colorID2, spcAdd.colorID3);
                                         elem5e.addSpecific(elem5e.spcRec); //в спецификацию     
                                     }
                                 } else {
