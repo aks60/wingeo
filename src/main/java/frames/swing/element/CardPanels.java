@@ -3029,7 +3029,7 @@ public class CardPanels extends javax.swing.JPanel {
                 DefMutableTreeNode nodeParent = (DefMutableTreeNode) winNode.getParent();
                 ElemSimple elem5e = (ElemSimple) nodeParent.com5t();
                 JButton btn = (JButton) evt.getSource();
-                int numSide = (btn.getName().equals("btn26")) ? 0 : (btn.getName().equals("btn27")) ? 1 : 2;
+                int numSide = (btn.getName().equals("btn27")) ? 1 : 2;
                 ElemJoin elemJoin = TJoining.findJoin(elem5e, numSide);
                 App.Joining.createFrame(thiz, elemJoin);
             }

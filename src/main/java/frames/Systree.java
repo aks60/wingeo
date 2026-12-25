@@ -2039,7 +2039,6 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
             int index = UGui.getIndexRec(UGui.tableFromBorder(tab2, tab3, tab5));
             if (index != -1) {
                 int index2 = index;
-
                 if (tab2.getBorder() != null) {
                     if (btn == btnMoveD && tab2.getSelectedRow() < tab2.getRowCount() - 1) {
                         Collections.swap(qSysprof, index, ++index2);
@@ -2054,8 +2053,6 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
                         Collections.swap(qSysprof.table(eArtikl.up), index, index2);
                     }
                     IntStream.range(0, qSysprof.size()).forEach(i -> qSysprof.set(i + 1, i, eSysprof.npp));
-                    ((DefaultTableModel) tab2.getModel()).fireTableDataChanged();
-                    UGui.setSelectedIndex(tab2, index2);
 
                 } else if (tab3.getBorder() != null) {
                     if (btn == btnMoveD && tab3.getSelectedRow() < tab3.getRowCount() - 1) {
@@ -2072,8 +2069,6 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
                         Collections.swap(qSysfurn.table(eFurniture.up), index, index2);
                     }
                     IntStream.range(0, qSysfurn.size()).forEach(i -> qSysfurn.set(i + 1, i, eSysfurn.npp));
-                    ((DefaultTableModel) tab3.getModel()).fireTableDataChanged();
-                    UGui.setSelectedIndex(tab3, index2);
 
                 } else if (tab5.getBorder() != null) {
                     if (btn == btnMoveD && tab5.getSelectedRow() < tab5.getRowCount() - 1) {
@@ -2086,9 +2081,8 @@ public class Systree extends javax.swing.JFrame implements ListenerReload, Liste
                         Collections.swap(qSysprod, index, --index2);
                     }
                     IntStream.range(0, qSysprod.size()).forEach(i -> qSysprod.set(i + 1, i, eSysprod.npp));
-                    ((DefaultTableModel) tab5.getModel()).fireTableDataChanged();
-                    UGui.setSelectedIndex(tab5, index2);
                 }
+                selectionTree1(); 
             }
         }
     }//GEN-LAST:event_btnMove
