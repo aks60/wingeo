@@ -1679,51 +1679,56 @@ public class Furniture extends javax.swing.JFrame {
         if (result != JOptionPane.CANCEL_OPTION) {
 
             if (tab1.getBorder() != null) {
-                int types = (btnTab1.isSelected()) ? 0 : (btnTab2.isSelected()) ? 1 : -1;
 
+                int types = (btnTab1.isSelected()) ? 0 : (btnTab2.isSelected()) ? 1 : -1;
                 List<Record> furndetOldListA = new ArrayList(qFurndet2a);
-                List<Integer> keyOldListA = furndetOldListA.stream().map(rec -> rec.getInt(eFurndet.id)).toList();
-                List<Record> furndetOldListB = eFurndet.data().stream().filter(rec -> keyOldListA.contains(rec.getInt(eFurndet.furndet_id))).toList();
+                Record furnitureOldRecA = qFurniture.get(UGui.getIndexRec(tab1));
 
                 Record furnitureClonRec = UGui.cloneMaster(qFurniture, tab1, eFurniture.up, (furnitureClon) -> {
                     furnitureClon.set(eFurniture.name, furnitureClon.getStr(eFurniture.name) + "-clon");
                     furnitureClon.set(eFurniture.types, types);
                 });
+                List<Record> furnpar1OldListA = eFurnpar1.data().stream().filter(rec -> furnitureOldRecA.getInt(eFurndet.id) == rec.getInt(eFurnpar1.furniture_id)).toList();
+                UGui.cloneSlave(qFurnpar1, tab4, eFurnpar1.up, furnpar1OldListA, (furnpar1Clon) -> {
+                    furnpar1Clon.setNo(eFurnpar1.furniture_id, furnitureClonRec.getInt(eFurndet.id));
+                });
 
                 if (result == JOptionPane.NO_OPTION) {
+                    for (Record furndetOldRecA : furndetOldListA) {
 
-                    for (Record furndetOldRec : furndetOldListA) {
-
-                        Record furdetClon = UGui.cloneMaster(furndetOldRec, eFurndet.up, (furndetClon) -> {
+                        Record furndetClonRecA = UGui.cloneMaster(furndetOldRecA, eFurndet.up, (furndetClon) -> {
                             furndetClon.setNo(eFurndet.furniture_id1, furnitureClonRec.getInt(eFurniture.id));
                             furndetClon.setNo(eFurndet.furndet_id, furndetClon.getInt(eFurndet.id));
                         });
-
-                        List<Record> furnsideOldListA = eFurnside.data().stream().filter(rec -> furndetOldRec.getInt(eFurndet.id) == rec.getInt(eFurnside.furndet_id)).collect(Collectors.toList());
+                        qFurndet2a.add(furndetOldRecA);
+                        List<Record> furnsideOldListA = eFurnside.data().stream().filter(rec -> furndetOldRecA.getInt(eFurndet.id) == rec.getInt(eFurnside.furndet_id)).toList();
                         UGui.cloneSlave(qFurnside, tab5, eFurnside.up, furnsideOldListA, (furnsideClon) -> {
-                            furnsideClon.setNo(eFurnside.furndet_id, furdetClon.getInt(eFurndet.id));
+                            furnsideClon.setNo(eFurnside.furndet_id, furndetClonRecA.getInt(eFurndet.id));
                         });
-                        List<Record> furnpar2OldListA = eFurnpar2.data().stream().filter(rec -> furndetOldRec.getInt(eFurndet.id) == rec.getInt(eFurnpar2.furndet_id)).toList();
+                        List<Record> furnpar2OldListA = eFurnpar2.data().stream().filter(rec -> furndetOldRecA.getInt(eFurndet.id) == rec.getInt(eFurnpar2.furndet_id)).toList();
                         UGui.cloneSlave(qFurnpar2, tab6, eFurnpar2.up, furnpar2OldListA, (furnpar2Clon) -> {
-                            furnpar2Clon.setNo(eFurnpar2.furndet_id, furdetClon.getInt(eFurndet.id));
-                        });
-                    }
-
-                    for (Record furndetOldRec : furndetOldListB) {
-
-                        Record furdetClon = UGui.cloneMaster(qFurndet2b, tab2b, eFurndet.up, (furndetClon) -> {
-                            furndetClon.setNo(eFurndet.furniture_id1, furnitureClonRec.getInt(eFurniture.id));
-                            furndetClon.setNo(eFurndet.furndet_id, furndetOldRec.getInt(eFurndet.id));
+                            furnpar2Clon.setNo(eFurnpar2.furndet_id, furndetClonRecA.getInt(eFurndet.id));
                         });
 
-                        List<Record> furnsideOldList = eFurnside.data().stream().filter(rec -> furndetOldRec.getInt(eFurndet.id) == rec.getInt(eFurnside.furndet_id)).toList();
-                        UGui.cloneSlave(qFurnside, tab5, eFurnside.up, furnsideOldList, (furnsideClon) -> {
-                            furnsideClon.setNo(eFurnside.furndet_id, furdetClon.getInt(eFurndet.id));
-                        });
-                        List<Record> furnpar2OldList = eFurnpar2.data().stream().filter(rec -> furndetOldRec.getInt(eFurndet.id) == rec.getInt(eFurnpar2.furndet_id)).toList();
-                        UGui.cloneSlave(qFurnpar2, tab6, eFurnpar2.up, furnpar2OldList, (furnpar2Clon) -> {
-                            furnpar2Clon.setNo(eFurnpar2.furndet_id, furdetClon.getInt(eFurndet.id));
-                        });
+                        List<Record> furndetOldListB = eFurndet.data().stream().filter(rec
+                                -> furndetOldRecA.getInt(eFurndet.id) == rec.getInt(eFurndet.furndet_id)
+                                && rec.getInt(eFurndet.furndet_id) != rec.getInt(eFurndet.id)).toList();
+                        for (Record furndetOldRecB : furndetOldListB) {
+
+                            Record furndetClonRecB = UGui.cloneMaster(furndetOldRecB, eFurndet.up, (furndetClon) -> {
+                                furndetClon.setNo(eFurndet.furniture_id1, furnitureClonRec.getInt(eFurniture.id));
+                                furndetClon.setNo(eFurndet.furndet_id, furndetClonRecA.getInt(eFurndet.id));
+                            });
+                            qFurndet2b.add(furndetClonRecB);
+                            List<Record> furnsideOldListB = eFurnside.data().stream().filter(rec -> furndetOldRecB.getInt(eFurndet.id) == rec.getInt(eFurnside.furndet_id)).toList();
+                            UGui.cloneSlave(qFurnside, tab5, eFurnside.up, furnsideOldListB, (furnsideClon) -> {
+                                furnsideClon.setNo(eFurnside.furndet_id, furndetClonRecB.getInt(eFurndet.id));
+                            });
+                            List<Record> furnpar2OldListB = eFurnpar2.data().stream().filter(rec -> furndetOldRecB.getInt(eFurndet.id) == rec.getInt(eFurnpar2.furndet_id)).toList();
+                            UGui.cloneSlave(qFurnpar2, tab6, eFurnpar2.up, furnpar2OldListB, (furnpar2Clon) -> {
+                                furnpar2Clon.setNo(eFurnpar2.furndet_id, furndetClonRecB.getInt(eFurndet.id));
+                            });
+                        }
                     }
                 }
             } else if (tab2a.getBorder() != null) {

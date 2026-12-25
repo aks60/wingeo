@@ -591,8 +591,8 @@ public class UGui {
             if (listener != null) {
                 listener.action(recordClon);
             }
-            //up.query().add(recordClon);  //добавим запись в кэш
-            up.query().insert(record);
+            up.query().add(recordClon);  //добавим запись в кэш
+            up.query().insert(recordClon);
 
             return recordClon;
 
