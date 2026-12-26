@@ -51,7 +51,11 @@ public class TFilling extends Cal5e {
             variant((ElemSimple) elemGlass);
         }
     }
-
+    //Только список заполнений системы
+    public void prepare() {
+        
+    }
+    
     public void variant(ElemSimple elem5e) {
         try {
             ElemGlass elemGlass = (ElemGlass) elem5e;

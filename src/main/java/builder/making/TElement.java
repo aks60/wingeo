@@ -15,15 +15,12 @@ import builder.model.ElemSimple;
 import common.UCom;
 import metadb.enums.Type;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Set;
 import java.util.stream.Collectors;
 import static metadb.domain.eElement.artikl_id;
 import static metadb.domain.eElement.groups1_id;
 import static metadb.domain.eElement.todef;
 import metadb.domain.eElempar1;
-import metadb.domain.eJoining;
-import metadb.domain.eJoinvar;
 import metadb.domain.eSysprof;
 
 //TODO Сделать составы для заполнений
