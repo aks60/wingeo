@@ -519,7 +519,6 @@ public class PSConvert {
             executeSql("update glaspar2 b set b.groups_id = (select id from groups a where a.grup in (1, 7) and b.groups_id = a.npp) where b.groups_id < 0");
             executeSql("4", "update furniture set hand_set1 = cast(bin_and(thand, 1) as varchar(5)), hand_set2 = cast(bin_shr(bin_and(thand, 2), 1) as varchar(5)), hand_set3 = cast(bin_shr(bin_and(thand, 4), 2) as varchar(5))");
             executeSql("update furniture set view_open = case fview when 'поворотная' then 1  when 'раздвижная' then 2 when 'раздвижная <=>' then 3 when 'раздвижная |^|' then 4  else null  end;");
-            executeSql("update furnside set side_use = ( CASE  WHEN (FTYPE = 'сторона') THEN 1 WHEN (FTYPE = 'ось поворота') THEN 2 WHEN (FTYPE = 'крепление петель') THEN 3 ELSE  (1) END )");
             updateSql(eFurnside.up, eFurnside.furndet_id, "fincs", eFurndet.up, "id");
             updateSql(eFurnpar1.up, eFurnpar1.furniture_id, "psss", eFurniture.up, "funic");
             updateSql(eFurnpar2.up, eFurnpar2.furndet_id, "psss", eFurndet.up, "id");
@@ -616,9 +615,8 @@ public class PSConvert {
             alterTable("glasdet", "fk_glasdet2", "artikl_id", "artikl");
             alterTable("glaspar1", "fk_glaspar1", "glasgrp_id", "glasgrp");
             alterTable("glaspar2", "fk_glaspar2", "glasdet_id", "glasdet");
-            alterTable("furnside", "fk_furnside", "furniture_id", "furniture");
             alterTable("furnside", "fk_furnside", "furndet_id", "furndet");
-            alterTable("furnpar1", "fk_furnpar1", "furnside_id", "furnside");
+            alterTable("furnpar1", "fk_furnpar1", "furniture_id", "furniture");
             alterTable("furndet", "fk_furndet1", "furniture_id1", "furniture");
             alterTable("furndet", "fk_furndet2", "artikl_id", "artikl");
             alterTable("furnpar2", "fk_furnpar2", "furndet_id", "furndet");
@@ -689,11 +687,9 @@ public class PSConvert {
             executeSql("create or alter trigger glasdet_bd for glasdet active before delete position 0 as begin "
                     + "delete from glaspar2 a where a.glasdet_id = old.id; end");
             executeSql("create or alter trigger furniture_bd for furniture active before delete position 0 as begin "
-                    + "delete from furnside a where a.furniture_id = old.id; "
+                    + "delete from furnpar1 a where a.furniture_id = old.id; "
                     + "delete from sysfurn a where a.furniture_id = old.id; "
                     + "delete from furndet a where a.furniture_id1 = old.id; end");
-            executeSql("create or alter trigger furnside_bd for furnside active before delete position 0 as begin "
-                    + "delete from furnpar1 a where a.furnside_id = old.id; end");
             executeSql("create or alter trigger furndet_bd for furndet active before delete position 0 as begin "
                     + "delete from furnpar2 a where a.furndet_id = old.id; "
                     + "delete from furnside a where a.furndet_id = old.id; end");
