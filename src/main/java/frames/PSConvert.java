@@ -454,11 +454,11 @@ public class PSConvert {
             executeSql("delete from params a where a.znumb = 0 or a.pcoll = 1");
             executeSql("update params set groups_id = (select a.id from groups a where pnumb = a.npp and a.grup = 1)");
             executeSql("update artikl set groups1_id = (select a.id from groups a where munic = a.npp and a.grup = 4)");
-            executeSql("update artikl set groups2_id = (select a.id from groups a where udesc = a.npp and a.grup = 5)");
-            executeSql("update artikl set groups3_id = (select a.id from groups a where apref = a.name and a.grup = 6)");
+            executeSql("update artikl set groups3_id = (select a.id from groups a where udesc = a.npp and a.grup = 5)");
+            executeSql("update artikl set groups2_id = (select a.id from groups a where apref = a.name and a.grup = 6)");
             executeSql("update color set groups_id = (select a.id from groups a where cgrup = a.npp and a.grup = 2)");
             executeSql("update parmap set groups_id = (select a.id from groups a where pnumb = a.npp and a.grup = 7)");
-            executeSql("update element set groups3_id = (select a.id from groups a where vgrup = a.name and a.grup = 11)");
+            executeSql("update element set groups2_id = (select a.id from groups a where vgrup = a.name and a.grup = 11)");
             executeSql("delete from parmap where color_id1 is null");
             executeSql("delete from params where groups_id is null");
             executeSql("update artdet set color_fk = (select first 1 id from color a where a.id = artdet.clcod or a.cnumb = artdet.clnum) where artdet.clnum >= 0");
@@ -469,7 +469,7 @@ public class PSConvert {
             executeSql("4", "update artdet set mark_c3 = 1 where cways in (2,3,6,7)");
             updateSql(eElement.up, eElement.artikl_id, "anumb", eArtikl.up, "code");
             updateSql(eElement.up, eElement.groups1_id, "vlets", eGroups.up, "name");
-            executeSql("update element set groups2_id = (select id from groups a where grup = 8 and a.name = element.vpref and a.npp = element.atypm)");
+            executeSql("update element set groups3_id = (select id from groups a where grup = 8 and a.name = element.vpref and a.npp = element.atypm)");
             executeSql("4", "update element set typset = vtype");
             executeSql("3", "update element set typset = case vtype when 'внутренний' then 1  when 'армирование' then 2 when 'ламинирование' then 3 when 'покраска' then 4 when 'состав_С/П' then 5 when 'кронштейн_стойки' then 6 when 'дополнительно' then 7 else null  end;");
             executeSql("update element set todef = 1  where vsets in (1,2)");
@@ -586,8 +586,8 @@ public class PSConvert {
             alterTable("parmap", "fk_parmap_2", "color_id1", "color");
             alterTable("parmap", "fk_parmap_3", "color_id2", "color");
             alterTable("artikl", "fk_artikl1", "groups1_id", "groups");
-            alterTable("artikl", "fk_artikl2", "groups2_id", "groups");
-            alterTable("artikl", "fk_artikl3", "groups3_id", "groups");
+            alterTable("artikl", "fk_artikl2", "groups3_id", "groups");
+            alterTable("artikl", "fk_artikl3", "groups2_id", "groups");
             alterTable("artikl", "fk_artikl4", "groups4_id", "groups");
             alterTable("artikl", "fk_artikl6", "syssize_id", "syssize");
             alterTable("artikl", "fk_artikl7", "currenc1_id", "currenc");
@@ -596,7 +596,7 @@ public class PSConvert {
             alterTable("rulecalc", "fk_rulecalc1", "artikl_id", "artikl");
             alterTable("artdet", "fk_artdet1", "artikl_id", "artikl");
             alterTable("systree", "fk_systree1", "parent_id", "systree");
-            alterTable("element", "fk_element1", "groups2_id", "groups");
+            alterTable("element", "fk_element1", "groups3_id", "groups");
             alterTable("element", "fk_element2", "artikl_id", "artikl");
             alterTable("elemdet", "fk_elemdet1", "artikl_id", "artikl");
             alterTable("elemdet", "fk_elemdet2", "element_id", "element");

@@ -145,7 +145,7 @@ public class Elements extends javax.swing.JFrame {
         tab1.getTableHeader().setEnabled(false);
         new DefTableModel(tab1, qGrCateg, eGroups.name);
         new DefTableModel(tab2, qElement, eArtikl.code, eArtikl.name, eElement.name, eElement.typset,
-                eElement.signset, eElement.groups1_id, eElement.groups3_id, eElement.todef, eElement.toset, eArtikl.noopt, eElement.markup) {
+                eElement.signset, eElement.groups1_id, eElement.groups2_id, eElement.todef, eElement.toset, eArtikl.noopt, eElement.markup) {
 
             public Object getValueAt(int col, int row, Object val) {
 
@@ -161,7 +161,7 @@ public class Elements extends javax.swing.JFrame {
                 } else if (val != null && columns[col] == eElement.groups1_id) {
                     return qGroups.find(eGroups.data(), eGroups.id, Integer.valueOf(String.valueOf(val))).get(eGroups.name);
 
-                } else if (val != null && columns[col] == eElement.groups3_id) {
+                } else if (val != null && columns[col] == eElement.groups2_id) {
                     return qGroups.find(eGroups.data(), eGroups.id, Integer.valueOf(String.valueOf(val))).get(eGroups.name);
                 }
                 return val;
@@ -171,7 +171,7 @@ public class Elements extends javax.swing.JFrame {
                 if (Elements.this.com5t != null && columns[columnIndex] == eArtikl.noopt) {
                     
                     Record elementRec = qElement.get(rowIndex);
-                    Object grupID = elementRec.get(eElement.groups3_id);
+                    Object grupID = elementRec.get(eElement.groups2_id);
                     if (grupID != null) {
 
                         int elemID = qElement.getAs(rowIndex, eElement.id);
@@ -287,7 +287,7 @@ public class Elements extends javax.swing.JFrame {
                                 -> rec.getInt(eGroups.npp) == Math.abs(groupID)).collect(Collectors.toList());
                         for (Record recElem : data()) {
                             for (Record recGrp : groupsList) {
-                                if (recElem.getInt(eElement.groups2_id) == recGrp.getInt(eGroups.id) && recGrp.getInt(eGroups.npp) == Math.abs(groupID)) {
+                                if (recElem.getInt(eElement.groups3_id) == recGrp.getInt(eGroups.id) && recGrp.getInt(eGroups.npp) == Math.abs(groupID)) {
                                     qElement.add(recElem);
                                     qElement.table(eArtikl.up).add(artiklList.stream().filter(rec
                                             -> recElem.getInt(eElement.artikl_id) == rec.getInt(eArtikl.id)).findFirst().get());
@@ -295,7 +295,7 @@ public class Elements extends javax.swing.JFrame {
                             }
                         }
                     } else { //детализация по категориям
-                        qElement.sql(eElement.data(), eElement.groups2_id, groupID).sort(eElement.name);
+                        qElement.sql(eElement.data(), eElement.groups3_id, groupID).sort(eElement.name);
                         qElement.table(eArtikl.up).join(qElement, eArtikl.data(), eElement.artikl_id, eArtikl.id);
                     }
 
@@ -310,7 +310,7 @@ public class Elements extends javax.swing.JFrame {
                                 -> rec.getInt(eGroups.npp) == Math.abs(groupID)).collect(Collectors.toList());
                         for (Record recElem : data()) {
                             for (Record recGrp : groupsList) {
-                                if (recElem.getInt(eElement.groups2_id) == recGrp.getInt(eGroups.id) && recGrp.getInt(eGroups.npp) == Math.abs(groupID)
+                                if (recElem.getInt(eElement.groups3_id) == recGrp.getInt(eGroups.id) && recGrp.getInt(eGroups.npp) == Math.abs(groupID)
                                         && (recElem.getInt(eElement.artikl_id) == artiklID || recElem.getInt(eElement.groups1_id) == seriID)) {
                                     qElement2.add(recElem);
                                     int id = recElem.getInt(eElement.artikl_id);
@@ -324,7 +324,7 @@ public class Elements extends javax.swing.JFrame {
                         int artiklID = com5t.artiklRecAn.getInt(eArtikl.id);
                         int seriID = com5t.artiklRecAn.getInt(eArtikl.groups4_id);
                         for (Record elemRec : eElement.data()) {
-                            if (elemRec.getInt(eElement.groups2_id) == groupID
+                            if (elemRec.getInt(eElement.groups3_id) == groupID
                                     && (elemRec.getInt(eElement.artikl_id) == artiklID || elemRec.getInt(eElement.groups1_id) == seriID)) {
                                 qElement2.add(elemRec);
                             }
@@ -412,7 +412,7 @@ public class Elements extends javax.swing.JFrame {
         UGui.buttonCellEditor(tab2, 6).addActionListener(event -> {
             int index = UGui.getIndexRec(tab2);
             if (index != -1) {
-                int id = qElement.getAs(index, eElement.groups3_id);
+                int id = qElement.getAs(index, eElement.groups2_id);
                 new DicGroups(this, listenerGroups, TypeGrup.GROUP_VST, id, true);
             }
         });
@@ -580,7 +580,7 @@ public class Elements extends javax.swing.JFrame {
             UGui.stopCellEditing(tab1, tab2, tab3, tab4, tab5);
             if (tab2.getBorder() != null) {
                 int groups_id = record.getInt(eGroups.id);
-                qElement.set(groups_id, UGui.getIndexRec(tab2), eElement.groups3_id);
+                qElement.set(groups_id, UGui.getIndexRec(tab2), eElement.groups2_id);
                 UGui.fireTableRowUpdated(tab2);
             }
         };
@@ -1264,7 +1264,7 @@ public class Elements extends javax.swing.JFrame {
                 if (result != null) {
                     for (int i = 0; i < qGrCateg.size(); ++i) {
                         if (result.equals(qGrCateg.get(i).getStr(eGroups.name))) {
-                            elementRec.setNo(eElement.groups2_id, qGrCateg.get(i).getInt(eGroups.id));
+                            elementRec.setNo(eElement.groups3_id, qGrCateg.get(i).getInt(eGroups.id));
                             qElement.update(elementRec);
                             UGui.setSelectedIndex(tab1, i);
                         }
@@ -1393,7 +1393,7 @@ public class Elements extends javax.swing.JFrame {
                 int id = groupsRec.getInt(eGroups.id);
                 if ((id == -1 || id == -5) == false) {
                     UGui.insertRecordCur(tab2, eElement.up, (record) -> {
-                        record.set(eElement.groups2_id, id);
+                        record.set(eElement.groups3_id, id);
                         record.set(eElement.todef, 1);
                         record.set(eElement.markup, 0);
                         int index = UGui.getIndexFind(tab2, eElement.id, record.get(eElement.id));
