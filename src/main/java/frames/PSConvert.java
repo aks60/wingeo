@@ -219,13 +219,13 @@ public class PSConvert {
             metaPart(cn2, st2);
             loadModels();
 
-            println(Color.MAGENTA, "Удаление лищних столбцов");
-            for (Field fieldUp : App.db) {
-                HashMap<String, String[]> hmDeltaCol = deltaColumn(mdb1, fieldUp);
-                for (Map.Entry<String, String[]> entry : hmDeltaCol.entrySet()) {
-                    executeSql("ALTER TABLE " + fieldUp.tname() + " DROP  " + entry.getKey() + ";");
-                }
-            }
+//            println(Color.MAGENTA, "Удаление лищних столбцов");
+//            for (Field fieldUp : App.db) {
+//                HashMap<String, String[]> hmDeltaCol = deltaColumn(mdb1, fieldUp);
+//                for (Map.Entry<String, String[]> entry : hmDeltaCol.entrySet()) {
+//                    executeSql("ALTER TABLE " + fieldUp.tname() + " DROP  " + entry.getKey() + ";");
+//                }
+//            }
             cn2.commit();
             cn2.setAutoCommit(true);
 
@@ -383,7 +383,7 @@ public class PSConvert {
         }
     }
 
-    //Секция удаления потеренных ссылок (фантомов)
+    //Секция удаления потеренных ссылок (фантомов) и удаления записей в зависимых таблицах
     public static void deletePart(Connection cn2, Statement st2) {
         try {
             println(Color.MAGENTA, "Секция удаления потеренных ссылок (фантомов) и удаления записей в зависимых таблицах");
@@ -493,7 +493,7 @@ public class PSConvert {
             updateSql(eJoindet.up, eJoindet.joinvar_id, "cunic", eJoinvar.up, "cunic");
             updateSql(eJoindet.up, eJoindet.artikl_id, "anumb", eArtikl.up, "code");
             executeSql("update joining set is_main = is_main / 256");
-            executeSql("update joining set groups_id = (select id from groups a where grup = 13 and a.name = joining.cpref)");
+            executeSql("update joining set groups_id = (select id from groups a where grup = 8 and npp = 1 and a.name = joining.cpref)");
             executeSql("update joinvar set types = types * 10 + cnext");
             executeSql("update joindet set color_fk = (select id from color a where a.cnumb = joindet.color_fk) where joindet.color_fk > 0 and joindet.color_fk != 100000");
             executeSql("update joindet set color_fk = (select id from groups a where a.grup = 7 and a.npp = joindet.color_fk) where joindet.color_fk < 0");
@@ -573,7 +573,7 @@ public class PSConvert {
         }
     }
 
-    //Секция ссылочной целостности
+    //Секция создания внешних ключей и уникальных индексов
     public static void metaPart(Connection cn2, Statement st2) {
         try {
             println(Color.MAGENTA, "Секция создания внешних ключей и уникальных индексов");
@@ -822,19 +822,23 @@ public class PSConvert {
                         + Connect.genId(eGroups.up) + "," + TypeGrup.COLOR_MAP.id + ",'" + rs.getString("PNAME") + "'," + rs.getInt("PNUMB") + ")";
                 st2.executeUpdate(sql);
             }
+            Set set = new HashSet();
             //Категории составов
             rs = st1.executeQuery("select distinct VPREF, ATYPM from VSTALST order by  ATYPM, VPREF");
             while (rs.next()) {
                 String sql = "insert into " + eGroups.up.tname() + "(ID, GRUP, NAME, NPP) values ("
                         + Connect.genId(eGroups.up) + "," + TypeGrup.CATEG_VST.id + ",'" + rs.getString("VPREF") + "'," + rs.getInt("ATYPM") + ")";
                 st2.executeUpdate(sql);
+                set.add(rs.getString("VPREF") + "-" + rs.getString("ATYPM"));
             }
             //Категории соединений
             rs = st1.executeQuery("select distinct CPREF from CONNLST order by CPREF");
             while (rs.next()) {
-                String sql = "insert into " + eGroups.up.tname() + "(ID, GRUP, NAME) values ("
-                        + Connect.genId(eGroups.up) + "," + TypeGrup.CATEG_JOIN.id + ",'" + rs.getString("CPREF") + "')";
-                st2.executeUpdate(sql);
+                if (set.add(rs.getString("CPREF") + "-" + "1")) {
+                    String sql = "insert into " + eGroups.up.tname() + "(ID, GRUP, NAME, NPP) values ("
+                            + Connect.genId(eGroups.up) + "," + TypeGrup.CATEG_VST.id + ",'" + rs.getString("CPREF") + "', 1)";
+                    st2.executeUpdate(sql);
+                }
             }
             //Категории комплектов
             rs = st1.executeQuery("select distinct KPREF from KOMPLST order by KPREF");
@@ -911,7 +915,7 @@ public class PSConvert {
             while (rs.next()) {
                 ++recordCount;
                 Object val = rs.getObject(id1);
-                Object[] obj = set.stream().filter(el -> el[1] != null && el[1].equals(val)).findFirst().orElse(null);
+                Object[] obj = set.stream().filter(el -> el[1] != null && el[1].equals(val)).findFirst().orElse(null); //(new Object[] {-3, -3});
                 if (obj != null) {
                     ++recordUpdate;
                     st2.addBatch("update " + table1.tname() + " set " + fk1.name() + " = " + obj[0] + " where id = " + rs.getObject("id"));

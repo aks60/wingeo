@@ -115,7 +115,7 @@ public class Joinings extends javax.swing.JFrame {
     public void loadingData() {
 
         tab2.setToolTipText("");
-        qGrCateg.sql(eGroups.data(), eGroups.grup, TypeGrup.CATEG_JOIN.id).sort(eGroups.npp, eGroups.name);
+        qGrCateg.sql(eGroups.data(), eGroups.grup, TypeGrup.CATEG_VST.id).sort(eGroups.npp, eGroups.name);
         qGroups.sql(eGroups.data(), eGroups.grup, TypeGrup.PARAM_USER.id, TypeGrup.COLOR_MAP.id).sort(eGroups.npp, eGroups.name);
         qColor.sql(eColor.data(), eColor.up);
         qArtikl.sql(eArtikl.data(), eArtikl.up);
@@ -1304,7 +1304,7 @@ public class Joinings extends javax.swing.JFrame {
         int id = Connect.genId(eGroups.up);
         Record joiningRec = eGroups.up.newRecord(Query.INS);
         joiningRec.setNo(eGroups.id, id);
-        joiningRec.setNo(eGroups.grup, TypeGrup.CATEG_JOIN.id);
+        joiningRec.setNo(eGroups.grup, TypeGrup.CATEG_VST.id);
         joiningRec.setNo(eGroups.npp, 0);
         joiningRec.setNo(eGroups.name, result);
         qGrCateg.insert(joiningRec);
