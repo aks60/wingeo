@@ -12,7 +12,6 @@ public enum TypeGrup implements Enam {
     SYS_DATA(9, "Расчётные данные"),
     CATEG_KIT(10, "Категории комплектов"),
     GROUP_VST(11, "Группы составов");
-    //CATEG_JOIN(13, "Категории соединений");
 
     public int id = 0;
     public String name = "";

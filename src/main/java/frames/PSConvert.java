@@ -768,6 +768,7 @@ public class PSConvert {
     //Загрузка груп
     public static void loadGroups(String mes) {
         println(Color.BLACK, mes);
+        Set set = new HashSet();
         try {
             //Расчётные данные
             ResultSet rs = st1.executeQuery("select * from SYSDATA where SUNIC in (2002, 2003, 2004, 2005, 2007, 2009"
@@ -822,8 +823,9 @@ public class PSConvert {
                         + Connect.genId(eGroups.up) + "," + TypeGrup.COLOR_MAP.id + ",'" + rs.getString("PNAME") + "'," + rs.getInt("PNUMB") + ")";
                 st2.executeUpdate(sql);
             }
-            Set set = new HashSet();
+            
             //Категории составов
+            set.clear();
             rs = st1.executeQuery("select distinct VPREF, ATYPM from VSTALST order by  ATYPM, VPREF");
             while (rs.next()) {
                 String sql = "insert into " + eGroups.up.tname() + "(ID, GRUP, NAME, NPP) values ("
@@ -847,6 +849,7 @@ public class PSConvert {
                         + Connect.genId(eGroups.up) + "," + TypeGrup.CATEG_KIT.id + ",'" + rs.getString("KPREF") + "', 0)";
                 st2.executeUpdate(sql);
             }
+            
             cn2.commit();
 
         } catch (SQLException e) {
