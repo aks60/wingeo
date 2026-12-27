@@ -96,6 +96,16 @@ public class TRecord {
         artiklRec(artiklRec);
     }
 
+    public TRecord(String place, Record variantRec, Record detailRec, Record artiklRec, ElemSimple elem5e, HashMap<Integer, String> mapParam) {
+        this.id = ++elem5e.winc.nppID;
+        this.elem5e = elem5e;
+        this.mapParam = mapParam;
+        this.variantRec = variantRec;
+        this.detailRec = detailRec;
+        this.place = place;
+        artiklRec(artiklRec);
+    }
+
     public TRecord(String place, double id, Record detailRec, Record artiklRec, HashMap<Integer, String> mapParam) {
         this.id = id;
         this.mapParam = mapParam;

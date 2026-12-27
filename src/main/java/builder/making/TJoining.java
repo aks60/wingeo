@@ -112,22 +112,22 @@ public class TJoining extends Cal5e {
                 int id2 = elemJoin.elem2.artiklRecAn.getInt(eArtikl.id);
 
                 //Cоединения для артикула1 и артикула2
-                Record joiningRec = eJoining.find(id1, id2);
-                List<Record> joinvarList = eJoinvar.filter(joiningRec.getInt(eJoining.id));
-                boolean go = variant2(elemJoin, joinvarList);
+                Record variantRec = eJoining.find(id1, id2);
+                List<Record> variantList = eJoinvar.filter(variantRec.getInt(eJoining.id));
+                boolean go = variant(elemJoin, variantList);
 
                 //Если неудача, ищем в аналоге соединения
-                if (go == false && joiningRec.getStr(eJoining.analog).isEmpty() == false) {
-                    joiningRec = eJoining.find2(joiningRec.getStr(eJoining.analog));
-                    joinvarList = eJoinvar.filter(joiningRec.getInt(eJoining.id));
-                    go = variant2(elemJoin, joinvarList);
+                if (go == false && variantRec.getStr(eJoining.analog).isEmpty() == false) {
+                    variantRec = eJoining.find2(variantRec.getStr(eJoining.analog));
+                    variantList = eJoinvar.filter(variantRec.getInt(eJoining.id));
+                    go = variant(elemJoin, variantList);
                 }
 
                 //Если неудача то ищем зеркальность
                 if (go == false) {
-                    joiningRec = eJoining.find(id2, id1);
-                    joinvarList = eJoinvar.filter2(joiningRec.getInt(eJoining.id));
-                    go = variant2(elemJoin, joinvarList);
+                    variantRec = eJoining.find(id2, id1);
+                    variantList = eJoinvar.filter2(variantRec.getInt(eJoining.id));
+                    go = variant(elemJoin, variantList);
                 }
             }
         } catch (Exception e) {
@@ -135,18 +135,18 @@ public class TJoining extends Cal5e {
         }
     }
 
-    public boolean variant2(ElemJoin elemJoin, List<Record> joinvarList) {
+    public boolean variant(ElemJoin elemJoin, List<Record> variantList) {
         try {
             HashMap<ElemJoin, Integer> mapJoinvar = new HashMap<ElemJoin, Integer>();
-            Collections.sort(joinvarList, (connvar1, connvar2) -> Integer.compare(connvar1.getInt(eJoinvar.prio), connvar2.getInt(eJoinvar.prio)));
+            Collections.sort(variantList, (connvar1, connvar2) -> Integer.compare(connvar1.getInt(eJoinvar.prio), connvar2.getInt(eJoinvar.prio)));
 
             //Цикл по вариантам соединения
-            for (Record joinvarRec : joinvarList) {
+            for (Record variantRec : variantList) {
 
                 //ФИЛЬТР вариантов  
-                if (joiningVar.filter(elemJoin, joinvarRec) == true) {
+                if (joiningVar.filter(elemJoin, variantRec) == true) {
                     joiningVar.listenerFire(); //выполним установочные параметры
-                    mapJoinvar.put(elemJoin, joinvarRec.getInt(eJoinvar.id));
+                    mapJoinvar.put(elemJoin, variantRec.getInt(eJoinvar.id));
                 }
             }
             //Детализация

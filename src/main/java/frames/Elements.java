@@ -31,7 +31,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import common.eProp;
-import common.listener.ListenerAction;
 import metadb.enums.TypeGrup;
 import metadb.enums.TypeSet;
 import metadb.enums.UseColor;
@@ -65,6 +64,7 @@ import java.util.LinkedList;
 import javax.swing.ImageIcon;
 import javax.swing.UIManager;
 import javax.swing.table.TableColumn;
+import metadb.domain.eJoining;
 import report.sup.ExecuteCmd;
 import report.sup.RTable;
 
@@ -169,7 +169,7 @@ public class Elements extends javax.swing.JFrame {
 
             public void setValueAt(Object aValue, int rowIndex, int columnIndex) {
                 if (Elements.this.com5t != null && columns[columnIndex] == eArtikl.noopt) {
-                    
+
                     Record elementRec = qElement.get(rowIndex);
                     Object grupID = elementRec.get(eElement.groups2_id);
                     if (grupID != null) {
@@ -1430,7 +1430,14 @@ public class Elements extends javax.swing.JFrame {
     private void btnDelete(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDelete
         if (tab1.getBorder() != null) {
             if (UGui.isDeleteRecord(tab1, this, tab2) == 0) {
-                UGui.deleteRecord(tab1);
+                Record recHas = qGrCateg.get(UGui.getIndexRec(tab1));
+                boolean elementHasFk = eElement.data().stream().anyMatch(rec -> rec.getInt(eElement.groups3_id) == recHas.getInt(eGroups.id));
+                boolean joiningHasFk = eJoining.data().stream().anyMatch(rec -> rec.getInt(eJoining.groups_id) == recHas.getInt(eGroups.id));
+                if (elementHasFk || joiningHasFk) {
+                    JOptionPane.showMessageDialog(null, "Нельзя удалить категорию, т.к. она применяется в 'Составах' или 'Соединениях'", "Предупреждение", JOptionPane.NO_OPTION);
+                } else {
+                    UGui.deleteRecord(tab1);
+                }
             }
         } else if (tab2.getBorder() != null) {
             if (UGui.isDeleteRecord(tab2, this, tab3, tab4) == 0) {

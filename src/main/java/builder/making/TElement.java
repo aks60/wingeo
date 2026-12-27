@@ -34,6 +34,9 @@ public class TElement extends Cal5e {
 
     private ElementVar elementVar = null;
     private ElementDet elementDet = null;
+    //private List<Record> variantList = new ArrayList<Record>();
+    //private Map<Integer, Integer> vargroupMap = new HashMap<Integer, Integer>();
+    private List<TRecord> specificList = new ArrayList<TRecord>();
 
     public TElement(Wincalc winc) {
         super(winc);
@@ -81,33 +84,122 @@ public class TElement extends Cal5e {
             //Цикл по списку элементов конструкции
             for (ElemSimple elem5e : listElem) {
 
+                //Москидка
                 if (elem5e.type == Type.MOSQUIT) {
                     ElemMosquit elemMosq = (ElemMosquit) elem5e;
-                    //По id - профиля
-                    List<Record> elementList4 = List.of(eElement.find(elemMosq.sysprofRec.getInt(eElement.id)));
+                    List<Record> elementList4 = List.of(eElement.find(elemMosq.sysprofRec.getInt(eElement.id))); //по id - профиля                    
                     //Цикл по списку элементов сторон маскитки
                     for (int side : List.of(0, 90, 180, 270)) {
                         elemMosq.anglHoriz = side; //устан. угол. проверяемой стороны
                         details(elementList4, elemMosq);
                     }
                 } else {
-                    //По artikl_id - артикула профилей
+
+                    //Артикулы (основные или аналоги) профилей - artikl_id
                     int artiklID = elem5e.artiklRecAn.getInt(eArtikl.id);
-                    List<Record> elementList3 = elementLst.stream().filter(rec
-                            -> artiklID == rec.getInt(eElement.artikl_id) && rec.getInt(eElement.todef) > 0).collect(Collectors.toList());
+                    List<Record> elementList3 = elementLst.stream().filter(rec -> 
+                            artiklID == rec.getInt(eElement.artikl_id) && rec.getInt(eElement.todef) > 0).collect(Collectors.toList());
                     details(elementList3, elem5e);
 
-                    //По groups1_id - серии профилей
+                    //Серии профилей - groups1_id
                     Record recordSer = elem5e.artiklRecAn;
                     int artID = recordSer.getInt(eArtikl.id);
                     int serID = recordSer.getInt(eArtikl.groups4_id);
-                    List<Record> elementList2 = elementLst.stream().filter(rec -> serID == rec.getInt(groups1_id)
-                            && artID != rec.getInt(artikl_id) && rec.getInt(todef) > 0).collect(Collectors.toList());
+                    List<Record> elementList2 = elementLst.stream().filter(rec -> 
+                            serID == rec.getInt(groups1_id) && artID != rec.getInt(artikl_id)).collect(Collectors.toList());
                     details(elementList2, elem5e);
                 }
             }
         } catch (Exception e) {
             System.err.println("Error: TElement.variant() " + e);
+        }
+    }
+
+    protected void details(List<Record> variantList, ElemSimple elem5e) {
+        try {
+            //Цикл по вариантам
+            for (Record variantRec : variantList) {
+
+                //ФИЛЬТР вариантов, параметры накапливаются в спецификации элемента
+                if (elementVar.filter(elem5e, variantRec) == true) {
+
+                    //Выполним установочные параметры (не успользую)
+                    elementVar.listenerFire();
+
+                    UColor.colorRuleFromParam(elem5e); //правило подбора текстур по параметру
+                    List<Record> elemdetList = eElemdet.find(variantRec.getInt(eElement.id)); //список элем. детализации
+
+                    //Цикл по детализации
+                    for (Record elemdetRec : elemdetList) {
+                        HashMap<Integer, String> mapParam = new HashMap<Integer, String>(); //тут накапливаются параметры детализации
+
+                        //ФИЛЬТР детализации, параметры накапливаются в mapParam
+                        if (elementDet.filter(mapParam, elem5e, elemdetRec) == true) {
+
+                            Record artiklRec = eArtikl.find(elemdetRec.getInt(eElemdet.artikl_id));
+                            TRecord spcAdd = new TRecord("ВСТ", variantRec, elemdetRec, artiklRec, elem5e, mapParam);
+                            //TRecord spcAdd = new TRecord("ВСТ", elemdetRec, artiklRec, elem5e, mapParam);
+
+                            //Подбор текстуры
+                            if (UColor.choiceFromArtOrSeri(spcAdd)) {
+
+                                //Если в списке детализации элем.контейнер, 
+                                //например профиль с префиксом @ в осн. специф.
+                                if (TypeArt.isType(artiklRec, TypeArt.X101, TypeArt.X102,
+                                        TypeArt.X103, TypeArt.X104, TypeArt.X105)) {
+                                    elem5e.spcRec.artiklRec(spcAdd.artiklRec); //подмена артикула в осн.спец.
+                                    elem5e.spcRec.color(spcAdd.colorID1, spcAdd.colorID2, spcAdd.colorID3);
+                                    specificList.add(spcAdd);
+                                    //elem5e.addSpecific(spcAdd);
+
+                                    //Контейнер маскитка не учавствует в цикле сторон
+                                } else if (TypeArt.isType(artiklRec, TypeArt.X520)) {
+                                    ElemMosquit alemMosq = (ElemMosquit) elem5e;
+                                    if (alemMosq.anglHoriz == 0) {
+                                        elem5e.spcRec.artiklRec(spcAdd.artiklRec); //подмена артикула в осн.спец.
+                                        elem5e.spcRec.color(spcAdd.colorID1, spcAdd.colorID2, spcAdd.colorID3);
+                                        specificList.add(spcAdd);
+                                        //elem5e.addSpecific(spcAdd);
+                                    }
+                                } else {
+                                    specificList.add(spcAdd);
+                                    //elem5e.addSpecific(spcAdd);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            
+            //Группы составов            
+            List<TRecord> groupList = specificList.stream().filter(spc -> spc.variantRec.get(eElement.groups2_id) != null).toList();
+            
+            if (!groupList.isEmpty()) {
+                TRecord tosetRec = groupList.stream().filter(spc -> spc.variantRec.getInt(eElement.toset) == 1).findFirst().orElse(null);
+                if (tosetRec != null) {
+                    elem5e.addSpecific(tosetRec);
+                    for (TRecord trec : specificList) {
+                        if (groupList.contains(trec) == false) {
+                            elem5e.addSpecific(trec);
+                        }
+                    }
+                } else {
+                    TRecord todefRec = groupList.stream().filter(spc -> spc.variantRec.getInt(eElement.todef) == 1).findFirst().orElse(null);
+                    if (todefRec != null) {
+                        elem5e.addSpecific(todefRec);
+                        for (TRecord trec : specificList) {
+                            if (groupList.contains(trec) == false) {
+                                elem5e.addSpecific(trec);
+                            }
+                        }
+                    }
+                }
+            } else {
+                specificList.forEach(spc -> elem5e.addSpecific(spc)); //в спецификацию);
+            }
+
+        } catch (Exception e) {
+            System.err.println("Error: TElement.details() " + e);
         }
     }
 
@@ -120,69 +212,5 @@ public class TElement extends Cal5e {
             System.err.println("Error: TElement.variant() " + e);
             return false;
         }
-    }
-
-    protected void details(List<Record> elementList, ElemSimple elem5e) {
-        try {
-            //Цикл по вариантам
-            for (Record elementRec : elementList) {
-
-                //ФИЛЬТР вариантов, параметры накапливаются в спецификации элемента
-                if (elementVar.filter(elem5e, elementRec) == true) {
-
-                    //Выполним установочные параметры (не успользую)
-                    elementVar.listenerFire();
-
-                    UColor.colorRuleFromParam(elem5e); //правило подбора текстур по параметру
-                    List<Record> elemdetList = eElemdet.find(elementRec.getInt(eElement.id)); //список элем. детализации
-
-                    //Цикл по детализации
-                    for (Record elemdetRec : elemdetList) {
-                        HashMap<Integer, String> mapParam = new HashMap<Integer, String>(); //тут накапливаются параметры детализации
-
-                        //ФИЛЬТР детализации, параметры накапливаются в mapParam
-                        if (elementDet.filter(mapParam, elem5e, elemdetRec) == true) {
-
-                            Record artiklRec = eArtikl.find(elemdetRec.getInt(eElemdet.artikl_id));
-                            TRecord spcAdd = new TRecord("ВСТ", elemdetRec, artiklRec, elem5e, mapParam);
-
-                            //Подбор текстуры
-                            if (UColor.choiceFromArtOrSeri(spcAdd)) {
-
-                                //Если в списке детализации элем.контейнер, 
-                                //например профиль с префиксом @ в осн. специф.
-                                if (TypeArt.isType(artiklRec, TypeArt.X101, TypeArt.X102,
-                                        TypeArt.X103, TypeArt.X104, TypeArt.X105)) {
-                                    elem5e.spcRec.artiklRec(spcAdd.artiklRec); //подмена артикула в осн.спец.
-                                    elem5e.spcRec.color(spcAdd.colorID1, spcAdd.colorID2, spcAdd.colorID3);
-                                    elem5e.addSpecific(elem5e.spcRec); //в спецификацию 
-
-                                    //Контейнер маскитка не учавствует в цикле сторон
-                                } else if (TypeArt.isType(artiklRec, TypeArt.X520)) {
-                                    ElemMosquit alemMosq = (ElemMosquit) elem5e;
-                                    if (alemMosq.anglHoriz == 0) {
-                                        elem5e.spcRec.artiklRec(spcAdd.artiklRec); //подмена артикула в осн.спец.
-                                        elem5e.spcRec.color(spcAdd.colorID1, spcAdd.colorID2, spcAdd.colorID3);
-                                        elem5e.addSpecific(elem5e.spcRec); //в спецификацию     
-                                    }
-                                } else {
-                                    elem5e.addSpecific(spcAdd); //в спецификацию
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        } catch (Exception e) {
-            System.err.println("Error: TElement.details() " + e);
-        }
-    }
-
-    //Галочки по умолчанию, обязательно, состав
-    public List<Record> filterCheckMark(int artiklID) {
-        List<Record> list = eElement.data().stream().filter(rec -> artiklID == rec.getInt(eElement.artikl_id)
-                && rec.getInt(eElement.todef) > 0).collect(Collectors.toList());
-
-        return list;
     }
 }
