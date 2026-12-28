@@ -252,6 +252,7 @@ public class ElemGlass extends ElemSimple {
     //Вложенная спецификация
     @Override
     public void addSpecific(TRecord spcAdd) {
+        spcAdd.place += "777";
         try {
             if (spcAdd.artiklRec.getStr(eArtikl.code).substring(0, 1).equals("@")) {
                 return;

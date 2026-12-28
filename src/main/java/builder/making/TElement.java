@@ -31,11 +31,8 @@ public class TElement extends Cal5e {
 
     public List<Record> elementLst = new ArrayList<Record>();
     public List<Record> elempar1Lst = null;
-
     private ElementVar elementVar = null;
     private ElementDet elementDet = null;
-    //private List<Record> variantList = new ArrayList<Record>();
-    //private Map<Integer, Integer> vargroupMap = new HashMap<Integer, Integer>();
     private List<TRecord> specificList = new ArrayList<TRecord>();
 
     public TElement(Wincalc winc) {
@@ -117,6 +114,8 @@ public class TElement extends Cal5e {
 
     protected void details(List<Record> variantList, ElemSimple elem5e) {
         try {
+            specificList.clear();
+            
             //Цикл по вариантам
             for (Record variantRec : variantList) {
 
@@ -138,7 +137,6 @@ public class TElement extends Cal5e {
 
                             Record artiklRec = eArtikl.find(elemdetRec.getInt(eElemdet.artikl_id));
                             TRecord spcAdd = new TRecord("ВСТ", variantRec, elemdetRec, artiklRec, elem5e, mapParam);
-                            //TRecord spcAdd = new TRecord("ВСТ", elemdetRec, artiklRec, elem5e, mapParam);
 
                             //Подбор текстуры
                             if (UColor.choiceFromArtOrSeri(spcAdd)) {
@@ -150,7 +148,6 @@ public class TElement extends Cal5e {
                                     elem5e.spcRec.artiklRec(spcAdd.artiklRec); //подмена артикула в осн.спец.
                                     elem5e.spcRec.color(spcAdd.colorID1, spcAdd.colorID2, spcAdd.colorID3);
                                     specificList.add(spcAdd);
-                                    //elem5e.addSpecific(spcAdd);
 
                                     //Контейнер маскитка не учавствует в цикле сторон
                                 } else if (TypeArt.isType(artiklRec, TypeArt.X520)) {
@@ -159,11 +156,9 @@ public class TElement extends Cal5e {
                                         elem5e.spcRec.artiklRec(spcAdd.artiklRec); //подмена артикула в осн.спец.
                                         elem5e.spcRec.color(spcAdd.colorID1, spcAdd.colorID2, spcAdd.colorID3);
                                         specificList.add(spcAdd);
-                                        //elem5e.addSpecific(spcAdd);
                                     }
                                 } else {
                                     specificList.add(spcAdd);
-                                    //elem5e.addSpecific(spcAdd);
                                 }
                             }
                         }
