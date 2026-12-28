@@ -56,6 +56,7 @@ public class TRecord {
         this.place = spec.place;
         this.code = spec.code;
         this.artiklRec = spec.artiklRec;
+        this.variantRec = spec.variantRec;
         this.detailRec = spec.detailRec;
         this.name = spec.name;
         this.colorID1 = spec.colorID1;
@@ -87,6 +88,14 @@ public class TRecord {
         this.mapParam = new HashMap<Integer, String>();
     }
 
+    public TRecord(String place, Record artiklRec, ElemSimple elem5e, HashMap<Integer, String> mapParam) {
+        this.id = ++elem5e.winc.nppID;
+        this.elem5e = elem5e;
+        this.mapParam = mapParam;
+        this.place = place;
+        artiklRec(artiklRec);
+    }
+
     public TRecord(String place, Record detailRec, Record artiklRec, ElemSimple elem5e, HashMap<Integer, String> mapParam) {
         this.id = ++elem5e.winc.nppID;
         this.elem5e = elem5e;
@@ -96,15 +105,15 @@ public class TRecord {
         artiklRec(artiklRec);
     }
 
-    public TRecord(String place, Record variantRec, Record detailRec, Record artiklRec, ElemSimple elem5e, HashMap<Integer, String> mapParam) {
-        this.id = ++elem5e.winc.nppID;
-        this.elem5e = elem5e;
-        this.mapParam = mapParam;
-        this.variantRec = variantRec;
-        this.detailRec = detailRec;
-        this.place = place;
-        artiklRec(artiklRec);
-    }
+//    public TRecord(String place, Record variantRec, Record detailRec, Record artiklRec, ElemSimple elem5e, HashMap<Integer, String> mapParam) {
+//        this.id = ++elem5e.winc.nppID;
+//        this.elem5e = elem5e;
+//        this.mapParam = mapParam;
+//        this.variantRec = variantRec;
+//        this.detailRec = detailRec;
+//        this.place = place;
+//        artiklRec(artiklRec);
+//    }
 
     public TRecord(String place, double id, Record detailRec, Record artiklRec, HashMap<Integer, String> mapParam) {
         this.id = id;
@@ -120,6 +129,11 @@ public class TRecord {
         this.waste = artiklRec.getDbl(eArtikl.otx_norm);
         this.unit = artiklRec.getInt(eArtikl.unit);
         this.artiklRec = artiklRec;
+    }
+    
+    public void constructive(Record variantRec, Record detailRec) {
+        this.variantRec = variantRec;
+        this.detailRec = detailRec;        
     }
 
     public void color(int colorID1, int colorID2, int colorID3) {

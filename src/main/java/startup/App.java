@@ -163,7 +163,7 @@ public enum App {
                         frame = new Elements((int) param[0]);
                     } else if (param.length == 2) {
                         frame = new Elements((int) param[0], (Com5t) param[1]);
-                    }
+                    } 
                     break;
                 case Param:
                     if (param.length == 0) {

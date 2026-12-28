@@ -1,5 +1,6 @@
 package frames;
 
+import builder.Wincalc;
 import builder.making.TElement;
 import builder.model.Com5t;
 import builder.model.ElemSimple;
@@ -29,6 +30,7 @@ import metadb.domain.eJoindet;
 import builder.param.ParamList;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import common.eProp;
 import metadb.enums.TypeGrup;
@@ -65,6 +67,7 @@ import javax.swing.ImageIcon;
 import javax.swing.UIManager;
 import javax.swing.table.TableColumn;
 import metadb.domain.eJoining;
+import metadb.enums.PKjson;
 import report.sup.ExecuteCmd;
 import report.sup.RTable;
 
@@ -80,7 +83,8 @@ public class Elements extends javax.swing.JFrame {
     private Query qElempar2 = new Query(eElempar2.values());
     private Com5t com5t = null;
     private int sysprodID = -1;
-    private JsonArray consistList = null;
+    private TElement tElement = null;
+    private JsonArray elementList = null;
     private ListenerRecord listenerArtikl, listenerTypset, listenerSeries, listenerGroups, listenerColor, listenerColvar1, listenerColvar2, listenerColvar3;
 
     public Elements() {
@@ -106,14 +110,17 @@ public class Elements extends javax.swing.JFrame {
         initComponents();
         this.com5t = com5t;
         this.sysprodID = sysprodID;
-        consistList = com5t.gson.param.getAsJsonArray("consistList");
+        this.elementList = com5t.gson.param.getAsJsonArray(PKjson.elementList);
+        this.tElement = new TElement(com5t.winc);
+        this.tElement.prepare();
+        this.tElement.variant();        
         initElements();
         listenerSet();
         loadingData();
         loadingModel();
         listenerAdd();
     }
-
+    
     public void loadingData() {
 
         qColor.sql(eColor.data(), eColor.up);
@@ -156,7 +163,7 @@ public class Elements extends javax.swing.JFrame {
                 } else if (com5t != null && columns[col] == eArtikl.noopt) {
                     int elemID = qElement.getAs(row, eElement.id);
                     JsonElement jp = new JsonPrimitive(elemID);
-                    return (consistList != null) ? consistList.contains(jp) : false;
+                    return (elementList != null) ? elementList.contains(jp) : false;
 
                 } else if (val != null && columns[col] == eElement.groups1_id) {
                     return qGroups.find(eGroups.data(), eGroups.id, Integer.valueOf(String.valueOf(val))).get(eGroups.name);
@@ -175,15 +182,15 @@ public class Elements extends javax.swing.JFrame {
                     if (grupID != null) {
 
                         int elemID = qElement.getAs(rowIndex, eElement.id);
-                        JsonArray arr = com5t.gson.param.getAsJsonArray("consistList");
+                        JsonArray arr = com5t.gson.param.getAsJsonArray(PKjson.elementList);
                         if (arr == null) {
                             arr = new JsonArray();
                             arr.add(new JsonPrimitive(elemID));
                         } else {
                             arr.set(0, new JsonPrimitive(elemID));
                         }
-                        com5t.gson.param.add("consistList", arr);
-                        consistList = arr;
+                        com5t.gson.param.add(PKjson.elementList, arr);
+                        elementList = arr;
 
                         String script = com5t.winc.gson.toJson();
                         Record sysprodRec = eSysprod.find(sysprodID);
@@ -1485,7 +1492,23 @@ public class Elements extends javax.swing.JFrame {
     }//GEN-LAST:event_ppmClick
 
     private void btnTestActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTestActionPerformed
-        //TEST();
+        
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty(PKjson.elementID, 777);
+        
+
+        // 1. Создаем JSON-массив
+        JsonArray tagsArray = new JsonArray();
+
+        // 2. Добавляем элементы в массив (числа, строки, символы, другие объекты)
+        tagsArray.add(177);
+        tagsArray.add(277);
+        tagsArray.add(377); // Можно добавлять и Character
+
+        // 3. Добавляем массив в основной JsonObject через метод add()
+        jsonObject.add(PKjson.elementList, tagsArray);
+        
+        System.out.println(jsonObject.toString());
     }//GEN-LAST:event_btnTestActionPerformed
 
     private void findPathSystree(Record record, StringBuffer path) {
