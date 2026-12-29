@@ -126,7 +126,7 @@ public class TElement extends Cal5e {
             }
 
             //‘ильтр вариантам
-            Set<Record> variant3Set = new HashSet<Record>();
+            Set<Record> variantFilter = new HashSet<Record>();
             for (Record variantRec : variant2Set) {
 
                 //‘»Ћ№“– вариантов, параметры накапливаютс€ в спецификации элемента
@@ -137,26 +137,28 @@ public class TElement extends Cal5e {
 
                     UColor.colorRuleFromParam(elem5e); //правило подбора текстур по параметру
 
-                    variant3Set.add(variantRec);
+                    variantFilter.add(variantRec);
                 }
             }
             //√руппы составов  
-//            List<Record> groupList = variantList.stream().filter(rec -> rec.get(eElement.groups2_id) != null).toList();
-//            if (groupList.isEmpty() == false) {
-//                variant3Set.removeAll(groupList);
-//
-//                Record tosetRec = groupList.stream().filter(rec -> rec.getInt(eElement.toset) == 1).findFirst().orElse(null);
-//                if (tosetRec != null) {
-//                    variant3Set.add(tosetRec);
-//                } else {
-//                    Record todefRec = groupList.stream().filter(rec -> rec.getInt(eElement.todef) == 1).findFirst().orElse(null);
-//                    if (todefRec != null) {
-//                        variant3Set.add(todefRec);
-//                    }
-//                }
-//            }
+            if (variantFilter.size() > 1) {
+                List<Record> groupList = variantFilter.stream().filter(rec -> rec.get(eElement.groups2_id) != null).toList();
+                if (groupList.isEmpty() == false) {
+                    variantFilter.removeAll(groupList);
 
-            variant3Set.forEach(variantRec -> details(variantRec, elem5e));
+                    Record tosetRec = groupList.stream().filter(rec -> rec.getInt(eElement.toset) == 1).findFirst().orElse(null);
+                    if (tosetRec != null) {
+                        variantFilter.add(tosetRec);
+                    } else {
+                        Record todefRec = groupList.stream().filter(rec -> rec.getInt(eElement.todef) == 1).findFirst().orElse(null);
+                        if (todefRec != null) {
+                            variantFilter.add(todefRec);
+                        }
+                    }
+                }
+            }
+
+            variantFilter.forEach(variantRec -> details(variantRec, elem5e));
 
         } catch (Exception e) {
             System.err.println("Error: TElement.variant(elem5e) " + e);
