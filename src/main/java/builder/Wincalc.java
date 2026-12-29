@@ -304,7 +304,7 @@ public class Wincalc {
 
     //Спецификация и тарификация 
     public void specific(Record projectRec, boolean norm_otx) {
-
+        System.out.println(eProp.role.startsWith("MANAGER"));
         this.weight = 0;
         this.cost1 = 0;
         this.cost2 = 0;
@@ -333,7 +333,7 @@ public class Wincalc {
             }
 
             //Если спецификация на продукт менеджера
-            if ("MANAGER".regionMatches(0, eProp.role, 0, 6) == true) {
+            if (eProp.role.startsWith("MANAGER,") == true) {
                 //Скидка менеджера в проекте
                 double discWin = projectRec.getDbl(eProject.disc_win, 0);
                 for (TRecord tRecord : this.listSpec) {
