@@ -111,7 +111,7 @@ public class Elements extends javax.swing.JFrame {
         this.com5t = com5t;
         this.sysprodID = sysprodID;
         this.elementList = com5t.gson.param.getAsJsonArray(PKjson.elementList);
-        this.tElement = new TElement(com5t.winc);
+        this.tElement = new TElement(com5t.winc, true);
         this.tElement.prepare();
         this.tElement.variant();        
         initElements();
