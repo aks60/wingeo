@@ -49,6 +49,12 @@ public class TJoining extends Cal5e {
     public JoiningVar joiningVar = null;
     public JoiningDet joiningDet = null;
 
+    public TJoining(Wincalc winc) {
+        super(winc);
+        joiningVar = new JoiningVar(winc);
+        joiningDet = new JoiningDet(winc);
+    }
+
     public TJoining(Wincalc winc, boolean shortPass) {
         super(winc);
         joiningVar = new JoiningVar(winc);

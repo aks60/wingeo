@@ -96,7 +96,7 @@ public class Specifics extends javax.swing.JFrame {
                 JsonElement je = new Gson().fromJson(script, JsonElement.class);
                 je.getAsJsonObject().addProperty("nuni", prjprodRec.getInt(ePrjprod.systree_id));
                 winc.build(je.toString());
-                winc.specific(projectRec, cbx2.getSelectedIndex() == 0, true);
+                winc.specific(projectRec, cbx2.getSelectedIndex() == 0);
                 this.listTRec.addAll(winc.listSpec); //добавим спецификацию                
 
                 //Добавим комплекты
@@ -119,7 +119,7 @@ public class Specifics extends javax.swing.JFrame {
                 je.getAsJsonObject().addProperty("nuni", sysprodRec.getInt(eSysprod.systree_id));
                 winc.build(je.toString());
                 
-                winc.specific(projectRec, cbx2.getSelectedIndex() == 0, false);
+                winc.specific(projectRec, cbx2.getSelectedIndex() == 0);
                 this.listTRec.addAll(winc.listSpec); //добавим спецификацию                   
             } else {
                 JOptionPane.showMessageDialog(this, "Выберите конструкцию в системе профилей", "Предупреждение", JOptionPane.OK_OPTION);

@@ -83,7 +83,7 @@ public class RMaterial {
             String script = prjprodRec.getStr(ePrjprod.script);
             if (script.isEmpty() == false) {
                 winc.build(script); //калкул€ци€ 
-                winc.specific(projectRec, true, true);
+                winc.specific(projectRec, true);
                 winList.addAll(winc.listSpec);
                 kitList.addAll(Kitcalc.tarifficProd(winc, prjprodRec, 0, 0, true, true)); //добавим комплекты
             }
@@ -125,7 +125,7 @@ public class RMaterial {
             String script = prjprodRec.getStr(ePrjprod.script);
             if (script.isEmpty() == false) {
                 winc.build(script); //калкул€ци€ 
-                winc.specific(projectRec, true, true);
+                winc.specific(projectRec, true);
                 winList.addAll(winc.listSpec);
             }
         }

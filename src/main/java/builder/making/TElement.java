@@ -20,6 +20,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import static metadb.domain.eElement.artikl_id;
 import static metadb.domain.eElement.groups1_id;
+import static metadb.domain.eElement.todef;
 import metadb.domain.eElempar1;
 import metadb.domain.eSysprof;
 
@@ -30,7 +31,6 @@ import metadb.domain.eSysprof;
 public class TElement extends Cal5e {
 
     public List<Record> variantLst = new ArrayList<Record>();
-    //public List<Record> variantWin = new ArrayList<Record>();
     public List<Record> elempar1Lst = null;
 
     private ElementVar elementVar = null;
@@ -38,16 +38,17 @@ public class TElement extends Cal5e {
 
     public TElement(Wincalc winc) {
         super(winc);
-        prepare();
         elementVar = new ElementVar(winc);
         elementDet = new ElementDet(winc);
+        prepare();
     }
 
     public TElement(Wincalc winc, boolean shortPass) {
         super(winc);
-        prepare();
+        this.shortPass = shortPass;      
         elementVar = new ElementVar(winc);
         elementDet = new ElementDet(winc);
+        prepare(); 
     }
 
     //Только список профилей системы и аналогов
@@ -80,15 +81,15 @@ public class TElement extends Cal5e {
         elempar1Lst = eElempar1.data().stream().filter(rec -> fkKeys.contains(rec.getInt(eElempar1.element_id))).collect(Collectors.toList());
     }
 
-    //Идем по списку профилей
+    //Идем по списку элементов
     public void variant() {
         try {
             ArrayList<ElemSimple> listElem = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE,
-                    Type.IMPOST, Type.SHTULP, Type.STOIKA, Type.GLASS, Type.MOSQUIT); //список элементов конструкции            
+                    Type.IMPOST, Type.SHTULP, Type.STOIKA, Type.GLASS, Type.MOSQUIT); //список элементов конструкции
 
             //Цикл по списку элементов конструкции
             for (ElemSimple elem5e : listElem) {
-                varian(elem5e);
+                variant(elem5e);
             }
         } catch (Exception e) {
             System.err.println("Error: TElement.variant() " + e);
@@ -96,15 +97,15 @@ public class TElement extends Cal5e {
     }
 
     //Идем по списку профилей
-    public void varian(ElemSimple elem5e) {
+    public void variant(ElemSimple elem5e) {
         try {
             List<Record> variantList = new ArrayList<Record>();
             Set<Record> variant2Set = new HashSet<Record>();
 
             //Москидка
             if (elem5e.type == Type.MOSQUIT) {
-                ElemMosquit elemMosq = (ElemMosquit) elem5e;
-                variantList = List.of(eElement.find(elemMosq.sysprofRec.getInt(eElement.id))); //по id - профиля                    
+                ElemMosquit elemMosq = (ElemMosquit) elem5e;                
+                variantList = List.of(eElement.find(elemMosq.sysprofRec.getInt(eElement.id))); //по id - профиля
                 //Цикл по списку элементов сторон маскитки
                 for (int side : List.of(0, 90, 180, 270)) {
                     elemMosq.anglHoriz = side; //устан. угол. проверяемой стороны
@@ -120,8 +121,8 @@ public class TElement extends Cal5e {
                 //Серии профилей - groups1_id
                 int artID = elem5e.artiklRecAn.getInt(eArtikl.id);
                 int serID = elem5e.artiklRecAn.getInt(eArtikl.groups4_id);
-                variantList = variantLst.stream().filter(rec
-                        -> serID == rec.getInt(groups1_id) && artID != rec.getInt(artikl_id)).collect(Collectors.toList());
+                variantList = variantLst.stream().filter(rec -> serID == rec.getInt(groups1_id)
+                        && artID != rec.getInt(artikl_id) && rec.getInt(todef) > 0).collect(Collectors.toList());
                 variant2Set.addAll(variantList);
             }
 
@@ -140,6 +141,7 @@ public class TElement extends Cal5e {
                     variantFilter.add(variantRec);
                 }
             }
+
             //Группы составов  
             if (variantFilter.size() > 1) {
                 List<Record> groupList = variantFilter.stream().filter(rec -> rec.get(eElement.groups2_id) != null).toList();
@@ -161,13 +163,14 @@ public class TElement extends Cal5e {
             variantFilter.forEach(variantRec -> details(variantRec, elem5e));
 
         } catch (Exception e) {
-            System.err.println("Error: TElement.variant(elem5e) " + e);
+            System.err.println("Error: TElement.variant() " + e);
         }
     }
 
     protected void details(Record variantRec, ElemSimple elem5e) {
         try {
             if (shortPass == false) {
+
                 List<Record> detailList = eElemdet.find(variantRec.getInt(eElement.id)); //список элем. детализации
 
                 //Цикл по детализации
@@ -190,15 +193,15 @@ public class TElement extends Cal5e {
 
                                 elem5e.spcRec.artiklRec(spcAdd.artiklRec); //подмена артикула в осн.спец.
                                 elem5e.spcRec.color(spcAdd.colorID1, spcAdd.colorID2, spcAdd.colorID3);
-                                elem5e.addSpecific(spcAdd); //в спецификацию
+                                elem5e.addSpecific(elem5e.spcRec); //в спецификацию 
 
                                 //Контейнер маскитка не учавствует в цикле сторон
                             } else if (TypeArt.isType(artiklRec, TypeArt.X520)) {
-                                ElemMosquit elemMosq = (ElemMosquit) elem5e;
-                                if (elemMosq.anglHoriz == 0) {
+                                ElemMosquit alemMosq = (ElemMosquit) elem5e;
+                                if (alemMosq.anglHoriz == 0) {
                                     elem5e.spcRec.artiklRec(spcAdd.artiklRec); //подмена артикула в осн.спец.
                                     elem5e.spcRec.color(spcAdd.colorID1, spcAdd.colorID2, spcAdd.colorID3);
-                                    elem5e.addSpecific(spcAdd); //в спецификацию
+                                    elem5e.addSpecific(elem5e.spcRec); //в спецификацию     
                                 }
                             } else {
                                 elem5e.addSpecific(spcAdd); //в спецификацию
