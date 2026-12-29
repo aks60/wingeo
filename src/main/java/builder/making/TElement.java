@@ -141,6 +141,7 @@ public class TElement extends Cal5e {
         try {
             if (shortPass == false) {
                 List<TRecord> specificsElem = new ArrayList<TRecord>();
+                
                 //Цикл по детализации
                 for (Record detailRec : detailList) {
                     HashMap<Integer, String> mapParam = new HashMap<Integer, String>(); //тут накапливаются параметры детализации
