@@ -141,20 +141,20 @@ public class TElement extends Cal5e {
                 }
             }
             //Группы составов  
-            List<Record> groupList = variantList.stream().filter(rec -> rec.get(eElement.groups2_id) != null).toList();
-            if (groupList.isEmpty() == false) {
-                variant3Set.removeAll(groupList);
-
-                Record tosetRec = groupList.stream().filter(rec -> rec.getInt(eElement.toset) == 1).findFirst().orElse(null);
-                if (tosetRec != null) {
-                    variant3Set.add(tosetRec);
-                } else {
-                    Record todefRec = groupList.stream().filter(rec -> rec.getInt(eElement.todef) == 1).findFirst().orElse(null);
-                    if (todefRec != null) {
-                        variant3Set.add(todefRec);
-                    }
-                }
-            }
+//            List<Record> groupList = variantList.stream().filter(rec -> rec.get(eElement.groups2_id) != null).toList();
+//            if (groupList.isEmpty() == false) {
+//                variant3Set.removeAll(groupList);
+//
+//                Record tosetRec = groupList.stream().filter(rec -> rec.getInt(eElement.toset) == 1).findFirst().orElse(null);
+//                if (tosetRec != null) {
+//                    variant3Set.add(tosetRec);
+//                } else {
+//                    Record todefRec = groupList.stream().filter(rec -> rec.getInt(eElement.todef) == 1).findFirst().orElse(null);
+//                    if (todefRec != null) {
+//                        variant3Set.add(todefRec);
+//                    }
+//                }
+//            }
 
             variant3Set.forEach(variantRec -> details(variantRec, elem5e));
 
