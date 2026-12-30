@@ -95,6 +95,14 @@ public class Com5t {
         return (this.id == ((Com5t) obj).id);
     }
 
+    @Override
+    public String toString() {
+        String art = (artiklRecAn == null) ? "null" : artiklRecAn.getStr(eArtikl.code);
+        double ownerID = (owner == null) ? -1 : owner.id;
+        return " art=" + art + ", type=" + type + ", layout=" + layout() + ", owner=" + ownerID + ", id=" + id
+                + ", x1=" + x1() + ", y1=" + y1() + ", x2=" + x2() + ", y2=" + y2();
+    }
+    
     // <editor-fold defaultstate="collapsed" desc="GET-SET">
     public Double x1() {
         return gson.x1;
@@ -142,14 +150,6 @@ public class Com5t {
 
     public Double height() {
         return (y2() > y1()) ? y2() - y1() : y1() - y2();
-    }
-
-    @Override
-    public String toString() {
-        String art = (artiklRecAn == null) ? "null" : artiklRecAn.getStr(eArtikl.code);
-        double ownerID = (owner == null) ? -1 : owner.id;
-        return " art=" + art + ", type=" + type + ", layout=" + layout() + ", owner=" + ownerID + ", id=" + id
-                + ", x1=" + x1() + ", y1=" + y1() + ", x2=" + x2() + ", y2=" + y2();
     }
     // </editor-fold>
 }

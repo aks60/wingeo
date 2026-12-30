@@ -304,7 +304,6 @@ public class Wincalc {
 
     //Спецификация и тарификация 
     public void specific(Record projectRec, boolean norm_otx) {
-        System.out.println(eProp.role.startsWith("MANAGER"));
         this.weight = 0;
         this.cost1 = 0;
         this.cost2 = 0;
