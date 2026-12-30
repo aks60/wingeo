@@ -157,8 +157,9 @@ public class TElement extends Cal5e {
                     }
                 }
             }
-
-            variantFilter.forEach(variantRec -> details(variantRec, elem5e));
+            if (shortPass == false) {
+                variantFilter.forEach(variantRec -> details(variantRec, elem5e));
+            }
 
         } catch (Exception e) {
             System.err.println("Error: TElement.variant(elem5e)" + e);
@@ -167,43 +168,40 @@ public class TElement extends Cal5e {
 
     protected void details(Record variantRec, ElemSimple elem5e) {
         try {
-            if (shortPass == false) {
+            List<Record> detailList = eElemdet.find(variantRec.getInt(eElement.id)); //список элем. детализации
 
-                List<Record> detailList = eElemdet.find(variantRec.getInt(eElement.id)); //список элем. детализации
+            //Цикл по детализации
+            for (Record detailRec : detailList) {
+                HashMap<Integer, String> mapParam = new HashMap<Integer, String>(); //тут накапливаются параметры детализации
 
-                //Цикл по детализации
-                for (Record detailRec : detailList) {
-                    HashMap<Integer, String> mapParam = new HashMap<Integer, String>(); //тут накапливаются параметры детализации
+                //ФИЛЬТР детализации, параметры накапливаются в mapParam
+                if (elementDet.filter(mapParam, elem5e, detailRec) == true) {
+                    Record artiklRec = eArtikl.find(detailRec.getInt(eElemdet.artikl_id));
 
-                    //ФИЛЬТР детализации, параметры накапливаются в mapParam
-                    if (elementDet.filter(mapParam, elem5e, detailRec) == true) {
-                        Record artiklRec = eArtikl.find(detailRec.getInt(eElemdet.artikl_id));
+                    TRecord spcAdd = new TRecord("ВСТ", variantRec, detailRec, artiklRec, elem5e, mapParam);
 
-                        TRecord spcAdd = new TRecord("ВСТ", variantRec, detailRec, artiklRec, elem5e, mapParam);
+                    //Подбор текстуры
+                    if (UColor.choiceFromArtOrSeri(spcAdd)) {
 
-                        //Подбор текстуры
-                        if (UColor.choiceFromArtOrSeri(spcAdd)) {
+                        //Если в списке детализации элем.контейнер, 
+                        //например профиль с префиксом @ в осн. специф.
+                        if (TypeArt.isType(artiklRec, TypeArt.X101, TypeArt.X102,
+                                TypeArt.X103, TypeArt.X104, TypeArt.X105)) {
 
-                            //Если в списке детализации элем.контейнер, 
-                            //например профиль с префиксом @ в осн. специф.
-                            if (TypeArt.isType(artiklRec, TypeArt.X101, TypeArt.X102,
-                                    TypeArt.X103, TypeArt.X104, TypeArt.X105)) {
+                            elem5e.spcRec.artiklRec(spcAdd.artiklRec); //подмена артикула в осн.спец.
+                            elem5e.spcRec.color(spcAdd.colorID1, spcAdd.colorID2, spcAdd.colorID3);
+                            elem5e.addSpecific(elem5e.spcRec); //в спецификацию 
 
+                            //Контейнер маскитка не учавствует в цикле сторон
+                        } else if (TypeArt.isType(artiklRec, TypeArt.X520)) {
+                            ElemMosquit alemMosq = (ElemMosquit) elem5e;
+                            if (alemMosq.anglHoriz == 0) {
                                 elem5e.spcRec.artiklRec(spcAdd.artiklRec); //подмена артикула в осн.спец.
                                 elem5e.spcRec.color(spcAdd.colorID1, spcAdd.colorID2, spcAdd.colorID3);
-                                elem5e.addSpecific(elem5e.spcRec); //в спецификацию 
-
-                                //Контейнер маскитка не учавствует в цикле сторон
-                            } else if (TypeArt.isType(artiklRec, TypeArt.X520)) {
-                                ElemMosquit alemMosq = (ElemMosquit) elem5e;
-                                if (alemMosq.anglHoriz == 0) {
-                                    elem5e.spcRec.artiklRec(spcAdd.artiklRec); //подмена артикула в осн.спец.
-                                    elem5e.spcRec.color(spcAdd.colorID1, spcAdd.colorID2, spcAdd.colorID3);
-                                    elem5e.addSpecific(elem5e.spcRec); //в спецификацию     
-                                }
-                            } else {
-                                elem5e.addSpecific(spcAdd); //в спецификацию
+                                elem5e.addSpecific(elem5e.spcRec); //в спецификацию     
                             }
+                        } else {
+                            elem5e.addSpecific(spcAdd); //в спецификацию
                         }
                     }
                 }

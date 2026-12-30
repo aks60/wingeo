@@ -180,7 +180,9 @@ public class TJoining extends Cal5e {
                 }
             }
             //Детализация
-            return detals(mapJoinvar);
+            if (shortPass == false) {
+                return detals(mapJoinvar);
+            }
 
         } catch (Exception e) {
             System.err.println("Error: Joining.variant(elemJoin, variantLis) " + e);
