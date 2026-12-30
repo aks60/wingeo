@@ -21,12 +21,15 @@ import metadb.enums.Type;
 import java.util.ArrayList;
 import java.util.HashMap;
 import static java.util.stream.Collectors.toList;
+import javax.swing.JOptionPane;
 import org.locationtech.jts.algorithm.Angle;
 import org.locationtech.jts.geom.Coordinate;
+import org.locationtech.jts.geom.Envelope;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.LineSegment;
 import org.locationtech.jts.geom.Point;
 import org.locationtech.jts.geom.Polygon;
+import startup.App;
 
 /**
  * Фурнитура
@@ -38,13 +41,24 @@ public class TFurniture extends Cal5e {
     private final List LEVEL = List.of(9, 11, 12); //замок, ручка, петля 
     private boolean max_size_message = true;
 
+    public TFurniture(Wincalc winc) {
+        super(winc);
+        furnitureVar = new FurnitureVar(winc);
+        furnitureDet = new FurnitureDet(winc);
+    }
+
     public TFurniture(Wincalc winc, boolean shortPass) {
         super(winc);
         furnitureVar = new FurnitureVar(winc);
         furnitureDet = new FurnitureDet(winc);
         this.shortPass = shortPass;
     }
-
+    
+    //Только список фурнитур в системе
+    public void prepare() {
+        
+    }
+    
     /**
      * 0-полный расчёт. 1-короткий расчёт
      */
@@ -63,18 +77,18 @@ public class TFurniture extends Cal5e {
                         Record furnitureRec = eFurniture.find(areaStv.sysfurnRec.getInt(eSysfurn.furniture_id));
 
                         //Проверка с предупреждением на max высоту, ширину, периметр
-//                    Envelope env = areaStv.area.getEnvelopeInternal();
-//                    double stv_width = env.getWidth();
-//                    double stv_height = env.getHeight();
-//                    boolean p2_max = (furnitureRec.getDbl(eFurniture.max_p2) < (stv_width * 2 + stv_height * 2) / 2);
-//                    if (p2_max || furnitureRec.getDbl(eFurniture.max_height) < stv_height
-//                            || furnitureRec.getDbl(eFurniture.max_width) < stv_width) {
-//                        if (max_size_message == true) {
-//                            JOptionPane.showMessageDialog(App.active, "Размер створки превышает максимальный размер фурнитуры.", "ВНИМАНИЕ!", 1);
-//                            max_size_message = false;
-//                            return;
-//                        }
-//                    }
+                    Envelope env = areaStv.area.getEnvelopeInternal();
+                    double stv_width = env.getWidth();
+                    double stv_height = env.getHeight();
+                    boolean p2_max = (furnitureRec.getDbl(eFurniture.max_p2) < (stv_width * 2 + stv_height * 2) / 2);
+                    if (p2_max || furnitureRec.getDbl(eFurniture.max_height) < stv_height
+                            || furnitureRec.getDbl(eFurniture.max_width) < stv_width) {
+                        if (max_size_message == true) {
+                            JOptionPane.showMessageDialog(App.active, "Размер створки превышает максимальный размер фурнитуры.", "ВНИМАНИЕ!", 1);
+                            max_size_message = false;
+                            return;
+                        }
+                    }
                         //Основная фурнитура
                         variant(areaStv, furnitureRec, 1);
                     }

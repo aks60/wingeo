@@ -71,10 +71,10 @@ public class Groups extends javax.swing.JFrame {
         qArtSeri.sql(eGroups.data(), eGroups.grup, 3).sort(eGroups.npp, eGroups.name);
         qArtIncr.sql(eGroups.data(), eGroups.grup, 4).sort(eGroups.npp, eGroups.name);
         qArtDecr.sql(eGroups.data(), eGroups.grup, 5).sort(eGroups.npp, eGroups.name);
-        qGroupProf.sql(eGroups.data(), eGroups.grup, 6).sort(eGroups.npp, eGroups.name);
+        qGroupProf.sql(eGroups.data(), eGroups.grup, 6).sort(eGroups.npp, eGroups.name); //Группы МЦ
         qGroupVst.sql(eGroups.data(), eGroups.grup, 11).sort(eGroups.npp, eGroups.name);
-        qCategVst.sql(eGroups.data(), eGroups.grup, 8).sort(eGroups.npp, eGroups.name);
-        qCategKit.sql(eGroups.data(), eGroups.grup, 10).sort(eGroups.npp, eGroups.name);
+        qCategVst.sql(eGroups.data(), eGroups.grup, 8).sort(eGroups.npp, eGroups.name); //Категории
+        qCategKit.sql(eGroups.data(), eGroups.grup, 10).sort(eGroups.npp, eGroups.name); //Категории
         qDecInc.sql(eGroups.data(), eGroups.grup, 9, eGroups.id, 2101, 2104, 2073, 2007, 2027).sort(eGroups.npp, eGroups.name);
     }
 

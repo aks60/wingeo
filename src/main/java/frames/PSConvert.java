@@ -219,13 +219,13 @@ public class PSConvert {
             metaPart(cn2, st2);
             loadModels();
 
-            println(Color.MAGENTA, "Удаление лищних столбцов");
-            for (Field fieldUp : App.db) {
-                HashMap<String, String[]> hmDeltaCol = deltaColumn(mdb1, fieldUp);
-                for (Map.Entry<String, String[]> entry : hmDeltaCol.entrySet()) {
-                    executeSql("ALTER TABLE " + fieldUp.tname() + " DROP  " + entry.getKey() + ";");
-                }
-            }
+//            println(Color.MAGENTA, "Удаление лищних столбцов");
+//            for (Field fieldUp : App.db) {
+//                HashMap<String, String[]> hmDeltaCol = deltaColumn(mdb1, fieldUp);
+//                for (Map.Entry<String, String[]> entry : hmDeltaCol.entrySet()) {
+//                    executeSql("ALTER TABLE " + fieldUp.tname() + " DROP  " + entry.getKey() + ";");
+//                }
+//            }
             cn2.commit();
             cn2.setAutoCommit(true);
 
@@ -383,7 +383,7 @@ public class PSConvert {
         }
     }
 
-    //Секция удаления потеренных ссылок (фантомов)
+    //Секция удаления потеренных ссылок (фантомов) и удаления записей в зависимых таблицах
     public static void deletePart(Connection cn2, Statement st2) {
         try {
             println(Color.MAGENTA, "Секция удаления потеренных ссылок (фантомов) и удаления записей в зависимых таблицах");
@@ -454,11 +454,11 @@ public class PSConvert {
             executeSql("delete from params a where a.znumb = 0 or a.pcoll = 1");
             executeSql("update params set groups_id = (select a.id from groups a where pnumb = a.npp and a.grup = 1)");
             executeSql("update artikl set groups1_id = (select a.id from groups a where munic = a.npp and a.grup = 4)");
-            executeSql("update artikl set groups2_id = (select a.id from groups a where udesc = a.npp and a.grup = 5)");
-            executeSql("update artikl set groups3_id = (select a.id from groups a where apref = a.name and a.grup = 6)");
+            executeSql("update artikl set groups3_id = (select a.id from groups a where udesc = a.npp and a.grup = 5)");
+            executeSql("update artikl set groups2_id = (select a.id from groups a where apref = a.name and a.grup = 6)");
             executeSql("update color set groups_id = (select a.id from groups a where cgrup = a.npp and a.grup = 2)");
             executeSql("update parmap set groups_id = (select a.id from groups a where pnumb = a.npp and a.grup = 7)");
-            executeSql("update element set groups3_id = (select a.id from groups a where vgrup = a.name and a.grup = 11)");
+            executeSql("update element set groups2_id = (select a.id from groups a where vgrup = a.name and a.grup = 11)");
             executeSql("delete from parmap where color_id1 is null");
             executeSql("delete from params where groups_id is null");
             executeSql("update artdet set color_fk = (select first 1 id from color a where a.id = artdet.clcod or a.cnumb = artdet.clnum) where artdet.clnum >= 0");
@@ -469,7 +469,7 @@ public class PSConvert {
             executeSql("4", "update artdet set mark_c3 = 1 where cways in (2,3,6,7)");
             updateSql(eElement.up, eElement.artikl_id, "anumb", eArtikl.up, "code");
             updateSql(eElement.up, eElement.groups1_id, "vlets", eGroups.up, "name");
-            executeSql("update element set groups2_id = (select id from groups a where grup = 8 and a.name = element.vpref and a.npp = element.atypm)");
+            executeSql("update element set groups3_id = (select id from groups a where grup = 8 and a.name = element.vpref and a.npp = element.atypm)");
             executeSql("4", "update element set typset = vtype");
             executeSql("3", "update element set typset = case vtype when 'внутренний' then 1  when 'армирование' then 2 when 'ламинирование' then 3 when 'покраска' then 4 when 'состав_С/П' then 5 when 'кронштейн_стойки' then 6 when 'дополнительно' then 7 else null  end;");
             executeSql("update element set todef = 1  where vsets in (1,2)");
@@ -493,7 +493,7 @@ public class PSConvert {
             updateSql(eJoindet.up, eJoindet.joinvar_id, "cunic", eJoinvar.up, "cunic");
             updateSql(eJoindet.up, eJoindet.artikl_id, "anumb", eArtikl.up, "code");
             executeSql("update joining set is_main = is_main / 256");
-            executeSql("update joining set groups_id = (select id from groups a where grup = 13 and a.name = joining.cpref)");
+            executeSql("update joining set groups_id = (select id from groups a where grup = 8 and npp = 1 and a.name = joining.cpref)");
             executeSql("update joinvar set types = types * 10 + cnext");
             executeSql("update joindet set color_fk = (select id from color a where a.cnumb = joindet.color_fk) where joindet.color_fk > 0 and joindet.color_fk != 100000");
             executeSql("update joindet set color_fk = (select id from groups a where a.grup = 7 and a.npp = joindet.color_fk) where joindet.color_fk < 0");
@@ -519,7 +519,6 @@ public class PSConvert {
             executeSql("update glaspar2 b set b.groups_id = (select id from groups a where a.grup in (1, 7) and b.groups_id = a.npp) where b.groups_id < 0");
             executeSql("4", "update furniture set hand_set1 = cast(bin_and(thand, 1) as varchar(5)), hand_set2 = cast(bin_shr(bin_and(thand, 2), 1) as varchar(5)), hand_set3 = cast(bin_shr(bin_and(thand, 4), 2) as varchar(5))");
             executeSql("update furniture set view_open = case fview when 'поворотная' then 1  when 'раздвижная' then 2 when 'раздвижная <=>' then 3 when 'раздвижная |^|' then 4  else null  end;");
-            executeSql("update furnside set side_use = ( CASE  WHEN (FTYPE = 'сторона') THEN 1 WHEN (FTYPE = 'ось поворота') THEN 2 WHEN (FTYPE = 'крепление петель') THEN 3 ELSE  (1) END )");
             updateSql(eFurnside.up, eFurnside.furndet_id, "fincs", eFurndet.up, "id");
             updateSql(eFurnpar1.up, eFurnpar1.furniture_id, "psss", eFurniture.up, "funic");
             updateSql(eFurnpar2.up, eFurnpar2.furndet_id, "psss", eFurndet.up, "id");
@@ -574,7 +573,7 @@ public class PSConvert {
         }
     }
 
-    //Секция ссылочной целостности
+    //Секция создания внешних ключей и уникальных индексов
     public static void metaPart(Connection cn2, Statement st2) {
         try {
             println(Color.MAGENTA, "Секция создания внешних ключей и уникальных индексов");
@@ -586,8 +585,8 @@ public class PSConvert {
             alterTable("parmap", "fk_parmap_2", "color_id1", "color");
             alterTable("parmap", "fk_parmap_3", "color_id2", "color");
             alterTable("artikl", "fk_artikl1", "groups1_id", "groups");
-            alterTable("artikl", "fk_artikl2", "groups2_id", "groups");
-            alterTable("artikl", "fk_artikl3", "groups3_id", "groups");
+            alterTable("artikl", "fk_artikl2", "groups3_id", "groups");
+            alterTable("artikl", "fk_artikl3", "groups2_id", "groups");
             alterTable("artikl", "fk_artikl4", "groups4_id", "groups");
             alterTable("artikl", "fk_artikl6", "syssize_id", "syssize");
             alterTable("artikl", "fk_artikl7", "currenc1_id", "currenc");
@@ -596,7 +595,7 @@ public class PSConvert {
             alterTable("rulecalc", "fk_rulecalc1", "artikl_id", "artikl");
             alterTable("artdet", "fk_artdet1", "artikl_id", "artikl");
             alterTable("systree", "fk_systree1", "parent_id", "systree");
-            alterTable("element", "fk_element1", "groups2_id", "groups");
+            alterTable("element", "fk_element1", "groups3_id", "groups");
             alterTable("element", "fk_element2", "artikl_id", "artikl");
             alterTable("elemdet", "fk_elemdet1", "artikl_id", "artikl");
             alterTable("elemdet", "fk_elemdet2", "element_id", "element");
@@ -616,9 +615,8 @@ public class PSConvert {
             alterTable("glasdet", "fk_glasdet2", "artikl_id", "artikl");
             alterTable("glaspar1", "fk_glaspar1", "glasgrp_id", "glasgrp");
             alterTable("glaspar2", "fk_glaspar2", "glasdet_id", "glasdet");
-            alterTable("furnside", "fk_furnside", "furniture_id", "furniture");
             alterTable("furnside", "fk_furnside", "furndet_id", "furndet");
-            alterTable("furnpar1", "fk_furnpar1", "furnside_id", "furnside");
+            alterTable("furnpar1", "fk_furnpar1", "furniture_id", "furniture");
             alterTable("furndet", "fk_furndet1", "furniture_id1", "furniture");
             alterTable("furndet", "fk_furndet2", "artikl_id", "artikl");
             alterTable("furnpar2", "fk_furnpar2", "furndet_id", "furndet");
@@ -689,11 +687,9 @@ public class PSConvert {
             executeSql("create or alter trigger glasdet_bd for glasdet active before delete position 0 as begin "
                     + "delete from glaspar2 a where a.glasdet_id = old.id; end");
             executeSql("create or alter trigger furniture_bd for furniture active before delete position 0 as begin "
-                    + "delete from furnside a where a.furniture_id = old.id; "
+                    + "delete from furnpar1 a where a.furniture_id = old.id; "
                     + "delete from sysfurn a where a.furniture_id = old.id; "
                     + "delete from furndet a where a.furniture_id1 = old.id; end");
-            executeSql("create or alter trigger furnside_bd for furnside active before delete position 0 as begin "
-                    + "delete from furnpar1 a where a.furnside_id = old.id; end");
             executeSql("create or alter trigger furndet_bd for furndet active before delete position 0 as begin "
                     + "delete from furnpar2 a where a.furndet_id = old.id; "
                     + "delete from furnside a where a.furndet_id = old.id; end");
@@ -772,6 +768,7 @@ public class PSConvert {
     //Загрузка груп
     public static void loadGroups(String mes) {
         println(Color.BLACK, mes);
+        Set set = new HashSet();
         try {
             //Расчётные данные
             ResultSet rs = st1.executeQuery("select * from SYSDATA where SUNIC in (2002, 2003, 2004, 2005, 2007, 2009"
@@ -826,19 +823,24 @@ public class PSConvert {
                         + Connect.genId(eGroups.up) + "," + TypeGrup.COLOR_MAP.id + ",'" + rs.getString("PNAME") + "'," + rs.getInt("PNUMB") + ")";
                 st2.executeUpdate(sql);
             }
+            
             //Категории составов
+            set.clear();
             rs = st1.executeQuery("select distinct VPREF, ATYPM from VSTALST order by  ATYPM, VPREF");
             while (rs.next()) {
                 String sql = "insert into " + eGroups.up.tname() + "(ID, GRUP, NAME, NPP) values ("
                         + Connect.genId(eGroups.up) + "," + TypeGrup.CATEG_VST.id + ",'" + rs.getString("VPREF") + "'," + rs.getInt("ATYPM") + ")";
                 st2.executeUpdate(sql);
+                set.add(rs.getString("VPREF") + "-" + rs.getString("ATYPM"));
             }
             //Категории соединений
             rs = st1.executeQuery("select distinct CPREF from CONNLST order by CPREF");
             while (rs.next()) {
-                String sql = "insert into " + eGroups.up.tname() + "(ID, GRUP, NAME) values ("
-                        + Connect.genId(eGroups.up) + "," + TypeGrup.CATEG_JOIN.id + ",'" + rs.getString("CPREF") + "')";
-                st2.executeUpdate(sql);
+                if (set.add(rs.getString("CPREF") + "-" + "1")) {
+                    String sql = "insert into " + eGroups.up.tname() + "(ID, GRUP, NAME, NPP) values ("
+                            + Connect.genId(eGroups.up) + "," + TypeGrup.CATEG_VST.id + ",'" + rs.getString("CPREF") + "', 1)";
+                    st2.executeUpdate(sql);
+                }
             }
             //Категории комплектов
             rs = st1.executeQuery("select distinct KPREF from KOMPLST order by KPREF");
@@ -847,6 +849,7 @@ public class PSConvert {
                         + Connect.genId(eGroups.up) + "," + TypeGrup.CATEG_KIT.id + ",'" + rs.getString("KPREF") + "', 0)";
                 st2.executeUpdate(sql);
             }
+            
             cn2.commit();
 
         } catch (SQLException e) {
@@ -915,7 +918,7 @@ public class PSConvert {
             while (rs.next()) {
                 ++recordCount;
                 Object val = rs.getObject(id1);
-                Object[] obj = set.stream().filter(el -> el[1] != null && el[1].equals(val)).findFirst().orElse(null);
+                Object[] obj = set.stream().filter(el -> el[1] != null && el[1].equals(val)).findFirst().orElse(null); //(new Object[] {-3, -3});
                 if (obj != null) {
                     ++recordUpdate;
                     st2.addBatch("update " + table1.tname() + " set " + fk1.name() + " = " + obj[0] + " where id = " + rs.getObject("id"));

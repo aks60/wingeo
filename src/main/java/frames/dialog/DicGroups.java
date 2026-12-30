@@ -82,7 +82,7 @@ public class DicGroups extends javax.swing.JDialog {
             tab3.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 255, 255)));
 
         } else if (grup.numb() == TypeGrup.GROUP_ELEM.id) {
-            setTitle("Категории");
+            setTitle("Группы МЦ");
             ((CardLayout) centr.getLayout()).show(centr, "pan4");
             tab4.setModel(new DefTableModel(tab4, qGroups, eGroups.name));
             ((DefaultTableModel) tab4.getModel()).fireTableDataChanged();

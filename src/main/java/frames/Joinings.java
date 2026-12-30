@@ -90,7 +90,7 @@ public class Joinings extends javax.swing.JFrame {
 //        } 
         initComponents();
         initElements();
-        loadingData();       
+        loadingData();
         loadingModel();
         listenerSet();
         listenerAdd();
@@ -115,7 +115,7 @@ public class Joinings extends javax.swing.JFrame {
     public void loadingData() {
 
         tab2.setToolTipText("");
-        qGrCateg.sql(eGroups.data(), eGroups.grup, TypeGrup.CATEG_JOIN.id).sort(eGroups.npp, eGroups.name);
+        qGrCateg.sql(eGroups.data(), eGroups.grup, TypeGrup.CATEG_VST.id, eGroups.npp, 1, "and").sort(eGroups.npp, eGroups.name);
         qGroups.sql(eGroups.data(), eGroups.grup, TypeGrup.PARAM_USER.id, TypeGrup.COLOR_MAP.id).sort(eGroups.npp, eGroups.name);
         qColor.sql(eColor.data(), eColor.up);
         qArtikl.sql(eArtikl.data(), eArtikl.up);
@@ -153,7 +153,7 @@ public class Joinings extends javax.swing.JFrame {
 
                 } else if (eJoining.artikl_id2 == field) {
                     return qArtikl.stream().filter(rec -> rec.get(eArtikl.id).equals(val)).findFirst().orElse(eArtikl.up.newRecord(Query.SEL)).get(eArtikl.code);
-                } 
+                }
                 return val;
             }
         };
@@ -1130,8 +1130,16 @@ public class Joinings extends javax.swing.JFrame {
     }//GEN-LAST:event_btnClose
 
     private void btnDelete(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDelete
-
-        if (tab2.getBorder() != null) {
+        if (UGui.isDeleteRecord(tab1, this, tab2) == 0) {
+            Record recHas = qGrCateg.get(UGui.getIndexRec(tab1));
+            boolean elementHasFk = eElement.data().stream().anyMatch(rec -> rec.getInt(eElement.groups3_id) == recHas.getInt(eGroups.id));
+            boolean joiningHasFk = eJoining.data().stream().anyMatch(rec -> rec.getInt(eJoining.groups_id) == recHas.getInt(eGroups.id));
+            if (elementHasFk || joiningHasFk) {
+                JOptionPane.showMessageDialog(null, "Нельзя удалить категорию, т.к. она применяется в 'Составах' или 'Соединениях'", "Предупреждение", JOptionPane.NO_OPTION);
+            } else {
+                UGui.deleteRecord(tab1);
+            }
+        } else if (tab2.getBorder() != null) {
             if (UGui.isDeleteRecord(tab2, this, tab3) == 0) {
                 UGui.deleteRecord(tab2);
             }
@@ -1304,7 +1312,7 @@ public class Joinings extends javax.swing.JFrame {
         int id = Connect.genId(eGroups.up);
         Record joiningRec = eGroups.up.newRecord(Query.INS);
         joiningRec.setNo(eGroups.id, id);
-        joiningRec.setNo(eGroups.grup, TypeGrup.CATEG_JOIN.id);
+        joiningRec.setNo(eGroups.grup, TypeGrup.CATEG_VST.id);
         joiningRec.setNo(eGroups.npp, 0);
         joiningRec.setNo(eGroups.name, result);
         qGrCateg.insert(joiningRec);
@@ -1328,7 +1336,7 @@ public class Joinings extends javax.swing.JFrame {
                 List list = new LinkedList();
                 qGrCateg.forEach(rec -> list.add(rec.getStr(eGroups.name)));
                 Object result = JOptionPane.showInputDialog(Joinings.this, "Соединение: " + joiningRec.getStr(eElement.name),
-                    "Изменение категории элемента соединения", JOptionPane.QUESTION_MESSAGE, null, list.toArray(), list.toArray()[0]);
+                        "Изменение категории элемента соединения", JOptionPane.QUESTION_MESSAGE, null, list.toArray(), list.toArray()[0]);
                 if (result != null) {
                     for (int i = 0; i < qGrCateg.size(); ++i) {
                         if (result.equals(qGrCateg.get(i).getStr(eGroups.name))) {

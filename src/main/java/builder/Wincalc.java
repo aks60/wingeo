@@ -299,11 +299,11 @@ public class Wincalc {
     public void specific(boolean norm_otx) {
         int projectID = Integer.valueOf(eProp.projectID.getProp());
         Record projectRec = eProject.find(projectID);
-        specific(projectRec, norm_otx, false);
+        specific(projectRec, norm_otx);
     }
 
     //Спецификация и тарификация 
-    public void specific(Record projectRec, boolean norm_otx, boolean manager) {
+    public void specific(Record projectRec, boolean norm_otx) {
         this.weight = 0;
         this.cost1 = 0;
         this.cost2 = 0;
@@ -313,10 +313,10 @@ public class Wincalc {
             listElem.forEach(elem -> elem.setSpecific());
 
             //Детали элемента через конструктив попадают в спецификацию через функцию addSpecific();
-            new builder.making.TJoining(this, false).variant(); //соединения
+            new builder.making.TJoining(this).variant(); //соединения
             new builder.making.TElement(this).variant(); //составы
             new builder.making.TFilling(this).variant(); //заполнения
-            new builder.making.TFurniture(this, false).variant(); //фурнитура 
+            new builder.making.TFurniture(this).variant(); //фурнитура 
             new builder.making.TTariffic(this, norm_otx).calculate(); //тарификация
 
             //Заполним список спецификации
@@ -332,7 +332,7 @@ public class Wincalc {
             }
 
             //Если спецификация на продукт менеджера
-            if (manager == true) {
+            if (eProp.role.startsWith("MANAGER,") == true) {
                 //Скидка менеджера в проекте
                 double discWin = projectRec.getDbl(eProject.disc_win, 0);
                 for (TRecord tRecord : this.listSpec) {

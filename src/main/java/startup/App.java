@@ -3,6 +3,7 @@ package startup;
 import builder.Wincalc;
 import builder.model.Com5t;
 import builder.model.ElemJoin;
+import builder.model.ElemSimple;
 import common.eProfile;
 import common.listener.ListenerRecord;
 import dataset.Connect;
@@ -160,9 +161,11 @@ public enum App {
                     if (param.length == 0) {
                         frame = new Elements();
                     } else if (param.length == 1) {
-                        frame = new Elements((int) param[0]);
-                    } else if (param.length == 2) {
-                        frame = new Elements((int) param[0], (Com5t) param[1]);
+                        if (param[0] instanceof ElemSimple) {
+                            frame = new Elements((ElemSimple) param[0]);
+                        } else {
+                            frame = new Elements((int) param[0]);
+                        }
                     }
                     break;
                 case Param:
