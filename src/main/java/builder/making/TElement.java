@@ -30,11 +30,6 @@ import metadb.domain.eSysprof;
  */
 public class TElement extends Cal5e {
 
-    public Set<Record> variantNuni = new HashSet<Record>();
-    public Set<Record> variantWinc = new HashSet<Record>();
-    public Set<Record> variantFilter = new HashSet<Record>();
-    public Set<Record> elempar1Nuni = null;
-
     private ElementVar elementVar = null;
     private ElementDet elementDet = null;
 
@@ -47,16 +42,16 @@ public class TElement extends Cal5e {
 
     public TElement(Wincalc winc, boolean shortPass) {
         super(winc);
-        this.shortPass = shortPass;      
+        this.shortPass = shortPass;
         elementVar = new ElementVar(winc);
         elementDet = new ElementDet(winc);
-        prepare(); 
+        prepare();
     }
 
     //Только список профилей системы и аналогов
     public void prepare() {
-        variantNuni.clear();
-        
+        super.prepare();
+
         //Основной список ключей
         final Set<Integer> pkKeys = eSysprof.data().stream().filter(rec
                 -> rec.getInt(eSysprof.systree_id) == winc.nuni).toList()
@@ -82,7 +77,7 @@ public class TElement extends Cal5e {
         }
 
         final Set<Integer> fkKeys = variantNuni.stream().map(rec -> rec.getInt(eElement.id)).collect(Collectors.toSet());
-        elempar1Nuni = eElempar1.data().stream().filter(rec -> fkKeys.contains(rec.getInt(eElempar1.element_id))).collect(Collectors.toSet());
+        paramNuni = eElempar1.data().stream().filter(rec -> fkKeys.contains(rec.getInt(eElempar1.element_id))).collect(Collectors.toSet());
     }
 
     //Идем по списку элементов
@@ -90,7 +85,7 @@ public class TElement extends Cal5e {
         try {
             ArrayList<ElemSimple> listElem = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE,
                     Type.IMPOST, Type.SHTULP, Type.STOIKA, Type.GLASS, Type.MOSQUIT); //список элементов конструкции
-
+            //variantWinc.clear();
             //Цикл по списку элементов конструкции
             for (ElemSimple elem5e : listElem) {
                 variant(elem5e);
@@ -103,35 +98,35 @@ public class TElement extends Cal5e {
     //Идем по списку профилей
     public void variant(ElemSimple elem5e) {
         try {
-            variantWinc.clear();
+            variantElem.clear();
+            variantFilter.clear();
             List<Record> variantList = new ArrayList<Record>();
 
             //Москидка
             if (elem5e.type == Type.MOSQUIT) {
-                ElemMosquit elemMosq = (ElemMosquit) elem5e;                
+                ElemMosquit elemMosq = (ElemMosquit) elem5e;
                 variantList = List.of(eElement.find(elemMosq.sysprofRec.getInt(eElement.id))); //по id - профиля
                 //Цикл по списку элементов сторон маскитки
                 for (int side : List.of(0, 90, 180, 270)) {
                     elemMosq.anglHoriz = side; //устан. угол. проверяемой стороны
-                    variantWinc.addAll(variantList);
+                    variantElem.addAll(variantList);
                 }
             } else {
                 //Артикулы (основные или аналоги) профилей - artikl_id
                 final int artiklID = elem5e.artiklRecAn.getInt(eArtikl.id);
                 variantList = variantNuni.stream().filter(rec -> artiklID == rec.getInt(eElement.artikl_id)).toList();
-                variantWinc.addAll(variantList);
+                variantElem.addAll(variantList);
 
                 //Серии профилей - groups1_id
                 int artID = elem5e.artiklRecAn.getInt(eArtikl.id);
                 int serID = elem5e.artiklRecAn.getInt(eArtikl.groups4_id);
                 variantList = variantNuni.stream().filter(rec -> serID == rec.getInt(groups1_id)
                         && artID != rec.getInt(artikl_id) && rec.getInt(todef) > 0).collect(Collectors.toList());
-                variantWinc.addAll(variantList);
+                variantElem.addAll(variantList);
             }
 
-            //Фильтр вариантам
-            variantFilter.clear();
-            for (Record variantRec : variantWinc) {
+            //Фильтр вариантам            
+            for (Record variantRec : variantElem) {
 
                 //ФИЛЬТР вариантов, параметры накапливаются в спецификации элемента
                 if (elementVar.filter(elem5e, variantRec) == true) {

@@ -135,8 +135,6 @@ public class Wincalc {
 
             creator(root, gson); //элементы 
 
-            connect.prepare(); //соединения
-
             artikle(); //артикулы 
 
             location(); //координаты  
