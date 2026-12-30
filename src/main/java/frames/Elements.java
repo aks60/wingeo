@@ -1,6 +1,5 @@
 package frames;
 
-import builder.Wincalc;
 import builder.making.TElement;
 import builder.model.Com5t;
 import builder.model.ElemSimple;
@@ -73,7 +72,9 @@ import report.sup.RTable;
 
 public class Elements extends javax.swing.JFrame {
 
-    private Query qGroups = new Query(eGroups.values());
+    private List<Record> groupsData = new Query(eGroups.values());
+    private List<Record> elementData = new Query(eElement.values());
+    private Query qGrFill = new Query(eGroups.values());
     private Query qGrCateg = new Query(eGroups.values());
     private Query qColor = new Query(eColor.id, eColor.groups_id, eColor.name);
     private Query qElement = new Query(eElement.values(), eArtikl.values());
@@ -82,9 +83,8 @@ public class Elements extends javax.swing.JFrame {
     private Query qElempar1 = new Query(eElempar1.values());
     private Query qElempar2 = new Query(eElempar2.values());
     private Com5t com5t = null;
-    private int sysprodID = -1;
     private TElement tElement = null;
-    private JsonArray elementList = null;
+    private JsonArray elemJsonArray = null;
     private ListenerRecord listenerArtikl, listenerTypset, listenerSeries, listenerGroups, listenerColor, listenerColvar1, listenerColvar2, listenerColvar3;
 
     public Elements() {
@@ -106,28 +106,35 @@ public class Elements extends javax.swing.JFrame {
         deteilFind(deteilID);
     }
 
-    public Elements(int sysprodID, Com5t com5t) {
+    public Elements(ElemSimple com5t) {
         initComponents();
         this.com5t = com5t;
-        this.sysprodID = sysprodID;
-        this.elementList = com5t.gson.param.getAsJsonArray(PKjson.elementList);
+        this.elemJsonArray = com5t.gson.param.getAsJsonArray(PKjson.elementList);
         this.tElement = new TElement(com5t.winc, true);
         this.tElement.prepare();
-        this.tElement.variant();        
+        this.tElement.variant(com5t);
         initElements();
         listenerSet();
         loadingData();
         loadingModel();
         listenerAdd();
     }
-    
+
     public void loadingData() {
 
         qColor.sql(eColor.data(), eColor.up);
-        qGrCateg.sql(eGroups.data(), eGroups.grup, TypeGrup.CATEG_VST.id).sort(eGroups.npp, eGroups.name);
-        qGroups.sql(eGroups.data(), eGroups.grup, TypeGrup.CATEG_VST.id, TypeGrup.SERI_ELEM.id,
+        if (com5t == null) {
+            groupsData = eGroups.data();
+            elementData = eElement.data();
+        } else {
+            final Set<Integer> keyList = tElement.variantWinc.stream().map(rec -> rec.getInt(eElement.groups3_id)).collect(Collectors.toSet());
+            groupsData = eGroups.data().stream().filter(rec -> keyList.contains(rec.getInt(eGroups.id)) == true).toList();
+            elementData.clear();
+            elementData.addAll(tElement.variantWinc);
+        }
+        qGrCateg.sql(groupsData, eGroups.grup, TypeGrup.CATEG_VST.id).sort(eGroups.npp, eGroups.name);
+        qGrFill.sql(eGroups.data(), eGroups.grup, TypeGrup.CATEG_VST.id, TypeGrup.SERI_ELEM.id,
                 TypeGrup.PARAM_USER.id, TypeGrup.COLOR_MAP.id, TypeGrup.GROUP_VST.id).sort(eGroups.npp, eGroups.name);
-
         Record groups1Rec = eGroups.up.newRecord(Query.SEL);
         groups1Rec.setNo(eGroups.id, -1);
         groups1Rec.setNo(eGroups.npp, 1);
@@ -162,14 +169,16 @@ public class Elements extends javax.swing.JFrame {
 
                 } else if (com5t != null && columns[col] == eArtikl.noopt) {
                     int elemID = qElement.getAs(row, eElement.id);
-                    JsonElement jp = new JsonPrimitive(elemID);
-                    return (elementList != null) ? elementList.contains(jp) : false;
+                    boolean elemBool = tElement.variantFilter.stream().anyMatch(rec -> elemID == rec.getInt(eElement.id));
+                    return (elemBool == true) ? 1 : 0;
+                    //JsonElement jp = new JsonPrimitive(elemID);
+                    //return (elemJsonArray != null) ? elemJsonArray.contains(jp) : false;
 
                 } else if (val != null && columns[col] == eElement.groups1_id) {
-                    return qGroups.find(eGroups.data(), eGroups.id, Integer.valueOf(String.valueOf(val))).get(eGroups.name);
+                    return qGrFill.find(groupsData, eGroups.id, Integer.valueOf(String.valueOf(val))).get(eGroups.name);
 
                 } else if (val != null && columns[col] == eElement.groups2_id) {
-                    return qGroups.find(eGroups.data(), eGroups.id, Integer.valueOf(String.valueOf(val))).get(eGroups.name);
+                    return qGrFill.find(groupsData, eGroups.id, Integer.valueOf(String.valueOf(val))).get(eGroups.name);
                 }
                 return val;
             }
@@ -190,11 +199,10 @@ public class Elements extends javax.swing.JFrame {
                             arr.set(0, new JsonPrimitive(elemID));
                         }
                         com5t.gson.param.add(PKjson.elementList, arr);
-                        elementList = arr;
+                        elemJsonArray = arr;
 
                         String script = com5t.winc.gson.toJson();
-                        Record sysprodRec = eSysprod.find(sysprodID);
-                        sysprodRec.set(eSysprod.script, script);
+                        com5t.sysprofRec.set(eSysprod.script, script);
 
                         ((DefaultTableModel) tab2.getModel()).fireTableDataChanged();
                     }
@@ -222,7 +230,7 @@ public class Elements extends javax.swing.JFrame {
                         if (colorFk > 0) {
                             return qColor.find(eColor.data(), eColor.id, colorFk).get(eColor.name);
                         } else {
-                            return "# " + qGroups.find(eGroups.data(), eGroups.id, colorFk).get(eGroups.name);
+                            return "# " + qGrFill.find(groupsData, eGroups.id, colorFk).get(eGroups.name);
                         }
 
                     } else if (eElemdet.color_us == field) {
@@ -241,7 +249,7 @@ public class Elements extends javax.swing.JFrame {
                 if (val != null && eElempar1.groups_id == field) {
 
                     if (Integer.valueOf(String.valueOf(val)) < 0) {
-                        return qGroups.find(eGroups.data(), eGroups.id, Integer.valueOf(String.valueOf(val))).getDev(eGroups.name, val);
+                        return qGrFill.find(groupsData, eGroups.id, Integer.valueOf(String.valueOf(val))).getDev(eGroups.name, val);
                     } else {
                         Enam en = ParamList.find(val);
                         return Record.getDev(en.numb(), en.text());
@@ -258,7 +266,7 @@ public class Elements extends javax.swing.JFrame {
                     if (field == eElempar2.groups_id) {
 
                         if (Integer.valueOf(String.valueOf(val)) < 0) {
-                            return qGroups.find(eGroups.data(), eGroups.id, Integer.valueOf(String.valueOf(val))).getDev(eGroups.name, val);
+                            return qGrFill.find(groupsData, eGroups.id, Integer.valueOf(String.valueOf(val))).getDev(eGroups.name, val);
                         } else {
                             Enam en = ParamList.find(val);
                             return Record.getDev(en.numb(), en.text());
@@ -284,69 +292,27 @@ public class Elements extends javax.swing.JFrame {
                 Record groupRec = qGrCateg.get(index);
                 int groupID = groupRec.getInt(eGroups.id);
 
-                //Полный список сставов
-                if (Elements.this.com5t == null) {
-                    if (groupID == -1 || groupID == -5) { //все профили(-1) или заполнения(-5)
-                        qElement.clear();
-                        qElement.table(eArtikl.up).clear();
-                        List<Record> artiklList = eArtikl.data().stream().filter(rec -> rec.getInt(eArtikl.level1) == Math.abs(groupID)).collect(Collectors.toList());
-                        List<Record> groupsList = eGroups.data().stream().filter(rec
-                                -> rec.getInt(eGroups.npp) == Math.abs(groupID)).collect(Collectors.toList());
-                        for (Record recElem : data()) {
-                            for (Record recGrp : groupsList) {
-                                if (recElem.getInt(eElement.groups3_id) == recGrp.getInt(eGroups.id) && recGrp.getInt(eGroups.npp) == Math.abs(groupID)) {
-                                    qElement.add(recElem);
-                                    qElement.table(eArtikl.up).add(artiklList.stream().filter(rec
-                                            -> recElem.getInt(eElement.artikl_id) == rec.getInt(eArtikl.id)).findFirst().get());
-                                }
-                            }
-                        }
-                    } else { //детализация по категориям
-                        qElement.sql(eElement.data(), eElement.groups3_id, groupID).sort(eElement.name);
-                        qElement.table(eArtikl.up).join(qElement, eArtikl.data(), eElement.artikl_id, eArtikl.id);
-                    }
-
-                    //Состав выбранного элемента
-                } else {
-                    if (groupID == -1 || groupID == -5) { //все профили(-1) или заполнения(-5)                    
-                        qElement2.clear();
-                        qElement2.table(eArtikl.up).clear();
-                        int artiklID = com5t.artiklRecAn.getInt(eArtikl.id);
-                        int seriID = com5t.artiklRecAn.getInt(eArtikl.groups4_id);
-                        List<Record> groupsList = eGroups.data().stream().filter(rec
-                                -> rec.getInt(eGroups.npp) == Math.abs(groupID)).collect(Collectors.toList());
-                        for (Record recElem : data()) {
-                            for (Record recGrp : groupsList) {
-                                if (recElem.getInt(eElement.groups3_id) == recGrp.getInt(eGroups.id) && recGrp.getInt(eGroups.npp) == Math.abs(groupID)
-                                        && (recElem.getInt(eElement.artikl_id) == artiklID || recElem.getInt(eElement.groups1_id) == seriID)) {
-                                    qElement2.add(recElem);
-                                    int id = recElem.getInt(eElement.artikl_id);
-                                    Record artiklRec = eArtikl.find(id);
-                                    qElement2.table(eArtikl.up).add(artiklRec);
-                                }
-                            }
-                        }
-                    } else { //детализация по категориям    
-                        qElement2.clear();
-                        int artiklID = com5t.artiklRecAn.getInt(eArtikl.id);
-                        int seriID = com5t.artiklRecAn.getInt(eArtikl.groups4_id);
-                        for (Record elemRec : eElement.data()) {
-                            if (elemRec.getInt(eElement.groups3_id) == groupID
-                                    && (elemRec.getInt(eElement.artikl_id) == artiklID || elemRec.getInt(eElement.groups1_id) == seriID)) {
-                                qElement2.add(elemRec);
-                            }
-                        }
-                        qElement2.table(eArtikl.up).join(qElement2, eArtikl.data(), eElement.artikl_id, eArtikl.id);
-                    }
+                //Полный список
+                if (groupID == -1 || groupID == -5) { //все профили(-1) или заполнения(-5)
                     qElement.clear();
                     qElement.table(eArtikl.up).clear();
-                    for (int i = 0; i < qElement2.size(); ++i) {
-                        TElement te = new TElement(com5t.winc);
-                        if (te.variant((ElemSimple) com5t, qElement2.get(i)) == true) {
-                            qElement.add(qElement2.get(i));
-                            qElement.table(eArtikl.up).add(qElement2.table(eArtikl.up).get(i));
+                    List<Record> artiklList = eArtikl.data().stream().filter(rec
+                            -> rec.getInt(eArtikl.level1) == Math.abs(groupID)).collect(Collectors.toList());
+                    List<Record> groupsList = groupsData.stream().filter(rec
+                            -> rec.getInt(eGroups.npp) == Math.abs(groupID)).collect(Collectors.toList());
+                    for (Record recElem : elementData) {
+                        for (Record recGrp : groupsList) {
+                            if (recElem.getInt(eElement.groups3_id) == recGrp.getInt(eGroups.id) && recGrp.getInt(eGroups.npp) == Math.abs(groupID)) {
+                                qElement.add(recElem);
+                                qElement.table(eArtikl.up).add(artiklList.stream().filter(rec
+                                        -> recElem.getInt(eElement.artikl_id) == rec.getInt(eArtikl.id)).findFirst().get());
+                            }
                         }
                     }
+                    //По категориям
+                } else {
+                    qElement.sql(elementData, eElement.groups3_id, groupID).sort(eElement.name);
+                    qElement.table(eArtikl.up).join(qElement, eArtikl.data(), eElement.artikl_id, eArtikl.id);
                 }
                 ((DefaultTableModel) tab2.getModel()).fireTableDataChanged();
                 UGui.setSelectedRow(tab2);
@@ -1438,7 +1404,7 @@ public class Elements extends javax.swing.JFrame {
         if (tab1.getBorder() != null) {
             if (UGui.isDeleteRecord(tab1, this, tab2) == 0) {
                 Record recHas = qGrCateg.get(UGui.getIndexRec(tab1));
-                boolean elementHasFk = eElement.data().stream().anyMatch(rec -> rec.getInt(eElement.groups3_id) == recHas.getInt(eGroups.id));
+                boolean elementHasFk = elementData.stream().anyMatch(rec -> rec.getInt(eElement.groups3_id) == recHas.getInt(eGroups.id));
                 boolean joiningHasFk = eJoining.data().stream().anyMatch(rec -> rec.getInt(eJoining.groups_id) == recHas.getInt(eGroups.id));
                 if (elementHasFk || joiningHasFk) {
                     JOptionPane.showMessageDialog(null, "Нельзя удалить категорию, т.к. она применяется в 'Составах' или 'Соединениях'", "Предупреждение", JOptionPane.NO_OPTION);
@@ -1492,10 +1458,9 @@ public class Elements extends javax.swing.JFrame {
     }//GEN-LAST:event_ppmClick
 
     private void btnTestActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTestActionPerformed
-        
+
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty(PKjson.elementID, 777);
-        
 
         // 1. Создаем JSON-массив
         JsonArray tagsArray = new JsonArray();
@@ -1507,7 +1472,7 @@ public class Elements extends javax.swing.JFrame {
 
         // 3. Добавляем массив в основной JsonObject через метод add()
         jsonObject.add(PKjson.elementList, tagsArray);
-        
+
         System.out.println(jsonObject.toString());
     }//GEN-LAST:event_btnTestActionPerformed
 
@@ -1571,9 +1536,9 @@ public class Elements extends javax.swing.JFrame {
 
         TableColumn column = tab2.getColumnModel().getColumn(9);
         if (this.com5t != null) {
-            column.setPreferredWidth(36);
-            column.setMaxWidth(75);
-            column.setMinWidth(24);
+            column.setPreferredWidth(46);
+            column.setMaxWidth(120);
+            column.setMinWidth(16);
         } else {
             column.setMinWidth(0);
             column.setPreferredWidth(0);
