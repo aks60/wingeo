@@ -42,7 +42,8 @@ import org.locationtech.jts.geom.Polygon;
 //Соединения
 public class TJoining extends Cal5e {
 
-    public List<Record> joiningLst = new ArrayList<Record>();
+    public Set<Record> variantNuni = new HashSet<Record>();
+    public Set<Record> variantWinc = new HashSet<Record>();
     public List<Record> joinvarLst = null;
     public List<Record> joinparLst = null;
 
@@ -53,6 +54,7 @@ public class TJoining extends Cal5e {
         super(winc);
         joiningVar = new JoiningVar(winc);
         joiningDet = new JoiningDet(winc);
+        prepare();
     }
 
     public TJoining(Wincalc winc, boolean shortPass) {
@@ -60,9 +62,10 @@ public class TJoining extends Cal5e {
         joiningVar = new JoiningVar(winc);
         joiningDet = new JoiningDet(winc);
         this.shortPass = shortPass;
+        prepare();
     }
 
-    //Только список профилей системы и аналогов
+    //Список профилей системы и аналогов
     public void prepare() {
 
         //Основной список ключей артикулов системы
@@ -74,7 +77,7 @@ public class TJoining extends Cal5e {
             final List<Record> joiningLstMain = eJoining.data().stream().filter(rec
                     -> pkKeys.contains(rec.getInt(eJoining.artikl_id1))
                     && pkKeys.contains(rec.getInt(eJoining.artikl_id2))).toList();
-            joiningLst.addAll(joiningLstMain);
+            variantNuni.addAll(joiningLstMain);
 
             //Аналоги профиля
             final Set<Integer> anKeys = eArtikl.data().stream().filter(rec
@@ -86,20 +89,20 @@ public class TJoining extends Cal5e {
                 final List<Record> joiningLstAn = eJoining.data().stream().filter(rec
                         -> pkKeys.contains(rec.getInt(eJoining.artikl_id1))
                         && pkKeys.contains(rec.getInt(eJoining.artikl_id2))).toList();
-                joiningLst.addAll(joiningLstAn);
+                variantNuni.addAll(joiningLstAn);
             }
 
             //Аналог соединения
-            final Set<String> ctKeys = joiningLst.stream().filter(rec
+            final Set<String> ctKeys = variantNuni.stream().filter(rec
                     -> rec.get(eJoining.analog) != null).map(rec -> rec.getStr(eJoining.analog)).collect(Collectors.toSet());
 
             if (ctKeys.isEmpty() == false) {
                 final List<Record> joiningLstConn = eJoining.data().stream().filter(rec
                         -> ctKeys.contains(rec.getStr(eJoining.analog)) && rec.getInt(eJoining.is_main) == 1).toList();
-                joiningLst.addAll(joiningLstConn);
+                variantNuni.addAll(joiningLstConn);
             }
 
-            final Set<Integer> fkKeys = joiningLst.stream().map(rec -> rec.getInt(eJoining.id)).collect(Collectors.toSet());
+            final Set<Integer> fkKeys = variantNuni.stream().map(rec -> rec.getInt(eJoining.id)).collect(Collectors.toSet());
             joinvarLst = eJoinvar.data().stream().filter(rec -> fkKeys.contains(rec.getInt(eJoinvar.joining_id))).collect(Collectors.toList());
             Collections.sort(joinvarLst, (connvar1, connvar2) -> connvar1.getInt(eJoinvar.prio) - connvar2.getInt(eJoinvar.prio));
 
@@ -108,39 +111,48 @@ public class TJoining extends Cal5e {
         }
     }
 
-    //false -полный расчёт., true -без детализации
+    //Идем по списку соединений
     public void variant() {
         try {
             //Цикл по списку соединений
             for (ElemJoin elemJoin : winc.listJoin) {
-
-                int id1 = elemJoin.elem1.artiklRecAn.getInt(eArtikl.id);
-                int id2 = elemJoin.elem2.artiklRecAn.getInt(eArtikl.id);
-
-                //Cоединения для артикула1 и артикула2
-                Record variantRec = eJoining.find(id1, id2);
-                List<Record> variantList = eJoinvar.filter(variantRec.getInt(eJoining.id));
-                boolean go = variant(elemJoin, variantList);
-
-                //Если неудача, ищем в аналоге соединения
-                if (go == false && variantRec.getStr(eJoining.analog).isEmpty() == false) {
-                    variantRec = eJoining.find2(variantRec.getStr(eJoining.analog));
-                    variantList = eJoinvar.filter(variantRec.getInt(eJoining.id));
-                    go = variant(elemJoin, variantList);
-                }
-
-                //Если неудача то ищем зеркальность
-                if (go == false) {
-                    variantRec = eJoining.find(id2, id1);
-                    variantList = eJoinvar.filter2(variantRec.getInt(eJoining.id));
-                    go = variant(elemJoin, variantList);
-                }
+                variant(elemJoin);
             }
         } catch (Exception e) {
             System.err.println("Error: Joining.variant() " + e);
         }
     }
 
+    //Поиск соединения
+    public void variant(ElemJoin elemJoin) {
+        try {
+            int id1 = elemJoin.elem1.artiklRecAn.getInt(eArtikl.id);
+            int id2 = elemJoin.elem2.artiklRecAn.getInt(eArtikl.id);
+
+            //Cоединения для артикула1 и артикула2
+            Record variantRec = eJoining.find(id1, id2);
+            List<Record> variantList = eJoinvar.filter(variantRec.getInt(eJoining.id));
+            boolean go = variant(elemJoin, variantList);
+
+            //Если неудача, ищем в аналоге соединения
+            if (go == false && variantRec.getStr(eJoining.analog).isEmpty() == false) {
+                variantRec = eJoining.find2(variantRec.getStr(eJoining.analog));
+                variantList = eJoinvar.filter(variantRec.getInt(eJoining.id));
+                go = variant(elemJoin, variantList);
+            }
+
+            //Если неудача то ищем зеркальность
+            if (go == false) {
+                variantRec = eJoining.find(id2, id1);
+                variantList = eJoinvar.filter2(variantRec.getInt(eJoining.id));
+                go = variant(elemJoin, variantList);
+            }
+        } catch (Exception e) {
+            System.err.println("Error: Joining.variant(elemJoin) " + e);
+        }
+    }
+
+    //Варианты соединения
     public boolean variant(ElemJoin elemJoin, List<Record> variantList) {
         try {
             HashMap<ElemJoin, Integer> mapJoinvar = new HashMap<ElemJoin, Integer>();
@@ -159,7 +171,7 @@ public class TJoining extends Cal5e {
             return detals(mapJoinvar);
 
         } catch (Exception e) {
-            System.err.println("Error: Joining.variant2() " + e);
+            System.err.println("Error: Joining.variant(elemJoin, variantLis) " + e);
         }
         return false;
     }
@@ -335,7 +347,7 @@ public class TJoining extends Cal5e {
         try {
             boolean go = true;
             //Цыкл по соединениям
-            for (Record joiningRec : joiningLst) {
+            for (Record joiningRec : variantNuni) {
                 if (artID1 == joiningRec.getInt(eJoining.artikl_id1) && artID2 == joiningRec.getInt(eJoining.artikl_id2)) {
                     out:
                     //Цыкл по вариантам
@@ -370,7 +382,7 @@ public class TJoining extends Cal5e {
         try {
             boolean go = true;
             //Цыкл по соединениям
-            for (Record joiningRec : joiningLst) {
+            for (Record joiningRec : variantNuni) {
                 if (artID1 == joiningRec.getInt(eJoining.artikl_id1) && artID2 == joiningRec.getInt(eJoining.artikl_id2)) {
                     out:
                     //Цыкл по вариантам
@@ -404,14 +416,14 @@ public class TJoining extends Cal5e {
     //Аналог соед.
     public boolean joinDirectAN(ElemJoin elemJoin, int artID1, int artID2) {
         try {
-            String analogStr = joiningLst.stream().filter(rec -> artID1 == rec.getInt(eJoining.artikl_id1)
+            String analogStr = variantNuni.stream().filter(rec -> artID1 == rec.getInt(eJoining.artikl_id1)
                     && artID2 == rec.getInt(eJoining.artikl_id2) && rec.get(eJoining.analog) != null)
                     .findFirst().orElse(eJoining.up.newRecord("SEL")).getStr(eJoining.analog);
 
             if (!analogStr.isEmpty()) {
                 boolean go = true;
                 //Цыкл по соединениям
-                for (Record joiningRec : joiningLst) {
+                for (Record joiningRec : variantNuni) {
                     if (analogStr.equals(joiningRec.getStr(eJoining.analog)) && joiningRec.getInt(eJoining.is_main) == 1) {
                         out:
                         //Цыкл по вариантам
@@ -444,12 +456,12 @@ public class TJoining extends Cal5e {
 
     public boolean joinReflectAN(ElemJoin elemJoin, int artID1, int artID2) {
         try {
-            String analogStr = joiningLst.stream().filter(rec -> artID1 == rec.getInt(eJoining.artikl_id1)
+            String analogStr = variantNuni.stream().filter(rec -> artID1 == rec.getInt(eJoining.artikl_id1)
                     && artID2 == rec.getInt(eJoining.artikl_id2) && rec.get(eJoining.analog) != null)
                     .findFirst().orElse(eJoining.up.newRecord("SEL")).getStr(eJoining.analog);
             boolean go = true;
             //Цыкл по соединениям
-            for (Record joiningRec : joiningLst) {
+            for (Record joiningRec : variantNuni) {
                 if (analogStr.equals(joiningRec.getStr(eJoining.analog))) {
                     out:
                     //Цыкл по вариантам
@@ -608,7 +620,7 @@ public class TJoining extends Cal5e {
 
             boolean b = true;
             //Цыкл по соединениям
-            for (Record joiningRec : joiningLst) {
+            for (Record joiningRec : variantNuni) {
                 if (artiklID1 == joiningRec.getInt(eJoining.artikl_id1) && artiklID2 == joiningRec.getInt(eJoining.artikl_id2)) {
                     out1:
                     //Цыкл по вариантам
@@ -635,7 +647,7 @@ public class TJoining extends Cal5e {
             if (countJoin == winc.listJoin.size()) {
                 b = true;
                 //Цыкл по соединениям
-                for (Record joiningRec : joiningLst) {
+                for (Record joiningRec : variantNuni) {
                     if (artiklID2 == joiningRec.getInt(eJoining.artikl_id1) && artiklID1 == joiningRec.getInt(eJoining.artikl_id2)) {
                         out2:
                         //Цыкл по вариантам
