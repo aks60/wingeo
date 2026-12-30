@@ -224,7 +224,6 @@ public abstract class ElemSimple extends Com5t {
             }
         } catch (Exception e) {
             System.err.println("Error: ElemSimple.layout() " + e);
-            //System.out.println(this.id);
         }
         return Layout.ANY;
     }

@@ -1536,9 +1536,9 @@ public class Elements extends javax.swing.JFrame {
 
         TableColumn column = tab2.getColumnModel().getColumn(9);
         if (this.com5t != null) {
-            column.setPreferredWidth(46);
+            column.setPreferredWidth(60);
             column.setMaxWidth(120);
-            column.setMinWidth(16);
+            column.setMinWidth(30);
         } else {
             column.setMinWidth(0);
             column.setPreferredWidth(0);

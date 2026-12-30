@@ -33,7 +33,7 @@ public class TElement extends Cal5e {
     public Set<Record> variantNuni = new HashSet<Record>();
     public Set<Record> variantWinc = new HashSet<Record>();
     public Set<Record> variantFilter = new HashSet<Record>();
-    public List<Record> elempar1Nuni = null;
+    public Set<Record> elempar1Nuni = null;
 
     private ElementVar elementVar = null;
     private ElementDet elementDet = null;
@@ -55,6 +55,8 @@ public class TElement extends Cal5e {
 
     //Только список профилей системы и аналогов
     public void prepare() {
+        variantNuni.clear();
+        
         //Основной список ключей
         final Set<Integer> pkKeys = eSysprof.data().stream().filter(rec
                 -> rec.getInt(eSysprof.systree_id) == winc.nuni).toList()
@@ -80,7 +82,7 @@ public class TElement extends Cal5e {
         }
 
         final Set<Integer> fkKeys = variantNuni.stream().map(rec -> rec.getInt(eElement.id)).collect(Collectors.toSet());
-        elempar1Nuni = eElempar1.data().stream().filter(rec -> fkKeys.contains(rec.getInt(eElempar1.element_id))).collect(Collectors.toList());
+        elempar1Nuni = eElempar1.data().stream().filter(rec -> fkKeys.contains(rec.getInt(eElempar1.element_id))).collect(Collectors.toSet());
     }
 
     //Идем по списку элементов
@@ -101,6 +103,7 @@ public class TElement extends Cal5e {
     //Идем по списку профилей
     public void variant(ElemSimple elem5e) {
         try {
+            variantWinc.clear();
             List<Record> variantList = new ArrayList<Record>();
 
             //Москидка
