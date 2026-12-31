@@ -27,20 +27,20 @@ public class TFilling extends Cal5e {
 
     private FillingVar fillingVar = null;
     private FillingDet fillingDet = null;
-    private ElementDet elementDet = null;
+    //private ElementDet elementDet = null;
 
     public TFilling(Wincalc winc) {
         super(winc);
         fillingVar = new FillingVar(winc);
         fillingDet = new FillingDet(winc);
-        elementDet = new ElementDet(winc);
+        //elementDet = new ElementDet(winc);
     }
 
     public TFilling(Wincalc winc, boolean shortPass) {
         super(winc);
         fillingVar = new FillingVar(winc);
         fillingDet = new FillingDet(winc);
-        elementDet = new ElementDet(winc);
+        //elementDet = new ElementDet(winc);
         this.shortPass = shortPass;
     }
 
