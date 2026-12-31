@@ -34,7 +34,7 @@ public class PKjson {
     public final static String stvorkaSide[] = {PKjson.stvorkaLef, PKjson.stvorkaBot, PKjson.stvorkaRig, PKjson.stvorkaTop};
 
     public final static String elementList = "elementList"; //элементы составов
-    public final static String joiningList = "joiningList"; //элементы сщудинения
+    public final static String joiningList = "joiningList"; //элементы соединения
     public final static String fillingList = "fillingList"; //элементы заполнения
     public final static String furnitureList = "furnitureList"; //элементы фурнитуры
     

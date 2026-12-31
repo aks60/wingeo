@@ -168,12 +168,15 @@ public class Elements extends javax.swing.JFrame {
                     return List.of(TypeSet.values()).stream().filter(el -> el.id == typset).findFirst().orElse(TypeSet.P1).name;
 
                 } else if (com5t != null && columns[col] == eArtikl.noopt) {
-                    int elemID = qElement.getAs(row, eElement.id);
-                    boolean elemBool = tElement.variantFilter.stream().anyMatch(rec -> elemID == rec.getInt(eElement.id));
-                    return (elemBool == true) ? 1 : 0;
-                    //JsonElement jp = new JsonPrimitive(elemID);
-                    //return (elemJsonArray != null) ? elemJsonArray.contains(jp) : false;
-
+                    int elemID = qElement.getAs(row, eElement.id);                   
+                    if (elemJsonArray != null) { 
+                        
+                        JsonElement jp = new JsonPrimitive(elemID);
+                        return elemJsonArray.contains(jp);
+                    } else {
+                        boolean elemBool = tElement.variantFilter.stream().anyMatch(rec -> elemID == rec.getInt(eElement.id));
+                        return (elemBool == true) ? 1 : 0;
+                    }
                 } else if (val != null && columns[col] == eElement.groups1_id) {
                     return qGrFill.find(groupsData, eGroups.id, Integer.valueOf(String.valueOf(val))).get(eGroups.name);
 
@@ -191,15 +194,15 @@ public class Elements extends javax.swing.JFrame {
                     if (grupID != null) {
 
                         int elemID = qElement.getAs(rowIndex, eElement.id);
-                        JsonArray arr = com5t.gson.param.getAsJsonArray(PKjson.elementList);
-                        if (arr == null) {
-                            arr = new JsonArray();
-                            arr.add(new JsonPrimitive(elemID));
-                        } else {
-                            arr.set(0, new JsonPrimitive(elemID));
-                        }
-                        com5t.gson.param.add(PKjson.elementList, arr);
-                        elemJsonArray = arr;
+                        JsonArray jsonArr = com5t.gson.param.getAsJsonArray(PKjson.elementList);
+//                        if (jsonArr == null) {
+//                            jsonArr = new JsonArray();
+//                            jsonArr.add(new JsonPrimitive(elemID));
+//                        } else {
+                        jsonArr.set(0, new JsonPrimitive(elemID));
+//                        }
+                        com5t.gson.param.add(PKjson.elementList, jsonArr);
+                        elemJsonArray = jsonArr;
 
                         String script = com5t.winc.gson.toJson();
                         com5t.sysprofRec.set(eSysprod.script, script);
