@@ -98,7 +98,7 @@ public class TElement extends Cal5e {
     //Идем по списку профилей
     public void variant(ElemSimple elem5e) {
         try {
-            variantElem.clear();
+            variantElems.clear();
             variantFilter.clear();
             List<Record> variantList = new ArrayList<Record>();
 
@@ -109,24 +109,24 @@ public class TElement extends Cal5e {
                 //Цикл по списку элементов сторон маскитки
                 for (int side : List.of(0, 90, 180, 270)) {
                     elemMosq.anglHoriz = side; //устан. угол. проверяемой стороны
-                    variantElem.addAll(variantList);
+                    variantElems.addAll(variantList);
                 }
             } else {
                 //Артикулы (основные или аналоги) профилей - artikl_id
                 final int artiklID = elem5e.artiklRecAn.getInt(eArtikl.id);
                 variantList = variantNuni.stream().filter(rec -> artiklID == rec.getInt(eElement.artikl_id)).toList();
-                variantElem.addAll(variantList);
+                variantElems.addAll(variantList);
 
                 //Серии профилей - groups1_id
                 int artID = elem5e.artiklRecAn.getInt(eArtikl.id);
                 int serID = elem5e.artiklRecAn.getInt(eArtikl.groups4_id);
                 variantList = variantNuni.stream().filter(rec -> serID == rec.getInt(groups1_id)
                         && artID != rec.getInt(artikl_id) && rec.getInt(todef) > 0).collect(Collectors.toList());
-                variantElem.addAll(variantList);
+                variantElems.addAll(variantList);
             }
 
             //Фильтр вариантам            
-            for (Record variantRec : variantElem) {
+            for (Record variantRec : variantElems) {
 
                 //ФИЛЬТР вариантов, параметры накапливаются в спецификации элемента
                 if (elementVar.filter(elem5e, variantRec) == true) {

@@ -127,10 +127,10 @@ public class Elements extends javax.swing.JFrame {
             groupsData = eGroups.data();
             elementData = eElement.data();
         } else {
-            final Set<Integer> keyList = tElement.variantElem.stream().map(rec -> rec.getInt(eElement.groups3_id)).collect(Collectors.toSet());
+            final Set<Integer> keyList = tElement.variantElems.stream().map(rec -> rec.getInt(eElement.groups3_id)).collect(Collectors.toSet());
             groupsData = eGroups.data().stream().filter(rec -> keyList.contains(rec.getInt(eGroups.id)) == true).toList();
             elementData.clear();
-            elementData.addAll(tElement.variantElem);
+            elementData.addAll(tElement.variantElems);
         }
         qGrCateg.sql(groupsData, eGroups.grup, TypeGrup.CATEG_VST.id).sort(eGroups.npp, eGroups.name);
         qGrFill.sql(eGroups.data(), eGroups.grup, TypeGrup.CATEG_VST.id, TypeGrup.SERI_ELEM.id,

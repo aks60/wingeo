@@ -9,7 +9,6 @@ import java.util.HashMap;
 import java.util.List;
 import builder.Wincalc;
 import builder.model.ElemGlass;
-import builder.param.ElementDet;
 import builder.param.FillingDet;
 import builder.param.FillingVar;
 import builder.model.ElemSimple;
@@ -18,6 +17,7 @@ import metadb.enums.Type;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.Set;
+import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
 
 /**
@@ -27,50 +27,53 @@ public class TFilling extends Cal5e {
 
     private FillingVar fillingVar = null;
     private FillingDet fillingDet = null;
-    //private ElementDet elementDet = null;
 
     public TFilling(Wincalc winc) {
         super(winc);
         fillingVar = new FillingVar(winc);
         fillingDet = new FillingDet(winc);
-        //elementDet = new ElementDet(winc);
+        prepare();
     }
 
     public TFilling(Wincalc winc, boolean shortPass) {
         super(winc);
         fillingVar = new FillingVar(winc);
         fillingDet = new FillingDet(winc);
-        //elementDet = new ElementDet(winc);
         this.shortPass = shortPass;
+        prepare();
+    }
+
+    //Только список заполнений системы
+    public void prepare() {
+        super.prepare();
     }
 
     public void variant() {
-        ArrayList<ElemSimple> elemGlassList = UCom.filter(winc.listElem, Type.GLASS);
-        //Цикл по списку заполнений
-        for (ElemSimple elemGlass : elemGlassList) {
-            variant((ElemSimple) elemGlass);
+        try {
+            ArrayList<ElemSimple> elemGlassList = UCom.filter(winc.listElem, Type.GLASS);
+            //Цикл по списку заполнений
+            for (ElemSimple elemGlass : elemGlassList) {
+                variant((ElemSimple) elemGlass);
+            }
+        } catch (Exception e) {
+            System.err.println("Error: TFilling.variant() " + e);
         }
     }
-    //Только список заполнений системы
-    public void prepare() {
-        
-    }
-    
+
     public void variant(ElemSimple elem5e) {
         try {
+            variantElems.clear();
+            variantFilter.clear();
             ElemGlass elemGlass = (ElemGlass) elem5e;
             Double depth = elemGlass.artiklRec.getDbl(eArtikl.depth); //толщина стекда           
             ArrayList<ElemSimple> listFrame = UCom.filter(winc.listElem, Type.BOX_SIDE, Type.STV_SIDE, Type.IMPOST, Type.SHTULP, Type.STOIKA);
-            Set<Double> hs = new LinkedHashSet();
-            Geometry geoFalz = elemGlass.owner.area.getGeometryN(2);
-            List.of(geoFalz.getCoordinates()).forEach(p -> hs.add(p.z));
+            Coordinate[] coo = elemGlass.owner.area.getGeometryN(2).getCoordinates();
 
             //Цикл по сторонам стеклопакета
-            Double arr[] = hs.toArray(new Double[0]);
-            for (int indexSegm = 0; indexSegm < arr.length; indexSegm++) {
+            for (int indexSegm = 0; indexSegm < coo.length - 1; indexSegm++) {
 
+                double ID = coo[indexSegm].z;
                 elemGlass.side_index = indexSegm; //индекс стороны стеклопакета                
-                double ID = arr[indexSegm];
                 elemGlass.side_frame = listFrame.stream().filter(e -> e.id == ID).findFirst().orElse(null);
 
                 //Цикл по группам заполнений
@@ -84,11 +87,13 @@ public class TFilling extends Cal5e {
                             if (elemGlass.side_frame.artiklRecAn.getInt(eArtikl.id) == glasprofRec.getInt(eGlasprof.artikl_id)) { //если артикулы совпали
                                 if (List.of(1, 2, 3, 4).contains(glasprofRec.getInt(eGlasprof.inside))) {  //внутреннее заполнение допустимо
 
+                                    variantElems.add(glasgrpRec);
                                     //ФИЛЬТР вариантов, параметры накапливаются в спецификации элемента
                                     if (fillingVar.filter(elemGlass, glasgrpRec) == true) {
 
                                         elemGlass.gzazo = glasgrpRec.getDbl(eGlasgrp.gap); //зазор между фальцем и стеклопакетом
                                         elemGlass.axisMap.put(indexSegm, glasprofRec.getDbl(eGlasprof.gsize)); //размер от оси до стеклопакета
+                                        variantFilter.add(glasgrpRec);
 
                                         if (shortPass == false) {
                                             List<Record> glasdetList = eGlasdet.filter(glasgrpRec.getInt(eGlasgrp.id), elemGlass.artiklRec.getDbl(eArtikl.depth));
@@ -102,7 +107,7 @@ public class TFilling extends Cal5e {
                 }
             }
         } catch (Exception e) {
-            System.err.println("Error: Filling.variant() " + e);
+            System.err.println("Error: Filling.variant(elem5e) " + e);
         }
     }
 

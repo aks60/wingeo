@@ -20,8 +20,11 @@ import metadb.enums.PKjson;
 import metadb.enums.Type;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.stream.Collectors;
 import static java.util.stream.Collectors.toList;
 import javax.swing.JOptionPane;
+import metadb.domain.eFurnpar1;
+import metadb.domain.eSysprof;
 import org.locationtech.jts.algorithm.Angle;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Envelope;
@@ -45,6 +48,7 @@ public class TFurniture extends Cal5e {
         super(winc);
         furnitureVar = new FurnitureVar(winc);
         furnitureDet = new FurnitureDet(winc);
+        prepare();
     }
 
     public TFurniture(Wincalc winc, boolean shortPass) {
@@ -52,22 +56,21 @@ public class TFurniture extends Cal5e {
         furnitureVar = new FurnitureVar(winc);
         furnitureDet = new FurnitureDet(winc);
         this.shortPass = shortPass;
+        prepare();
     }
-    
-    //Только список фурнитур в системе
+
     public void prepare() {
-        
+        super.prepare();
+        variantNuni = eSysfurn.data().stream().filter(rec
+                -> rec.getInt(eSysprof.systree_id) == winc.nuni).collect(Collectors.toSet());
     }
-    
-    /**
-     * 0-полный расчёт. 1-короткий расчёт
-     */
+
+    //Список фурнитур в системе
     public void variant() {
         ArrayList<AreaSimple> stvorkaList = UCom.filter(winc.listArea, Type.STVORKA);
         try {
             //Подбор фурнитуры по параметрам
-            List<Record> sysfurnList = eSysfurn.filter(winc.nuni); //список фурнитур в системе
-            if (sysfurnList.isEmpty() == false) {
+            if (variantNuni.isEmpty() == false) {
 
                 //Цикл по створкам      
                 for (AreaSimple areaSimple : stvorkaList) {
@@ -77,18 +80,19 @@ public class TFurniture extends Cal5e {
                         Record furnitureRec = eFurniture.find(areaStv.sysfurnRec.getInt(eSysfurn.furniture_id));
 
                         //Проверка с предупреждением на max высоту, ширину, периметр
-                    Envelope env = areaStv.area.getEnvelopeInternal();
-                    double stv_width = env.getWidth();
-                    double stv_height = env.getHeight();
-                    boolean p2_max = (furnitureRec.getDbl(eFurniture.max_p2) < (stv_width * 2 + stv_height * 2) / 2);
-                    if (p2_max || furnitureRec.getDbl(eFurniture.max_height) < stv_height
-                            || furnitureRec.getDbl(eFurniture.max_width) < stv_width) {
-                        if (max_size_message == true) {
-                            JOptionPane.showMessageDialog(App.active, "Размер створки превышает максимальный размер фурнитуры.", "ВНИМАНИЕ!", 1);
-                            max_size_message = false;
-                            return;
+                        Envelope env = areaStv.area.getEnvelopeInternal();
+                        double stv_width = env.getWidth();
+                        double stv_height = env.getHeight();
+                        boolean p2_max = (furnitureRec.getDbl(eFurniture.max_p2) < (stv_width * 2 + stv_height * 2) / 2);
+                        if (p2_max || furnitureRec.getDbl(eFurniture.max_height) < stv_height
+                                || furnitureRec.getDbl(eFurniture.max_width) < stv_width) {
+                            if (max_size_message == true) {
+                                JOptionPane.showMessageDialog(App.active, "Размер створки превышает максимальный размер фурнитуры.", "ВНИМАНИЕ!", 1);
+                                max_size_message = false;
+                                return;
+                            }
                         }
-                    }
+                        
                         //Основная фурнитура
                         variant(areaStv, furnitureRec, 1);
                     }
@@ -101,22 +105,27 @@ public class TFurniture extends Cal5e {
 
     protected void variant(AreaSimple areaStv, Record furnitureRec, int count) {
         try {
+            variantElems.clear();
+            variantFilter.clear();            
             List<Record> furndetList1 = eFurndet.filter(furnitureRec.getInt(eFurniture.id)); //детализация первый уровень
             List<Record> furndetList2 = furndetList1.stream().filter(rec
                     -> rec.getInt(eFurndet.id) != rec.getInt(eFurndet.furndet_id)).collect(toList()); //детализация второй уровень
 
             //TODO Реализовать описание сторон фурнитуры
             //Цикл по описанию сторон фурнитуры
-//            List<Record> furnsidetList = eFurnpar1.filter(furnitureRec.getInt(eFurniture.id)); //список описания сторон
-//            for (Record furnsideRec : furnsidetList) {
-//                Layout layout = (Layout) Layout.ANY.find(furnsideRec.getInt(eFurnside.side_num));
-//                ElemSimple elemFrame = areaStv.frames.stream().filter(e -> e.layout() == layout).findFirst().get();
-//
-//                //ФИЛЬТР вариантов с учётом стороны
-//                if (furnitureVar.filter(elemFrame, furnsideRec) == false) {
-//                    return;
-//                }
-//            }
+            List<Record> furnsidetList = eFurnpar1.filter(furnitureRec.getInt(eFurniture.id)); //список описания сторон
+            for (Record furnsideRec : furnsidetList) {
+                Layout layout = (Layout) Layout.ANY.find(furnsideRec.getInt(eFurnside.side_num));
+                ElemSimple elemFrame = areaStv.frames.stream().filter(e -> e.layout() == layout).findFirst().get();
+
+                //ФИЛЬТР вариантов с учётом стороны
+                if (furnitureVar.filter(elemFrame, furnsideRec) == false) {
+                    return;
+                }
+            }
+
+            variantElems.add(furnitureRec);
+
             //Цикл по детализации (первый уровень)        
             for (Record furndetRec1 : furndetList1) {
                 if (furndetRec1.getInt(eFurndet.furndet_id) == furndetRec1.getInt(eFurndet.id)) {
@@ -140,7 +149,7 @@ public class TFurniture extends Cal5e {
                 }
             }
         } catch (Exception e) {
-            System.err.println("Error: Furniture.variant() " + e);
+            System.err.println("Error: Furniture.variant(areaStv, furnitureRec, count) " + e);
         }
     }
 
@@ -165,6 +174,7 @@ public class TFurniture extends Cal5e {
             if (furnitureDet.filter(mapParam, areaStv, furndetRec) == false) {
                 return false;
             }
+            variantFilter.add(furndetRec);
 
             //Проверка по ограничению сторон
             //Цикл по ограничению сторон фурнитуры

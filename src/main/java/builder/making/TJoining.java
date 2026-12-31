@@ -123,7 +123,7 @@ public class TJoining extends Cal5e {
     //Поиск соединения
     public void variant(ElemJoin elemJoin) {
         try {
-            variantElem.clear();
+            variantElems.clear();
             variantFilter.clear();
             int id1 = elemJoin.elem1.artiklRecAn.getInt(eArtikl.id);
             int id2 = elemJoin.elem2.artiklRecAn.getInt(eArtikl.id);
@@ -132,7 +132,7 @@ public class TJoining extends Cal5e {
             Record variantRec = variantNuni.stream().filter(rec -> id1 == rec.getInt(artikl_id1)
                     && id2 == rec.getInt(artikl_id2)).findFirst().orElse(up.newRecord(Query.SEL));
             List<Record> variantList = eJoinvar.filter(variantRec.getInt(eJoining.id));
-            variantElem.addAll(variantList);
+            variantElems.addAll(variantList);
             boolean go = variant(elemJoin, variantList);
             if (go) {
                 variantFilter.add(variantRec);
@@ -142,7 +142,7 @@ public class TJoining extends Cal5e {
             if (go == false && variantRec.getStr(eJoining.analog).isEmpty() == false) {
                 variantRec = eJoining.find2(variantRec.getStr(eJoining.analog));
                 variantList = eJoinvar.filter(variantRec.getInt(eJoining.id));
-                variantElem.addAll(variantList);
+                variantElems.addAll(variantList);
                 go = variant(elemJoin, variantList);
                 if (go) {
                     variantFilter.add(variantRec);
@@ -153,7 +153,7 @@ public class TJoining extends Cal5e {
             if (go == false) {
                 variantRec = eJoining.find(id2, id1);
                 variantList = eJoinvar.filter2(variantRec.getInt(eJoining.id));
-                variantElem.addAll(variantList);
+                variantElems.addAll(variantList);
                 go = variant(elemJoin, variantList);
                 if (go) {
                     variantFilter.add(variantRec);

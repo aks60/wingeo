@@ -9,7 +9,7 @@ public abstract class Cal5e {
     public Wincalc winc = null;
     public boolean shortPass = false; //false-полный расчёт., true-полный без детал.
     public Set<dataset.Record> variantNuni = new HashSet<dataset.Record>();
-    public Set<dataset.Record> variantElem = new HashSet<dataset.Record>();
+    public Set<dataset.Record> variantElems = new HashSet<dataset.Record>();
     public Set<dataset.Record> variantFilter = new HashSet<dataset.Record>();
     public Set<dataset.Record> paramNuni = new HashSet<dataset.Record>();
 
@@ -19,7 +19,7 @@ public abstract class Cal5e {
 
     public void prepare() {
         variantNuni.clear();
-        variantElem.clear();
+        variantElems.clear();
         variantFilter.clear();
         paramNuni.clear();
     }
