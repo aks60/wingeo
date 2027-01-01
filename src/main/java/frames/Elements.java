@@ -50,7 +50,6 @@ import startup.App;
 import common.listener.ListenerRecord;
 import common.listener.ListenerFrame;
 import metadb.domain.eArtdet;
-import static metadb.domain.eElement.data;
 import metadb.domain.eParmap;
 import metadb.domain.eSysprod;
 import metadb.domain.eSysprof;
@@ -84,7 +83,7 @@ public class Elements extends javax.swing.JFrame {
     private Query qElempar2 = new Query(eElempar2.values());
     private Com5t com5t = null;
     private TElement tElement = null;
-    private JsonArray elemJsonArray = null;
+    private JsonPrimitive jsonGroup2ID = null;
     private ListenerRecord listenerArtikl, listenerTypset, listenerSeries, listenerGroups, listenerColor, listenerColvar1, listenerColvar2, listenerColvar3;
 
     public Elements() {
@@ -109,7 +108,7 @@ public class Elements extends javax.swing.JFrame {
     public Elements(ElemSimple com5t) {
         initComponents();
         this.com5t = com5t;
-        this.elemJsonArray = com5t.gson.param.getAsJsonArray(PKjson.elementList);
+        this.jsonGroup2ID = com5t.gson.param.getAsJsonPrimitive(PKjson.elementList);
         this.tElement = new TElement(com5t.winc, true);
         this.tElement.prepare();
         this.tElement.variant(com5t);
@@ -168,13 +167,16 @@ public class Elements extends javax.swing.JFrame {
                     return List.of(TypeSet.values()).stream().filter(el -> el.id == typset).findFirst().orElse(TypeSet.P1).name;
 
                 } else if (com5t != null && columns[col] == eArtikl.noopt) {
-                    int elemID = qElement.getAs(row, eElement.id);                   
-                    if (elemJsonArray != null) { 
-                        
-                        JsonElement jp = new JsonPrimitive(elemID);
-                        return elemJsonArray.contains(jp);
+                    Integer groups2ID = qElement.getAs(row, eElement.groups2_id);
+                    if (groups2ID != null) {
+                        JsonPrimitive jsonElem = com5t.gson.param.getAsJsonPrimitive(PKjson.elementList);
+                        if (jsonElem != null) {
+                            return jsonElem.getAsInt() == groups2ID;
+                        } else {
+                            return 0;
+                        }
                     } else {
-                        boolean elemBool = tElement.variantFilter.stream().anyMatch(rec -> elemID == rec.getInt(eElement.id));
+                        boolean elemBool = tElement.variantFilter.stream().anyMatch(rec -> groups2ID == rec.getInt(eElement.id));
                         return (elemBool == true) ? 1 : 0;
                     }
                 } else if (val != null && columns[col] == eElement.groups1_id) {
@@ -190,23 +192,16 @@ public class Elements extends javax.swing.JFrame {
                 if (Elements.this.com5t != null && columns[columnIndex] == eArtikl.noopt) {
 
                     Record elementRec = qElement.get(rowIndex);
-                    Object grupID = elementRec.get(eElement.groups2_id);
-                    if (grupID != null) {
+                    Object grup2ID = elementRec.get(eElement.groups2_id);
+                    if (grup2ID != null) {
 
                         int elemID = qElement.getAs(rowIndex, eElement.id);
-                        JsonArray jsonArr = com5t.gson.param.getAsJsonArray(PKjson.elementList);
-//                        if (jsonArr == null) {
-//                            jsonArr = new JsonArray();
-//                            jsonArr.add(new JsonPrimitive(elemID));
-//                        } else {
-                        jsonArr.set(0, new JsonPrimitive(elemID));
-//                        }
-                        com5t.gson.param.add(PKjson.elementList, jsonArr);
-                        elemJsonArray = jsonArr;
-
+                        JsonPrimitive jsonID = com5t.gson.param.getAsJsonPrimitive(PKjson.elementList);
+                        jsonID = new JsonPrimitive(elemID);
+                        com5t.gson.param.add(PKjson.elementList, jsonID);
+                        jsonGroup2ID = jsonID;
                         String script = com5t.winc.gson.toJson();
                         com5t.sysprofRec.set(eSysprod.script, script);
-
                         ((DefaultTableModel) tab2.getModel()).fireTableDataChanged();
                     }
                 } else {
